@@ -6,7 +6,7 @@
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
   <meta http-equiv="Pragma" content="no-cache">
   <meta http-equiv="Expires" content="0">
-  <meta name="build-version" content="2026-12-26 17:00:03">
+  <meta name="build-version" content="2026-12-26 17:31:58">
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -7391,7 +7391,7 @@ html, body {
 .hongen-stage-modal {
   position: fixed;
   inset: 0;
-  z-index: 1200;
+  z-index: 1350;
   background: linear-gradient(180deg, #e0f2fe 0%, #fef9c3 100%);
   display: flex;
   flex-direction: column;
@@ -8105,9 +8105,9 @@ html, body {
 /* ================== 5. Canvas 发光星轨描红 ================== */
 .hg-trace-wrap { display: flex; flex-direction: column; align-items: center; gap: 14px; width: 100%; }
 .hg-trace-tip { font-size: 16px; font-weight: 900; color: #92400e; text-align: center; background: #fffbeb; border: 2px solid #fde047; padding: 8px 16px; border-radius: 16px; }
-.hg-canvas-frame { border: 6px solid #fbbf24; border-radius: 26px; overflow: hidden; box-shadow: 0 12px 26px rgba(245, 158, 11, 0.25); background: #fffdf7; }
+.hg-canvas-frame { border: 6px solid #fcd34d; border-radius: 28px; overflow: hidden; box-shadow: 0 14px 30px rgba(245, 158, 11, 0.22), inset 0 0 0 2px rgba(255,255,255,0.9); background: #fffdf9; }
 #hgTraceCanvas { display: block; touch-action: none; cursor: crosshair; }
-.hg-trace-actions { display: flex; gap: 12px; }
+.hg-trace-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
 
 /* 通关结算浮层 */
 .hg-victory-layer {
@@ -8347,7 +8347,47 @@ html, body {
 .hg-monster-alive.hit { animation: hgShake 0.35s ease; filter: brightness(1.8); }
 .hg-battle-arena { position: relative; text-align: center; padding: 16px; background: linear-gradient(180deg, #1e1b4b, #312e81); border-radius: 24px; color: #fff; overflow: hidden; }
 .hg-hp-row { font-size: 14px; font-weight: 900; margin-bottom: 8px; }
-.hg-laser-beam { position: absolute; left: 50%; top: 55%; width: 12px; height: 110px; background: linear-gradient(180deg, #fef08a, #ef4444); transform: translate(-50%, -50%); border-radius: 999px; box-shadow: 0 0 24px #facc15; }
+.hg-magic-orb {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #fef08a 0%, #fb923c 55%, #ef4444 100%);
+  box-shadow: 0 0 18px 6px rgba(250, 204, 21, 0.85), 0 0 32px rgba(239, 68, 68, 0.65);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+  pointer-events: none;
+  z-index: 25;
+  transform: translate(-50%, -50%);
+  transition: left 0.3s cubic-bezier(0.22, 1, 0.36, 1), top 0.3s cubic-bezier(0.22, 1, 0.36, 1), transform 0.3s ease;
+}
+.hg-dmg-float {
+  position: absolute;
+  font-size: 22px;
+  font-weight: 900;
+  color: #fde047;
+  text-shadow: 0 2px 6px #991b1b;
+  pointer-events: none;
+  z-index: 30;
+  transform: translate(-50%, -50%);
+  animation: hgDmgFloat 0.65s ease-out forwards;
+}
+@keyframes hgDmgFloat {
+  0% { opacity: 1; transform: translate(-50%, -20%) scale(0.8); }
+  40% { opacity: 1; transform: translate(-50%, -110%) scale(1.25); }
+  100% { opacity: 0; transform: translate(-50%, -180%) scale(1); }
+}
+.hg-battle-spark {
+  position: absolute;
+  font-size: 22px;
+  pointer-events: none;
+  z-index: 28;
+  animation: hgSparkleFly 0.55s ease-out forwards;
+}
 .hg-battle-q { font-size: 18px; font-weight: 900; margin: 12px 0; }
 .hg-cannon-row { display: flex; justify-content: center; flex-wrap: wrap; gap: 10px; }
 .hg-cannon-btn { border: none; border-radius: 18px; background: linear-gradient(135deg, #facc15, #f97316); color: #fff; font-size: 26px; font-weight: 900; padding: 14px 22px; cursor: pointer; box-shadow: 0 5px 0 #c2410c; }
@@ -9565,31 +9605,82 @@ window.soundEngine = new SoundEngine();
 (function (root) {
   'use strict';
 
-  // =================== 1. 田字格归一化笔顺坐标 (0~100) ===================
+  // =================== 1. 归一化平滑笔顺坐标 (0~100) ===================
+  // 纯数学圆弧/椭圆弧生成器（角度制，0°在右侧3点钟方向，正方向顺时针）
+  function arcPts(cx, cy, rx, ry, startDeg, endDeg, steps = 28) {
+    const out = [];
+    for (let i = 0; i <= steps; i++) {
+      const a = ((startDeg + ((endDeg - startDeg) * i) / steps) * Math.PI) / 180;
+      out.push([
+        Math.round((cx + rx * Math.cos(a)) * 10) / 10,
+        Math.round((cy + ry * Math.sin(a)) * 10) / 10
+      ]);
+    }
+    return out;
+  }
+
+  // 二次贝塞尔平滑曲线生成器
+  function quadPts(p0, cp, p1, steps = 18) {
+    const out = [];
+    for (let i = 0; i <= steps; i++) {
+      const t = i / steps;
+      const u = 1 - t;
+      out.push([
+        Math.round((u * u * p0[0] + 2 * u * t * cp[0] + t * t * p1[0]) * 10) / 10,
+        Math.round((u * u * p0[1] + 2 * u * t * cp[1] + t * t * p1[1]) * 10) / 10
+      ]);
+    }
+    return out;
+  }
+
+  // 合并多段路径（去掉接缝重复点）
+  function chainPts(...segs) {
+    const out = [];
+    for (const seg of segs) {
+      for (let i = 0; i < seg.length; i++) {
+        if (i === 0 && out.length > 0) {
+          const last = out[out.length - 1];
+          if (Math.hypot(last[0] - seg[i][0], last[1] - seg[i][1]) < 0.8) continue;
+        }
+        out.push(seg[i]);
+      }
+    }
+    return out;
+  }
+
+  // 标准四线三格字母 'a'（中格 y=34..68）生成辅助函数
+  function pinyinA(cx = 50, rx = 16) {
+    const cy = 51, ry = 16.5;
+    return [
+      arcPts(cx - 2, cy, rx, ry, -28, -332, 28),
+      [[cx + rx - 2, 34.5], [cx + rx - 2, 67.5]]
+    ];
+  }
+
   const STROKE_GUIDES = {
     '日': [
       [[28, 18], [28, 84]],
       [[28, 20], [72, 20], [72, 84]],
-      [[28, 50], [72, 50]],
+      [[28, 51], [72, 51]],
       [[28, 82], [72, 82]]
     ],
     '月': [
-      [[34, 18], [34, 58], [22, 84]],
-      [[34, 20], [70, 20], [70, 84], [58, 76]],
+      chainPts([[34, 18], [34, 52]], quadPts([34, 52], [32, 71], [21, 85], 16)),
+      chainPts([[34, 20], [70, 20], [70, 82]], quadPts([70, 82], [68, 86], [56, 75], 10)),
       [[35, 42], [69, 42]],
-      [[34, 60], [69, 60]]
+      [[33, 60], [69, 60]]
     ],
     '水': [
-      [[50, 14], [50, 84], [38, 74]],
-      [[18, 42], [38, 42], [18, 74]],
-      [[78, 28], [52, 50]],
-      [[51, 46], [84, 78]]
+      chainPts([[50, 14], [50, 83]], quadPts([50, 83], [48, 86], [36, 72], 10)),
+      chainPts([[18, 42], [37, 42]], quadPts([37, 42], [30, 62], [17, 76], 16)),
+      quadPts([79, 28], [66, 40], [52, 48], 14),
+      quadPts([52, 48], [64, 65], [84, 79], 16)
     ],
     '火': [
-      [[24, 34], [32, 48]],
-      [[78, 30], [64, 48]],
-      [[50, 16], [48, 52], [20, 84]],
-      [[49, 50], [82, 84]]
+      quadPts([24, 34], [28, 41], [32, 50], 10),
+      quadPts([78, 30], [72, 40], [64, 50], 12),
+      chainPts([[50, 16]], quadPts([50, 16], [50, 60], [19, 84], 20)),
+      quadPts([49, 51], [63, 70], [83, 84], 16)
     ],
     '山': [
       [[50, 18], [50, 80]],
@@ -9599,28 +9690,28 @@ window.soundEngine = new SoundEngine();
     '木': [
       [[18, 40], [82, 40]],
       [[50, 14], [50, 86]],
-      [[50, 42], [18, 78]],
-      [[50, 42], [82, 78]]
+      quadPts([50, 40], [36, 63], [18, 79], 16),
+      quadPts([50, 40], [64, 63], [82, 79], 16)
     ],
     '云': [
       [[28, 24], [72, 24]],
       [[18, 46], [82, 46]],
-      [[46, 46], [28, 78], [74, 76]],
-      [[66, 62], [80, 82]]
+      chainPts(quadPts([47, 46], [37, 64], [27, 78], 14), [[27, 78], [74, 74]]),
+      quadPts([64, 59], [73, 70], [81, 83], 12)
     ],
     '雨': [
       [[22, 20], [78, 20]],
       [[20, 38], [20, 82]],
-      [[20, 38], [80, 38], [80, 82], [68, 74]],
+      chainPts([[20, 38], [80, 38], [80, 81]], quadPts([80, 81], [78, 85], [68, 74], 10)),
       [[50, 22], [50, 82]],
-      [[30, 50], [39, 56]],
-      [[30, 66], [39, 72]],
-      [[61, 50], [70, 56]],
-      [[61, 66], [70, 72]]
+      [[30, 50], [40, 57]],
+      [[30, 66], [40, 73]],
+      [[60, 50], [70, 57]],
+      [[60, 66], [70, 73]]
     ],
     '石': [
       [[18, 24], [82, 24]],
-      [[48, 24], [18, 72]],
+      quadPts([48, 24], [35, 50], [18, 72], 16),
       [[38, 54], [38, 84]],
       [[38, 54], [76, 54], [76, 82]],
       [[38, 82], [76, 82]]
@@ -9633,23 +9724,23 @@ window.soundEngine = new SoundEngine();
     '明': [
       [[18, 24], [18, 76]],
       [[18, 24], [42, 24], [42, 74]],
-      [[18, 48], [42, 48]],
+      [[18, 49], [42, 49]],
       [[18, 74], [42, 74]],
-      [[58, 18], [58, 58], [48, 84]],
-      [[58, 20], [84, 20], [84, 84], [72, 76]],
+      chainPts([[58, 18], [58, 52]], quadPts([58, 52], [56, 70], [48, 84], 14)),
+      chainPts([[58, 20], [84, 20], [84, 82]], quadPts([84, 82], [82, 86], [72, 75], 10)),
       [[58, 42], [83, 42]],
       [[57, 58], [83, 58]]
     ],
     '鸟': [
-      [[46, 14], [36, 26]],
-      [[32, 26], [68, 26], [66, 50]],
+      quadPts([46, 14], [41, 20], [36, 26], 10),
+      chainPts([[32, 26], [68, 26]], quadPts([68, 26], [67, 39], [64, 50], 12)),
       [[40, 38], [48, 42]],
-      [[32, 26], [32, 62], [80, 62], [76, 84], [62, 78]],
+      chainPts([[32, 26], [32, 62], [78, 62]], quadPts([78, 62], [78, 79], [72, 84], 12), [[72, 84], [61, 78]]),
       [[18, 76], [62, 76]]
     ],
     '鱼': [
-      [[46, 14], [28, 32]],
-      [[42, 20], [66, 20], [54, 34]],
+      quadPts([46, 14], [38, 24], [27, 33], 12),
+      chainPts([[40, 21], [66, 21]], quadPts([66, 21], [60, 28], [53, 35], 10)),
       [[26, 36], [26, 68]],
       [[26, 36], [74, 36], [74, 68]],
       [[50, 36], [50, 68]],
@@ -9658,19 +9749,19 @@ window.soundEngine = new SoundEngine();
       [[16, 82], [84, 82]]
     ],
     '马': [
-      [[24, 22], [72, 22], [68, 50]],
-      [[32, 26], [28, 56], [78, 56], [72, 84], [58, 76]],
+      chainPts([[24, 22], [72, 22]], quadPts([72, 22], [70, 36], [68, 50], 10)),
+      chainPts([[32, 26], [28, 56], [76, 56]], quadPts([76, 56], [76, 79], [69, 84], 12), [[69, 84], [58, 76]]),
       [[18, 72], [58, 72]]
     ],
     '牛': [
-      [[34, 20], [22, 46]],
+      quadPts([34, 20], [28, 33], [22, 46], 12),
       [[28, 34], [74, 34]],
       [[16, 58], [84, 58]],
       [[52, 14], [52, 86]]
     ],
     '羊': [
-      [[34, 16], [42, 28]],
-      [[68, 14], [58, 28]],
+      quadPts([34, 16], [38, 22], [42, 29], 8),
+      quadPts([68, 14], [63, 21], [58, 29], 8),
       [[24, 32], [76, 32]],
       [[26, 50], [74, 50]],
       [[16, 68], [84, 68]],
@@ -9682,16 +9773,16 @@ window.soundEngine = new SoundEngine();
       [[26, 56], [74, 56]],
       [[50, 14], [50, 76]],
       [[22, 80], [76, 72]],
-      [[70, 64], [82, 82]]
+      quadPts([70, 64], [76, 73], [83, 82], 10)
     ],
     '花': [
       [[18, 26], [82, 26]],
       [[34, 14], [34, 36]],
       [[66, 14], [66, 36]],
-      [[36, 40], [18, 66]],
+      quadPts([37, 40], [29, 54], [18, 67], 14),
       [[30, 52], [30, 84]],
-      [[74, 46], [52, 62]],
-      [[52, 40], [52, 82], [80, 82], [82, 68]]
+      quadPts([75, 46], [64, 55], [52, 62], 12),
+      chainPts([[52, 40], [52, 74]], quadPts([52, 74], [53, 82], [62, 82], 10), [[62, 82], [78, 82], [81, 68]])
     ],
     '草': [
       [[18, 22], [82, 22]],
@@ -9711,27 +9802,27 @@ window.soundEngine = new SoundEngine();
       [[28, 52], [72, 52]],
       [[16, 62], [84, 62]],
       [[50, 18], [50, 86]],
-      [[50, 62], [20, 86]],
-      [[50, 62], [80, 86]]
+      quadPts([50, 62], [37, 75], [19, 86], 14),
+      quadPts([50, 62], [63, 75], [81, 86], 14)
     ],
     '瓜': [
-      [[66, 16], [28, 28]],
-      [[28, 28], [26, 64], [18, 84]],
-      [[48, 28], [48, 80], [60, 72]],
-      [[52, 48], [60, 60]],
-      [[60, 30], [70, 62], [84, 84]]
+      quadPts([66, 16], [47, 22], [28, 28], 14),
+      chainPts([[28, 28]], quadPts([28, 28], [27, 62], [18, 84], 16)),
+      chainPts([[48, 28], [48, 80]], quadPts([48, 80], [52, 82], [62, 72], 10)),
+      quadPts([52, 48], [57, 54], [61, 61], 8),
+      quadPts([60, 30], [68, 62], [84, 84], 16)
     ],
     '池': [
-      [[18, 24], [28, 32]],
-      [[14, 46], [24, 54]],
-      [[16, 80], [28, 62]],
-      [[34, 50], [82, 38], [78, 66], [68, 60]],
+      quadPts([18, 24], [24, 28], [28, 33], 8),
+      quadPts([14, 46], [20, 50], [24, 55], 8),
+      quadPts([16, 80], [23, 71], [28, 62], 10),
+      chainPts([[34, 50], [80, 38]], quadPts([80, 38], [80, 55], [76, 66], 12), [[76, 66], [68, 60]]),
       [[60, 16], [60, 66]],
-      [[42, 28], [42, 82], [84, 82], [86, 66]]
+      chainPts([[42, 28], [42, 72]], quadPts([42, 72], [43, 82], [54, 82], 10), [[54, 82], [82, 82], [85, 66]])
     ],
     '人': [
-      [[50, 18], [40, 56], [18, 84]],
-      [[44, 42], [82, 84]]
+      quadPts([50, 18], [45, 55], [18, 84], 20),
+      quadPts([44, 42], [62, 67], [82, 84], 18)
     ],
     '口': [
       [[24, 24], [24, 80]],
@@ -9754,10 +9845,10 @@ window.soundEngine = new SoundEngine();
       [[16, 72], [84, 62]]
     ],
     '手': [
-      [[68, 18], [28, 28]],
+      quadPts([68, 18], [48, 24], [28, 29], 14),
       [[26, 44], [74, 44]],
       [[16, 62], [84, 62]],
-      [[50, 24], [52, 82], [38, 76]]
+      chainPts([[50, 24]], quadPts([50, 24], [52, 56], [51, 80], 16), quadPts([51, 80], [48, 85], [37, 75], 10))
     ],
     '足': [
       [[32, 16], [32, 38]],
@@ -9765,24 +9856,24 @@ window.soundEngine = new SoundEngine();
       [[32, 38], [68, 38]],
       [[50, 38], [50, 76]],
       [[50, 56], [76, 56]],
-      [[32, 50], [20, 82]],
-      [[28, 66], [84, 84]]
+      quadPts([33, 50], [28, 68], [19, 82], 14),
+      quadPts([28, 66], [54, 77], [84, 84], 16)
     ],
     '大': [
       [[18, 42], [82, 42]],
-      [[50, 16], [46, 56], [18, 86]],
-      [[50, 44], [84, 86]]
+      quadPts([50, 16], [49, 58], [18, 86], 20),
+      quadPts([50, 44], [65, 68], [84, 86], 18)
     ],
     '小': [
-      [[50, 18], [50, 82], [36, 72]],
-      [[32, 44], [18, 70]],
-      [[68, 44], [84, 70]]
+      chainPts([[50, 18], [50, 81]], quadPts([50, 81], [48, 85], [36, 72], 10)),
+      quadPts([32, 44], [25, 58], [18, 71], 12),
+      quadPts([68, 44], [76, 58], [84, 71], 12)
     ],
     '看': [
-      [[68, 14], [28, 22]],
+      quadPts([68, 14], [48, 18], [28, 22], 14),
       [[26, 30], [74, 30]],
       [[16, 42], [84, 42]],
-      [[50, 18], [20, 62]],
+      quadPts([50, 18], [38, 44], [19, 63], 16),
       [[36, 50], [36, 86]],
       [[36, 50], [72, 50], [72, 86]],
       [[36, 62], [72, 62]],
@@ -9791,81 +9882,71 @@ window.soundEngine = new SoundEngine();
     ],
     '打': [
       [[18, 36], [44, 36]],
-      [[32, 16], [32, 84], [20, 74]],
+      chainPts([[32, 16], [32, 82]], quadPts([32, 82], [30, 86], [20, 74], 10)),
       [[16, 62], [44, 48]],
       [[48, 28], [86, 28]],
-      [[68, 28], [68, 84], [52, 74]]
+      chainPts([[68, 28], [68, 82]], quadPts([68, 82], [66, 86], [52, 74], 10))
     ],
     '林': [
       [[14, 38], [44, 38]],
       [[30, 16], [30, 84]],
-      [[30, 40], [14, 74]],
-      [[30, 40], [44, 62]],
+      quadPts([30, 40], [22, 58], [14, 74], 14),
+      quadPts([30, 40], [38, 52], [44, 62], 10),
       [[52, 38], [86, 38]],
       [[68, 16], [68, 84]],
-      [[68, 40], [50, 76]],
-      [[68, 40], [86, 76]]
+      quadPts([68, 40], [60, 59], [50, 76], 14),
+      quadPts([68, 40], [76, 59], [86, 76], 14)
     ],
-    // 拼音单韵母 & 声母
-    'a': [
-      [[64, 40], [48, 32], [30, 42], [28, 62], [44, 76], [64, 64]],
-      [[66, 32], [66, 78]]
-    ],
-    'o': [
-      [[50, 26], [28, 36], [24, 54], [32, 72], [52, 78], [72, 68], [76, 48], [66, 32], [50, 26]]
-    ],
-    'e': [
-      [[28, 54], [74, 54], [70, 36], [52, 26], [32, 36], [26, 56], [36, 74], [56, 78], [72, 70]]
-    ],
+    // ===== 汉语拼音（严格标准四线三格：上格14..34，中格34..68，下格68..88） =====
+    'a': pinyinA(50, 17),
+    'o': [arcPts(50, 51, 20, 17, -90, -450, 36)],
+    'e': [chainPts([[29, 51], [71, 51]], arcPts(50, 51, 21, 17, 0, -324, 34))],
     'b': [
-      [[30, 14], [30, 82]],
-      [[30, 46], [56, 40], [72, 52], [72, 70], [56, 82], [30, 78]]
+      [[34, 14], [34, 68]],
+      arcPts(50, 51, 16, 17, -145, 145, 28)
     ],
     'd': [
-      [[68, 46], [44, 40], [28, 52], [28, 70], [44, 82], [68, 78]],
-      [[68, 14], [68, 82]]
+      arcPts(50, 51, 16, 17, -35, -325, 28),
+      [[66, 14], [66, 68]]
     ],
     'p': [
-      [[30, 24], [30, 88]],
-      [[30, 28], [56, 22], [72, 34], [72, 50], [56, 62], [30, 58]]
+      [[34, 34], [34, 88]],
+      arcPts(50, 51, 16, 17, -145, 145, 28)
     ],
     'q': [
-      [[68, 28], [44, 22], [28, 34], [28, 50], [44, 62], [68, 58]],
-      [[68, 24], [68, 88]]
+      arcPts(50, 51, 16, 17, -35, -325, 28),
+      [[66, 34], [66, 88]]
     ],
     'mā': [
-      [[30, 18], [70, 18]],
-      [[62, 46], [46, 38], [30, 48], [28, 66], [44, 80], [62, 68]],
-      [[64, 38], [64, 82]]
+      [[36, 24], [64, 24]],
+      ...pinyinA(50, 16)
     ],
     'yá': [
-      [[34, 26], [68, 12]],
-      [[62, 46], [46, 38], [30, 48], [28, 66], [44, 80], [62, 68]],
-      [[64, 38], [64, 82]]
+      [[38, 28], [62, 18]],
+      ...pinyinA(50, 16)
     ],
     'mǎ': [
-      [[30, 14], [50, 28], [70, 14]],
-      [[62, 46], [46, 38], [30, 48], [28, 66], [44, 80], [62, 68]],
-      [[64, 38], [64, 82]]
+      [[36, 19], [50, 29], [64, 19]],
+      ...pinyinA(50, 16)
     ],
     'dà': [
-      [[34, 12], [68, 26]],
-      [[62, 46], [46, 38], [30, 48], [28, 66], [44, 80], [62, 68]],
-      [[64, 38], [64, 82]]
+      [[38, 18], [62, 28]],
+      ...pinyinA(50, 16)
     ],
     'bǎ': [
-      [[34, 14], [50, 28], [66, 14]],
-      [[24, 34], [24, 82]],
-      [[24, 52], [44, 48], [50, 66], [40, 82], [24, 80]],
-      [[74, 48], [58, 52], [58, 76], [76, 80]]
+      [[37, 19], [50, 29], [63, 19]],
+      [[24, 34], [24, 68]],
+      arcPts(35, 51, 11, 17, -145, 145, 22),
+      arcPts(66, 51, 12, 17, -28, -332, 22),
+      [[78, 34.5], [78, 67.5]]
     ],
-    // 数字 1~5
-    '1': [[[36, 30], [52, 16], [52, 84]]],
-    '2': [[[28, 34], [44, 18], [66, 22], [72, 40], [52, 58], [26, 82], [76, 82]]],
-    '3': [[[28, 28], [52, 16], [70, 30], [54, 48], [74, 64], [56, 84], [28, 76]]],
-    '4': [[[58, 18], [24, 62], [78, 62]], [[58, 18], [58, 86]]],
-    '5': [[[70, 20], [32, 20], [30, 48], [58, 46], [74, 62], [60, 82], [28, 78]]],
-    '0': [[[50, 16], [28, 30], [26, 54], [32, 76], [50, 84], [70, 74], [74, 50], [68, 28], [50, 16]]]
+    // ===== 阿拉伯数字 0~5（丝滑圆弧/贝塞尔） =====
+    '0': [arcPts(50, 50, 23, 32, -90, -450, 38)],
+    '1': [[[38, 28], [52, 16], [52, 84]]],
+    '2': [chainPts(arcPts(50, 34, 20, 18, -165, 38, 24), quadPts([66, 45], [50, 62], [28, 82], 16), [[28, 82], [74, 82]])],
+    '3': [chainPts(arcPts(48, 33, 18, 16, -155, 92, 24), arcPts(48, 66, 20, 18, -92, 155, 26))],
+    '4': [[[60, 16], [24, 62], [78, 62]], [[60, 16], [60, 84]]],
+    '5': [chainPts([[69, 18], [34, 18], [31, 47]], arcPts(50, 63, 21, 20, -148, 155, 28))]
   };
 
   // =================== 2. 象形彩色卡通实物 SVG 与古代象形 SVG ===================
@@ -13841,6 +13922,10 @@ window.syncManager = new SyncManager();
     startLesson(lesson, island, callbacks = {}, initialStep = 'recognize') {
       if (!lesson) return;
       this.close();
+      // 防御性清理可能残留的图鉴/绘本/萌宠等外层弹窗，确保课堂永远完整可见
+      document.querySelectorAll('.hg-modal-overlay').forEach(m => {
+        if (m.id !== 'parentGateModal') m.remove();
+      });
       this.lesson = lesson;
       this.island = island || { id: lesson.islandId, name: '星萌海岛', petId: 'cat', petName: '水灵猫咪', foodEmoji: '🐟', foodName: '小鱼干' };
       this.callbacks = callbacks;
@@ -14881,21 +14966,23 @@ window.syncManager = new SyncManager();
       return Array.from({ length: goal }, (_, i) => `<span class="hg-gdot ${i < cur ? 'hit' : ''}">${i < cur ? '⭐' : '⚪'}</span>`).join('');
     },
 
-    // =================== 步骤 3：写一写（发光星轨 Canvas 手指描红） ===================
+    // =================== 步骤 3：写一写（洪恩级凹槽轨道 Canvas 发光星轨描红） ===================
     renderTraceStep(body) {
       const l = this.lesson;
       const ch = l.traceChar || l.displayChar;
+      const isPinyin = /^[a-zāáǎàōóǒòēéěè]+$/i.test(ch);
       const PA = root.PictographAssets;
       const strokes = (PA && PA.STROKE_GUIDES && PA.STROKE_GUIDES[ch]) || [[[30, 50], [70, 50]]];
       let curStroke = 0;
 
       body.innerHTML = `
         <div class="hg-trace-wrap">
-          <div class="hg-trace-tip" id="hgTraceTip">伸出小手指，跟着发光小星星描红【${ch}】(${curStroke + 1}/${strokes.length}笔)</div>
+          <div class="hg-trace-tip" id="hgTraceTip">伸出小手指，沿着发光轨道描红【${ch}】(${curStroke + 1}/${strokes.length}笔)</div>
           <div class="hg-canvas-frame">
             <canvas id="hgTraceCanvas"></canvas>
           </div>
           <div class="hg-trace-actions">
+            <button class="hg-chip-btn" id="hgBtnDemoTrace">👁️ 演示笔顺</button>
             <button class="hg-chip-btn" id="hgBtnResetTrace">🔄 重写</button>
             <button class="hg-chip-btn hg-chip-green" id="hgBtnSkipTrace">跳过写字 ➔</button>
           </div>
@@ -14904,7 +14991,7 @@ window.syncManager = new SyncManager();
 
       const tipEl = body.querySelector('#hgTraceTip');
       const canvas = body.querySelector('#hgTraceCanvas');
-      const size = Math.min(310, Math.max(240, Math.min(window.innerWidth - 56, window.innerHeight - 280)));
+      const size = Math.min(324, Math.max(250, Math.min(window.innerWidth - 52, window.innerHeight - 280)));
       const dpr = window.devicePixelRatio || 1;
       canvas.style.width = `${size}px`;
       canvas.style.height = `${size}px`;
@@ -14913,20 +15000,82 @@ window.syncManager = new SyncManager();
       const ctx = canvas.getContext('2d');
       ctx.scale(dpr, dpr);
 
+      const grooveOuterW = Math.round(size * 0.115);
+      const grooveInnerW = Math.round(size * 0.088);
+      const inkW = Math.round(size * 0.072);
+
       const toPx = (pt) => ({ x: (pt[0] / 100) * size, y: (pt[1] / 100) * size });
 
-      // 为每一笔生成均匀采样点用于宽松命中校验
+      // 均匀重采样路径点（密集曲线也保证恒速星星与精准宽松校验）
       const sampleStroke = (pts) => {
         const samples = [];
         for (let i = 0; i < pts.length - 1; i++) {
           const a = toPx(pts[i]);
           const b = toPx(pts[i + 1]);
-          const steps = Math.max(5, Math.ceil(Math.hypot(b.x - a.x, b.y - a.y) / 14));
-          for (let s = 0; s <= steps; s++) {
+          const dist = Math.hypot(b.x - a.x, b.y - a.y);
+          const steps = Math.max(1, Math.ceil(dist / 10));
+          for (let s = 0; s < steps; s++) {
             samples.push({ x: a.x + ((b.x - a.x) * s) / steps, y: a.y + ((b.y - a.y) * s) / steps, hit: false });
           }
         }
+        if (pts.length > 0) {
+          const last = toPx(pts[pts.length - 1]);
+          samples.push({ x: last.x, y: last.y, hit: false });
+        }
         return samples;
+      };
+
+      const strokePath = (pts) => {
+        ctx.beginPath();
+        const p0 = toPx(pts[0]);
+        ctx.moveTo(p0.x, p0.y);
+        for (let j = 1; j < pts.length; j++) {
+          const p = toPx(pts[j]);
+          ctx.lineTo(p.x, p.y);
+        }
+      };
+
+      // 绘制精致矢量发光五角星（跨平台一致清晰，无系统 Emoji 丑陋偏差）
+      const drawGlowingStar = (cx, cy, rOuter = 11, rInner = 5) => {
+        ctx.save();
+        ctx.shadowColor = 'rgba(245, 158, 11, 0.9)';
+        ctx.shadowBlur = 12;
+        ctx.beginPath();
+        for (let i = 0; i < 10; i++) {
+          const r = i % 2 === 0 ? rOuter : rInner;
+          const a = -Math.PI / 2 + (i * Math.PI) / 5;
+          const x = cx + Math.cos(a) * r;
+          const y = cy + Math.sin(a) * r;
+          if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        }
+        ctx.closePath();
+        ctx.fillStyle = '#fde047';
+        ctx.fill();
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = '#f59e0b';
+        ctx.stroke();
+        ctx.restore();
+      };
+
+      // 绘制末端小方向箭头
+      const drawEndArrow = (pts) => {
+        if (pts.length < 2) return;
+        const p2 = toPx(pts[pts.length - 1]);
+        const p1 = toPx(pts[Math.max(0, pts.length - 3)]);
+        const ang = Math.atan2(p2.y - p1.y, p2.x - p1.x);
+        ctx.save();
+        ctx.translate(p2.x, p2.y);
+        ctx.rotate(ang);
+        ctx.beginPath();
+        ctx.moveTo(-7, -5);
+        ctx.lineTo(2, 0);
+        ctx.lineTo(-7, 5);
+        ctx.strokeStyle = '#d97706';
+        ctx.lineWidth = 2.6;
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        ctx.stroke();
+        ctx.restore();
       };
 
       let curSamples = sampleStroke(strokes[0]);
@@ -14935,87 +15084,149 @@ window.syncManager = new SyncManager();
       let animT = 0;
       let rafId = 0;
       let finished = false;
+      let demoActive = false;
+      let demoIdx = 0;
+      let demoT = 0;
+
+      const drawGridBackground = () => {
+        if (isPinyin) {
+          // 汉语拼音标准四线三格（上格14..34，中格34..68，下格68..88）
+          ctx.fillStyle = '#fcfeff';
+          ctx.fillRect(0, 0, size, size);
+          const y1 = size * 0.14;
+          const y2 = size * 0.34;
+          const y3 = size * 0.68;
+          const y4 = size * 0.88;
+          // 中格浅天蓝高亮底带
+          ctx.fillStyle = 'rgba(56, 189, 248, 0.10)';
+          ctx.fillRect(0, y2, size, y3 - y2);
+          [y1, y2, y3, y4].forEach((y, i) => {
+            ctx.beginPath();
+            ctx.moveTo(0, y);
+            ctx.lineTo(size, y);
+            ctx.strokeStyle = (i === 1 || i === 2) ? '#38bdf8' : '#bae6fd';
+            ctx.lineWidth = (i === 1 || i === 2) ? 2 : 1.5;
+            if (i === 0 || i === 3) ctx.setLineDash([6, 5]); else ctx.setLineDash([]);
+            ctx.stroke();
+          });
+          ctx.setLineDash([]);
+          ctx.fillStyle = 'rgba(14, 165, 233, 0.45)';
+          ctx.font = 'bold 11px sans-serif';
+          ctx.textAlign = 'right';
+          ctx.textBaseline = 'middle';
+          ctx.fillText('上', size - 8, (y1 + y2) / 2);
+          ctx.fillText('中', size - 8, (y2 + y3) / 2);
+          ctx.fillText('下', size - 8, (y3 + y4) / 2);
+        } else {
+          // 汉字/数字暖调田字米字格
+          ctx.fillStyle = '#fffdf9';
+          ctx.fillRect(0, 0, size, size);
+          const pad = 12;
+          ctx.strokeStyle = '#fca5a5';
+          ctx.lineWidth = 2;
+          ctx.strokeRect(pad, pad, size - pad * 2, size - pad * 2);
+          ctx.strokeStyle = 'rgba(248, 113, 113, 0.35)';
+          ctx.lineWidth = 1.4;
+          ctx.setLineDash([6, 6]);
+          ctx.beginPath();
+          ctx.moveTo(size / 2, pad); ctx.lineTo(size / 2, size - pad);
+          ctx.moveTo(pad, size / 2); ctx.lineTo(size - pad, size / 2);
+          ctx.moveTo(pad, pad); ctx.lineTo(size - pad, size - pad);
+          ctx.moveTo(size - pad, pad); ctx.lineTo(pad, size - pad);
+          ctx.stroke();
+          ctx.setLineDash([]);
+        }
+      };
 
       const drawBase = () => {
         ctx.clearRect(0, 0, size, size);
-        // 温暖宣纸背景 + 米字格
-        ctx.fillStyle = '#fffdf7';
-        ctx.fillRect(0, 0, size, size);
-        ctx.strokeStyle = '#fde68a';
-        ctx.lineWidth = 2;
-        ctx.setLineDash([8, 6]);
-        ctx.beginPath();
-        ctx.moveTo(size / 2, 0); ctx.lineTo(size / 2, size);
-        ctx.moveTo(0, size / 2); ctx.lineTo(size, size / 2);
-        ctx.moveTo(0, 0); ctx.lineTo(size, size);
-        ctx.moveTo(size, 0); ctx.lineTo(0, size);
-        ctx.stroke();
-        ctx.setLineDash([]);
+        drawGridBackground();
 
-        // 底层灰色水印字
-        ctx.fillStyle = 'rgba(148, 163, 184, 0.25)';
-        ctx.font = `900 ${Math.round(size * 0.72)}px "KaiTi", "STKaiti", "PingFang SC", sans-serif`;
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        ctx.fillText(ch, size / 2, size / 2 + size * 0.03);
-
-        // 已完成的彩虹笔画
-        for (let i = 0; i < curStroke; i++) {
-          const pts = strokes[i];
-          ctx.beginPath();
-          const p0 = toPx(pts[0]);
-          ctx.moveTo(p0.x, p0.y);
-          for (let j = 1; j < pts.length; j++) {
-            const p = toPx(pts[j]);
-            ctx.lineTo(p.x, p.y);
-          }
-          ctx.strokeStyle = '#0ea5e9';
-          ctx.lineWidth = Math.max(16, size * 0.065);
+        // 第1层：全部笔画立体凹槽字模（与曲线笔顺100%同源对齐）
+        for (let i = 0; i < strokes.length; i++) {
           ctx.lineCap = 'round';
           ctx.lineJoin = 'round';
+          strokePath(strokes[i]);
+          ctx.strokeStyle = '#cbd5e1';
+          ctx.lineWidth = grooveOuterW;
+          ctx.stroke();
+
+          strokePath(strokes[i]);
+          ctx.strokeStyle = '#f1f5f9';
+          ctx.lineWidth = grooveInnerW;
           ctx.stroke();
         }
 
-        // 当前引导笔画虚线 + 流动金色小星星
-        if (!finished && curStroke < strokes.length) {
-          const pts = strokes[curStroke];
-          ctx.beginPath();
-          const p0 = toPx(pts[0]);
-          ctx.moveTo(p0.x, p0.y);
-          for (let j = 1; j < pts.length; j++) {
-            const p = toPx(pts[j]);
-            ctx.lineTo(p.x, p.y);
-          }
-          ctx.strokeStyle = 'rgba(245, 158, 11, 0.65)';
-          ctx.lineWidth = Math.max(12, size * 0.05);
+        // 第2层：已完成的笔画填入温润亮蓝笔迹（带高光中线）
+        const doneLimit = demoActive ? demoIdx : curStroke;
+        for (let i = 0; i < doneLimit; i++) {
           ctx.lineCap = 'round';
           ctx.lineJoin = 'round';
-          ctx.setLineDash([12, 10]);
+          strokePath(strokes[i]);
+          ctx.strokeStyle = '#0284c7';
+          ctx.lineWidth = inkW + 2;
+          ctx.stroke();
+
+          strokePath(strokes[i]);
+          ctx.strokeStyle = '#38bdf8';
+          ctx.lineWidth = Math.max(4, inkW * 0.42);
+          ctx.stroke();
+        }
+
+        // 第3层：当前引导笔画（奶油金凹槽 + 纤细虚线中轴 + 方向箭头 + 起点绿圆珠 + 发光五角星）
+        const activeIdx = demoActive ? demoIdx : curStroke;
+        if (!finished && activeIdx < strokes.length) {
+          const pts = strokes[activeIdx];
+          ctx.lineCap = 'round';
+          ctx.lineJoin = 'round';
+
+          strokePath(pts);
+          ctx.strokeStyle = '#fbbf24';
+          ctx.lineWidth = grooveOuterW;
+          ctx.stroke();
+
+          strokePath(pts);
+          ctx.strokeStyle = '#fef3c7';
+          ctx.lineWidth = grooveInnerW;
+          ctx.stroke();
+
+          // 纤细精致的虚线中轴
+          strokePath(pts);
+          ctx.strokeStyle = '#f59e0b';
+          ctx.lineWidth = 2.8;
+          ctx.setLineDash([5, 7]);
           ctx.stroke();
           ctx.setLineDash([]);
 
-          // 绿色起点数字圈
+          drawEndArrow(pts);
+
+          // 绿色数字起点小圆珠
+          const p0 = toPx(pts[0]);
           ctx.fillStyle = '#22c55e';
           ctx.beginPath();
-          ctx.arc(p0.x, p0.y, 15, 0, Math.PI * 2);
+          ctx.arc(p0.x, p0.y, 11, 0, Math.PI * 2);
           ctx.fill();
+          ctx.lineWidth = 2;
+          ctx.strokeStyle = '#ffffff';
+          ctx.stroke();
           ctx.fillStyle = '#ffffff';
-          ctx.font = 'bold 14px sans-serif';
+          ctx.font = 'bold 12px sans-serif';
           ctx.textAlign = 'center';
           ctx.textBaseline = 'middle';
-          ctx.fillText(String(curStroke + 1), p0.x, p0.y);
+          ctx.fillText(String(activeIdx + 1), p0.x, p0.y + 0.5);
 
-          // 动态引导小星星
-          if (curSamples.length > 0 && !drawing) {
-            const sIdx = Math.floor(animT * curSamples.length) % curSamples.length;
-            const starPt = curSamples[sIdx];
-            ctx.font = '24px sans-serif';
-            ctx.fillText('⭐', starPt.x, starPt.y);
+          // 发光五角星沿路径丝滑滑行
+          const targetSamples = demoActive ? sampleStroke(pts) : curSamples;
+          if (targetSamples.length > 0 && (!drawing || demoActive)) {
+            const frac = demoActive ? demoT : animT;
+            const sIdx = Math.min(targetSamples.length - 1, Math.floor(frac * targetSamples.length));
+            const starPt = targetSamples[sIdx];
+            drawGlowingStar(starPt.x, starPt.y, 11.5, 5.2);
           }
         }
 
-        // 用户实时绘制的发光彩虹粗笔迹
-        if (userPoints.length > 1) {
+        // 第4层：用户实时手写彩虹笔迹
+        if (!demoActive && userPoints.length > 1) {
           const grad = ctx.createLinearGradient(0, 0, size, size);
           grad.addColorStop(0, '#f472b6');
           grad.addColorStop(0.5, '#facc15');
@@ -15026,7 +15237,7 @@ window.syncManager = new SyncManager();
             ctx.lineTo(userPoints[i].x, userPoints[i].y);
           }
           ctx.strokeStyle = grad;
-          ctx.lineWidth = Math.max(16, size * 0.068);
+          ctx.lineWidth = inkW;
           ctx.lineCap = 'round';
           ctx.lineJoin = 'round';
           ctx.stroke();
@@ -15034,7 +15245,19 @@ window.syncManager = new SyncManager();
       };
 
       const animLoop = () => {
-        animT = (animT + 0.012) % 1;
+        if (demoActive) {
+          demoT += 0.022;
+          if (demoT >= 1) {
+            demoT = 0;
+            demoIdx++;
+            if (demoIdx >= strokes.length) {
+              demoActive = false;
+              tipEl.textContent = `轮到你啦！描红【${ch}】(${curStroke + 1}/${strokes.length}笔)`;
+            }
+          }
+        } else {
+          animT = (animT + 0.011) % 1;
+        }
         drawBase();
         if (!finished) rafId = requestAnimationFrame(animLoop);
       };
@@ -15047,7 +15270,7 @@ window.syncManager = new SyncManager();
       };
 
       const markSamples = (pt) => {
-        const radius = Math.max(30, size * 0.14); // 5岁友好宽松容错半径
+        const radius = Math.max(28, size * 0.13);
         curSamples.forEach(s => {
           if (!s.hit && Math.hypot(pt.x - s.x, pt.y - s.y) <= radius) {
             s.hit = true;
@@ -15076,7 +15299,7 @@ window.syncManager = new SyncManager();
       };
 
       canvas.addEventListener('pointerdown', (e) => {
-        if (finished) return;
+        if (finished || demoActive) return;
         e.preventDefault();
         drawing = true;
         canvas.setPointerCapture && canvas.setPointerCapture(e.pointerId);
@@ -15086,7 +15309,7 @@ window.syncManager = new SyncManager();
         drawBase();
       });
       canvas.addEventListener('pointermove', (e) => {
-        if (!drawing || finished) return;
+        if (!drawing || finished || demoActive) return;
         e.preventDefault();
         const pt = getLocalPt(e);
         userPoints.push(pt);
@@ -15098,15 +15321,23 @@ window.syncManager = new SyncManager();
         drawing = false;
         checkStrokeDone();
         if (!finished) {
-          // 保留未完笔迹短暂一瞬后淡去提示重描当前笔
           setTimeout(() => { if (!drawing) userPoints = []; }, 220);
         }
       };
       canvas.addEventListener('pointerup', endDraw);
       canvas.addEventListener('pointercancel', endDraw);
 
+      body.querySelector('#hgBtnDemoTrace').addEventListener('click', () => {
+        playSfx('playClick');
+        demoActive = true;
+        demoIdx = 0;
+        demoT = 0;
+        tipEl.textContent = `仔细看小星星演示【${ch}】的标准笔顺哦！`;
+      });
+
       body.querySelector('#hgBtnResetTrace').addEventListener('click', () => {
         playSfx('playClick');
+        demoActive = false;
         curStroke = 0;
         finished = false;
         userPoints = [];
@@ -15455,10 +15686,14 @@ window.syncManager = new SyncManager();
         const info = unlockedCards[l.id];
         const open = free || !!info;
         const stars = info ? (info.stars || 3) : 0;
+        const isMathLike = l.subject === 'math' || l.subject === 'logic' || l.subject === 'brain';
+        const subLabel = !open
+          ? '未解锁'
+          : (isMathLike ? String(l.title || '').replace(/👑\s*/, '').replace(/[【】]/g, '').slice(0, 5) : (l.pinyin || ''));
         return `
           <button class="hg-flash-tile ${open ? 'unlocked' : 'locked'}" data-lid="${l.id}">
             <span class="hg-tile-char">${open ? l.displayChar : '?'}</span>
-            <span class="hg-tile-py">${open ? (l.pinyin || '') : '未解锁'}</span>
+            <span class="hg-tile-py">${subLabel}</span>
             <span class="hg-tile-stars">${info ? '⭐'.repeat(stars) : (open ? '✨' : '🔒')}</span>
           </button>
         `;
@@ -15530,11 +15765,13 @@ window.syncManager = new SyncManager();
     });
     modal.querySelector('#hgCardRead').addEventListener('click', () => speak(lesson.displayChar));
     modal.querySelector('#hgCardPlay').addEventListener('click', () => {
-      modal.remove();
+      closeExisting('hgSingleCardModal');
+      closeExisting('hgAlbumModal');
       if (root.HongenLessonPlayer) root.HongenLessonPlayer.startLesson(lesson, isl, {}, 'play');
     });
     modal.querySelector('#hgCardTrace').addEventListener('click', () => {
-      modal.remove();
+      closeExisting('hgSingleCardModal');
+      closeExisting('hgAlbumModal');
       if (root.HongenLessonPlayer) root.HongenLessonPlayer.startLesson(lesson, isl, {}, 'trace');
     });
     speak(lesson.displayChar);
@@ -15814,18 +16051,19 @@ window.syncManager = new SyncManager();
         ? roundPool.filter(l => unlockedIds.includes(l.id))
         : roundPool;
       const target = sourcePool[Math.floor(Math.random() * sourcePool.length)] || C.LESSONS[0];
+      const cleanTitle = String(target.title || '').replace(/👑\s*/, '').replace(/[【】]/g, '').trim();
       const opts = [target.displayChar, ...(target.distractors || ['木', '水']).slice(0, 2)]
         .sort(() => Math.random() - 0.5);
+      let roundLocked = false;
 
       rootEl.innerHTML = `
         <div class="hg-battle-arena" id="hgBattleArena">
           <div class="hg-hp-row">
             <span>大嘴怪血量：</span>
-            <span class="hg-hp-hearts">${'❤️'.repeat(hp)}${'🖤'.repeat(3 - hp)}</span>
+            <span class="hg-hp-hearts" id="hgHpHearts">${'❤️'.repeat(hp)}${'🖤'.repeat(3 - hp)}</span>
           </div>
           <div class="hg-monster-boss hg-monster-alive" id="hgMonsterTarget">👾</div>
-          <div class="hg-laser-beam" id="hgLaserBeam" style="display:none;"></div>
-          <div class="hg-battle-q">发射写着【${target.title}】的炮弹！</div>
+          <div class="hg-battle-q">发射写着【${target.displayChar}】的炮弹！（${cleanTitle}）</div>
           <div class="hg-cannon-row">
             ${opts.map(ch => `<button class="hg-cannon-btn" data-ch="${ch}">💥 ${ch}</button>`).join('')}
           </div>
@@ -15833,16 +16071,67 @@ window.syncManager = new SyncManager();
       `;
       speak(`快找出，${target.displayChar}！`);
 
+      const arenaEl = rootEl.querySelector('#hgBattleArena');
+      const monEl = rootEl.querySelector('#hgMonsterTarget');
+      const heartsEl = rootEl.querySelector('#hgHpHearts');
+
       rootEl.querySelectorAll('.hg-cannon-btn').forEach(btn => {
         btn.addEventListener('click', () => {
+          if (roundLocked) return;
           if (btn.dataset.ch === target.displayChar) {
-            hp--;
+            roundLocked = true;
             playSfx('playLaser');
-            const beam = rootEl.querySelector('#hgLaserBeam');
-            const mon = rootEl.querySelector('#hgMonsterTarget');
-            beam.style.display = 'block';
-            mon.classList.add('hit');
-            setTimeout(() => renderBattleRound(), 550);
+            const ar = arenaEl.getBoundingClientRect();
+            const br = btn.getBoundingClientRect();
+            const mr = monEl.getBoundingClientRect();
+            const sx = br.left - ar.left + br.width / 2;
+            const sy = br.top - ar.top + br.height / 2;
+            const tx = mr.left - ar.left + mr.width / 2;
+            const ty = mr.top - ar.top + mr.height / 2;
+
+            // 从被点击的炮弹按钮飞出一颗发光魔法球直击大嘴怪
+            const orb = document.createElement('div');
+            orb.className = 'hg-magic-orb';
+            orb.textContent = '🔥';
+            orb.style.left = `${sx}px`;
+            orb.style.top = `${sy}px`;
+            arenaEl.appendChild(orb);
+            void orb.offsetWidth;
+            orb.style.left = `${tx}px`;
+            orb.style.top = `${ty}px`;
+            orb.style.transform = 'translate(-50%, -50%) scale(1.25)';
+
+            setTimeout(() => {
+              orb.remove();
+              hp--;
+              monEl.classList.add('hit');
+              if (heartsEl) heartsEl.textContent = `${'❤️'.repeat(Math.max(0, hp))}${'🖤'.repeat(Math.max(0, 3 - hp))}`;
+              // 爆炸星光粒子
+              const sparks = ['💥', '✨', '⭐', '💫'];
+              for (let i = 0; i < 8; i++) {
+                const sp = document.createElement('span');
+                sp.className = 'hg-battle-spark';
+                sp.textContent = sparks[i % sparks.length];
+                sp.style.left = `${tx}px`;
+                sp.style.top = `${ty}px`;
+                const ang = (Math.PI * 2 * i) / 8;
+                const dist = 34 + Math.random() * 28;
+                sp.style.setProperty('--dx', `${Math.cos(ang) * dist}px`);
+                sp.style.setProperty('--dy', `${Math.sin(ang) * dist}px`);
+                arenaEl.appendChild(sp);
+                setTimeout(() => sp.remove(), 600);
+              }
+              // -1 ❤️ 扣血飘字
+              const dmg = document.createElement('div');
+              dmg.className = 'hg-dmg-float';
+              dmg.textContent = '-1 ❤️';
+              dmg.style.left = `${tx}px`;
+              dmg.style.top = `${ty - 12}px`;
+              arenaEl.appendChild(dmg);
+              setTimeout(() => dmg.remove(), 700);
+            }, 300);
+
+            setTimeout(() => renderBattleRound(), 820);
           } else {
             playSfx('playWrong');
             btn.classList.remove('hg-shake');
