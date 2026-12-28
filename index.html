@@ -6,7 +6,7 @@
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
   <meta http-equiv="Pragma" content="no-cache">
   <meta http-equiv="Expires" content="0">
-  <meta name="build-version" content="2026-12-26 17:31:58">
+  <meta name="build-version" content="2026-12-28 17:12:22">
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -7387,15 +7387,55 @@ html, body {
   50% { box-shadow: 0 7px 0 #c2410c, 0 0 0 14px rgba(253, 224, 71, 0.2), 0 12px 28px rgba(249, 115, 22, 0.6); }
 }
 
-/* ================== 3. 洪恩三步课堂全屏弹层 ================== */
+/* ================== 3. 洪恩三步课堂全屏绘本剧场 ================== */
 .hongen-stage-modal {
   position: fixed;
   inset: 0;
   z-index: 1350;
-  background: linear-gradient(180deg, #e0f2fe 0%, #fef9c3 100%);
+  background: linear-gradient(180deg, #7dd3fc 0%, #e0f2fe 52%, #fef9c3 100%);
   display: flex;
   flex-direction: column;
+  overflow: hidden;
   animation: hgFadeUp 0.24s ease;
+}
+
+.hongen-stage-modal[data-island="island_2"] { background: linear-gradient(180deg, #67e8f9 0%, #ecfdf5 55%, #fef3c7 100%); }
+.hongen-stage-modal[data-island="island_3"] { background: linear-gradient(180deg, #93c5fd 0%, #fef3c7 55%, #ffedd5 100%); }
+.hongen-stage-modal[data-island="island_4"] { background: linear-gradient(180deg, #a5b4fc 0%, #dbeafe 55%, #fef9c3 100%); }
+.hongen-stage-modal[data-island="island_5"] { background: linear-gradient(180deg, #818cf8 0%, #e0e7ff 55%, #fdf4ff 100%); }
+
+.hg-stage-scenery {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.hg-scenery-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.hg-bg-sun {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: hgSunPulse 8s ease-in-out infinite;
+}
+
+@keyframes hgSunPulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.06); }
+}
+
+.hg-cloud-a { animation: hgCloudDrift 22s ease-in-out infinite; }
+.hg-cloud-b { animation: hgCloudDrift 28s ease-in-out infinite reverse; }
+.hg-cloud-c { animation: hgCloudDrift 18s ease-in-out infinite; }
+
+@keyframes hgCloudDrift {
+  0%, 100% { transform: translateX(0); }
+  50% { transform: translateX(36px); }
 }
 
 @keyframes hgFadeUp {
@@ -7405,14 +7445,21 @@ html, body {
 
 .hg-shell {
   width: 100%;
-  max-width: 780px;
+  max-width: 1040px;
   height: 100%;
   margin: 0 auto;
   display: flex;
   flex-direction: column;
-  padding: max(10px, env(safe-area-inset-top)) 14px max(16px, env(safe-area-inset-bottom));
+  padding: max(10px, env(safe-area-inset-top)) 20px max(16px, env(safe-area-inset-bottom));
   box-sizing: border-box;
   position: relative;
+  z-index: 1;
+}
+
+@media (max-width: 767px) {
+  .hg-shell {
+    padding: max(8px, env(safe-area-inset-top)) 10px max(14px, env(safe-area-inset-bottom));
+  }
 }
 
 .hg-topbar {
@@ -7521,32 +7568,223 @@ html, body {
   position: relative;
 }
 
-/* 步骤 1：象形演变剧场 */
-.hg-rec-wrap {
+/* 步骤 1：洪恩双栏绘本剧场（实景互动 + 象形演变） */
+.hg-rec-theater {
   width: 100%;
+  max-width: 960px;
+  margin: auto 0;
+  background: rgba(255, 253, 246, 0.94);
+  backdrop-filter: blur(8px);
+  border: 4px solid #fde047;
+  border-radius: 32px;
+  padding: 16px 22px 18px;
+  box-sizing: border-box;
   display: flex;
   flex-direction: column;
-  align-items: center;
   gap: 12px;
+  box-shadow: 0 20px 48px rgba(15, 23, 42, 0.14), 0 8px 0 rgba(245, 158, 11, 0.25);
+}
+
+@media (max-width: 779px) {
+  .hg-rec-theater {
+    margin: 0;
+    border-radius: 24px;
+    padding: 12px 12px 16px;
+    border-width: 3px;
+    gap: 10px;
+  }
+}
+
+.hg-rec-head {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.hg-rec-subject-pill {
+  background: linear-gradient(135deg, #38bdf8, #0284c7);
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 900;
+  padding: 4px 12px;
+  border-radius: 999px;
+  box-shadow: 0 2px 6px rgba(2, 132, 199, 0.3);
+  white-space: nowrap;
 }
 
 .hg-rec-title {
-  font-size: 22px;
+  margin: 0;
+  font-size: 26px;
   font-weight: 900;
   color: #78350f;
   text-align: center;
+  line-height: 1.2;
+}
+
+@media (max-width: 779px) {
+  .hg-rec-title { font-size: 21px; }
+}
+
+.hg-rec-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 14px;
+}
+
+@media (min-width: 780px) {
+  .hg-rec-grid {
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    gap: 20px;
+    align-items: stretch;
+  }
+}
+
+.hg-rec-scene-col,
+.hg-rec-learn-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  background: rgba(255, 255, 255, 0.72);
+  border: 2.5px solid #fef08a;
+  border-radius: 24px;
+  padding: 12px 14px;
+  box-sizing: border-box;
+}
+
+.hg-col-tag {
+  font-size: 13px;
+  font-weight: 900;
+  color: #0369a1;
+  background: #e0f2fe;
+  padding: 3px 12px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.hg-live-scene-box {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  border-radius: 20px;
+  border: 4px solid #7dd3fc;
+  overflow: hidden;
+  cursor: pointer;
+  background: #e0f2fe;
+  box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.6), 0 8px 20px rgba(14, 165, 233, 0.18);
+  transition: transform 0.16s ease, box-shadow 0.16s ease;
+  touch-action: manipulation;
+}
+
+.hg-live-scene-box:hover {
+  transform: translateY(-2px);
+  box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.8), 0 12px 24px rgba(14, 165, 233, 0.28);
+}
+
+.hg-live-scene-box:active {
+  transform: scale(0.98);
+}
+
+.hg-live-scene-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.hg-scene-tap-cue {
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  background: rgba(255, 255, 255, 0.94);
+  border: 2.5px solid #22c55e;
+  color: #15803d;
+  font-size: 12px;
+  font-weight: 900;
+  padding: 4px 10px;
+  border-radius: 999px;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
+  pointer-events: none;
+  animation: hgCueBounce 1.3s ease-in-out infinite;
+}
+
+.hg-live-scene-box.has-played .hg-scene-tap-cue {
+  opacity: 0;
+  transform: scale(0.7);
+  transition: opacity 0.25s ease, transform 0.25s ease;
+}
+
+@keyframes hgCueBounce {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-5px); }
+}
+
+.hg-scene-act-btn {
+  width: 100%;
+  max-width: 360px;
+  white-space: normal;
+  line-height: 1.35;
+  padding: 9px 14px;
+  font-size: 14px;
+}
+
+.hg-morph-box-wrap {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  width: 100%;
 }
 
 .hg-morph-stage {
   position: relative;
-  width: 220px;
-  height: 220px;
+  width: 178px;
+  height: 178px;
+  flex-shrink: 0;
   background: #ffffff;
-  border: 5px solid #fde047;
-  border-radius: 34px;
-  box-shadow: 0 12px 30px rgba(245, 158, 11, 0.25);
+  border: 4px solid #fde047;
+  border-radius: 28px;
+  box-shadow: 0 10px 24px rgba(245, 158, 11, 0.22);
   cursor: pointer;
   overflow: hidden;
+}
+
+@media (max-width: 420px) {
+  .hg-morph-box-wrap { flex-direction: column; gap: 8px; }
+  .hg-morph-side-pills { flex-direction: row !important; flex-wrap: wrap; justify-content: center; }
+  .hg-morph-stage { width: 162px; height: 162px; }
+}
+
+.hg-morph-side-pills {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.hg-morph-tab {
+  border: 2px solid #cbd5e1;
+  background: #ffffff;
+  color: #475569;
+  padding: 6px 12px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 900;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.16s ease;
+}
+
+.hg-morph-tab.active {
+  background: linear-gradient(135deg, #facc15, #f59e0b);
+  border-color: #d97706;
+  color: #78350f;
+  box-shadow: 0 3px 0 #d97706;
+}
+
+.hg-btn-morph-mini {
+  padding: 6px 12px;
+  font-size: 12px;
 }
 
 .hg-morph-layer {
@@ -7569,7 +7807,7 @@ html, body {
 
 .hg-morph-badge {
   position: absolute;
-  top: 8px;
+  top: 7px;
   left: 50%;
   transform: translateX(-50%);
   background: #22c55e;
@@ -7585,8 +7823,8 @@ html, body {
 .hg-badge-blue { background: #2563eb; }
 
 .hg-morph-art {
-  width: 150px;
-  height: 150px;
+  width: 122px;
+  height: 122px;
   margin-top: 14px;
 }
 
@@ -7597,11 +7835,11 @@ html, body {
 }
 
 .hg-tianzige-hero {
-  width: 148px;
-  height: 148px;
-  margin-top: 16px;
+  width: 120px;
+  height: 120px;
+  margin-top: 14px;
   border: 3px dashed #f59e0b;
-  border-radius: 20px;
+  border-radius: 18px;
   background: #fffdf5;
   display: flex;
   flex-direction: column;
@@ -7610,7 +7848,7 @@ html, body {
 }
 
 .hg-hero-pinyin {
-  font-size: 18px;
+  font-size: 16px;
   font-weight: 900;
   color: #dc2626;
   line-height: 1;
@@ -7618,18 +7856,78 @@ html, body {
 }
 
 .hg-hero-char {
-  font-size: 86px;
+  font-size: 68px;
   font-weight: 900;
   line-height: 1;
   color: #1e293b;
   font-family: "KaiTi", "STKaiti", "PingFang SC", serif;
 }
 
-.hg-morph-controls {
+.hg-pet-rhyme-box {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+}
+
+.hg-buddy-pet {
+  width: 68px;
+  height: 68px;
+  flex-shrink: 0;
+  filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.14));
+}
+
+.hg-scene-toast {
+  background: #fef9c3;
+  border: 2.5px solid #f59e0b;
+  color: #92400e;
+  padding: 6px 14px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 900;
+  text-align: center;
+}
+
+.hg-rhyme-bar {
+  flex: 1;
+  background: #fffbeb;
+  border: 2px dashed #fb923c;
+  border-radius: 16px;
+  padding: 8px 12px;
+  font-size: 14px;
+  font-weight: 800;
+  color: #9a3412;
+  text-align: left;
+  line-height: 1.45;
+}
+
+.hg-words-row {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
   gap: 8px;
+  width: 100%;
+}
+
+.hg-word-card {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: #ffffff;
+  border: 2.5px solid #fde68a;
+  border-radius: 16px;
+  padding: 8px 14px;
+  font-size: 15px;
+  font-weight: 900;
+  color: #4a301a;
+  cursor: pointer;
+  box-shadow: 0 4px 0 #fde68a;
+}
+
+.hg-rec-footer {
+  display: flex;
+  justify-content: center;
+  padding-top: 2px;
 }
 
 .hg-chip-btn {
@@ -7656,48 +7954,213 @@ html, body {
   box-shadow: 0 4px 0 #86efac;
 }
 
-.hg-scene-toast {
-  background: #fffbeb;
-  border: 2px solid #fbbf24;
-  color: #92400e;
-  padding: 6px 14px;
-  border-radius: 999px;
-  font-size: 13px;
-  font-weight: 800;
+/* ================== 实景互动 SVG 动画关键帧 ================== */
+.hg-live-scene-svg * {
+  transform-box: fill-box;
 }
 
-.hg-rhyme-bar {
-  background: rgba(255, 255, 255, 0.85);
-  border: 2px dashed #fb923c;
-  border-radius: 16px;
-  padding: 8px 16px;
-  font-size: 15px;
-  font-weight: 800;
-  color: #9a3412;
-  text-align: center;
-  max-width: 520px;
+/* 默认态（未点击时） */
+.sc-can { transform-origin: 80% 60%; animation: scCanFloat 2.6s ease-in-out infinite; }
+.sc-bud { transform-origin: center bottom; transition: opacity 0.35s ease, transform 0.35s ease; }
+.sc-bloom { opacity: 0; transform-origin: center bottom; transform: scale(0.15); }
+.sc-water-drop { opacity: 0; }
+.sc-rainbow-arc { opacity: 0; transform-origin: center bottom; transform: scale(0.8); }
+.sc-star-pop { opacity: 0; transform-origin: center; transform: scale(0.3); }
+.sc-badge-pop { opacity: 0; transform-origin: center; transform: scale(0.5); }
+.sc-morph-show { opacity: 0; transform-origin: center; transform: scale(0.4); }
+.sc-morph-hide { opacity: 1; transform-origin: center; transition: opacity 0.4s ease, transform 0.4s ease; }
+.sc-gem-pop { opacity: 0; transform-origin: center; transform: translateY(16px) scale(0.3); }
+.sc-glow { opacity: 0.12; transition: opacity 0.5s ease; }
+.sc-wave-pulse { opacity: 0; transform-origin: center; }
+.sc-sprout-grow { transform-origin: center bottom; transform: scaleY(0.28); transition: transform 0.6s cubic-bezier(0.34, 1.56, 0.64, 1); }
+.sc-seesaw-level { transform-origin: center; transform: rotate(-10deg); transition: transform 0.6s cubic-bezier(0.34, 1.56, 0.64, 1); }
+.sc-flame { transform-origin: center bottom; transform: scale(0.35); opacity: 0.45; transition: transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.35s ease; }
+.sc-sun-rise { transform-origin: center; transform: translateY(34px); transition: transform 0.7s cubic-bezier(0.34, 1.56, 0.64, 1); }
+.sc-sky-bright { transition: fill 0.8s ease; }
+
+@keyframes scCanFloat {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  50% { transform: translateY(-4px) rotate(-3deg); }
 }
 
-.hg-words-row {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 10px;
+/* 激活态（点击画面或按钮后触发） */
+.hg-live-scene-box.is-playing .sc-can {
+  animation: scCanPour 2.1s cubic-bezier(0.34, 1.2, 0.64, 1) forwards;
+}
+@keyframes scCanPour {
+  0% { transform: translate(0, 0) rotate(0deg); }
+  20%, 72% { transform: translate(16px, -6px) rotate(24deg); }
+  100% { transform: translate(0, 0) rotate(0deg); }
 }
 
-.hg-word-card {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  background: #ffffff;
-  border: 2.5px solid #fde68a;
-  border-radius: 18px;
-  padding: 10px 16px;
-  font-size: 16px;
-  font-weight: 900;
-  color: #4a301a;
-  cursor: pointer;
-  box-shadow: 0 4px 0 #fde68a;
+.hg-live-scene-box.is-playing .sc-water-drop {
+  animation: scDropFall 0.9s ease-in infinite;
+}
+.hg-live-scene-box.is-playing .sc-water-drop.d2 { animation-delay: 0.18s; }
+.hg-live-scene-box.is-playing .sc-water-drop.d3 { animation-delay: 0.34s; }
+.hg-live-scene-box.is-playing .sc-water-drop.d4 { animation-delay: 0.48s; }
+
+@keyframes scDropFall {
+  0% { opacity: 0; transform: translate(0, -10px) scale(0.8); }
+  25% { opacity: 1; }
+  90% { opacity: 0.9; transform: translate(18px, 68px) scale(1.05); }
+  100% { opacity: 0; transform: translate(22px, 80px) scale(0.6); }
+}
+
+.hg-live-scene-box.is-playing .sc-bud {
+  opacity: 0;
+  transform: scale(0.2);
+}
+
+.hg-live-scene-box.is-playing .sc-bloom {
+  animation: scBloomPop 0.7s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+}
+.hg-live-scene-box.is-playing .sc-bloom.d1 { animation-delay: 0.25s; }
+.hg-live-scene-box.is-playing .sc-bloom.d2 { animation-delay: 0.38s; }
+.hg-live-scene-box.is-playing .sc-bloom.d3 { animation-delay: 0.5s; }
+
+@keyframes scBloomPop {
+  0% { opacity: 0; transform: scale(0.15) rotate(-14deg); }
+  70% { opacity: 1; transform: scale(1.14) rotate(5deg); }
+  100% { opacity: 1; transform: scale(1) rotate(0deg); }
+}
+
+.hg-live-scene-box.is-playing .sc-rainbow-arc {
+  animation: scRainbowIn 0.8s ease 0.45s forwards;
+}
+@keyframes scRainbowIn {
+  to { opacity: 0.9; transform: scale(1); }
+}
+
+.hg-live-scene-box.is-playing .sc-star-pop {
+  animation: scStarBurst 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+}
+.hg-live-scene-box.is-playing .sc-badge-pop {
+  animation: scStarBurst 0.55s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+}
+.hg-live-scene-box.is-playing .d1 { animation-delay: 0.1s; }
+.hg-live-scene-box.is-playing .d2 { animation-delay: 0.24s; }
+.hg-live-scene-box.is-playing .d3 { animation-delay: 0.38s; }
+.hg-live-scene-box.is-playing .d4 { animation-delay: 0.52s; }
+.hg-live-scene-box.is-playing .d5 { animation-delay: 0.64s; }
+
+@keyframes scStarBurst {
+  0% { opacity: 0; transform: scale(0.2); }
+  75% { opacity: 1; transform: scale(1.2); }
+  100% { opacity: 1; transform: scale(1); }
+}
+
+.hg-live-scene-box.is-playing .sc-sky-bright { fill: #7dd3fc; }
+.hg-live-scene-box.is-playing .sc-sun-rise { transform: translateY(-48px) scale(1.12); }
+.hg-live-scene-box.is-playing .sc-moon-rock { animation: scRock 1s ease-in-out 2; transform-origin: center; }
+@keyframes scRock {
+  0%, 100% { transform: rotate(0deg); }
+  25% { transform: rotate(-12deg); }
+  75% { transform: rotate(12deg); }
+}
+
+.hg-live-scene-box.is-playing .sc-flame {
+  transform: scale(1.15);
+  opacity: 1;
+  animation: scFlicker 0.35s ease-in-out infinite alternate;
+}
+.hg-live-scene-box.is-playing .sc-glow { opacity: 0.65; }
+@keyframes scFlicker {
+  from { transform: scale(1.06, 1.1) skewX(-2deg); }
+  to { transform: scale(1.18, 1.2) skewX(2deg); }
+}
+
+.hg-live-scene-box.is-playing .sc-shake { animation: scShake 0.45s ease 2; transform-origin: center bottom; }
+@keyframes scShake {
+  0%, 100% { transform: rotate(0deg); }
+  25% { transform: rotate(-7deg); }
+  75% { transform: rotate(7deg); }
+}
+
+.hg-live-scene-box.is-playing .sc-drop-fall { animation: scAppleDrop 0.85s cubic-bezier(0.32, 0, 0.67, 0) forwards; }
+@keyframes scAppleDrop {
+  0% { transform: translateY(0); }
+  75% { transform: translateY(82px); }
+  88% { transform: translateY(72px); }
+  100% { transform: translateY(82px); }
+}
+
+.hg-live-scene-box.is-playing .sc-float-right { animation: scFloatR 1.2s ease-out forwards; }
+@keyframes scFloatR {
+  from { transform: translateX(0); opacity: 1; }
+  to { transform: translateX(88px); opacity: 0.9; }
+}
+
+.hg-live-scene-box.is-playing .sc-morph-hide { opacity: 0; transform: scale(0.3); }
+.hg-live-scene-box.is-playing .sc-morph-show { animation: scStarBurst 0.65s cubic-bezier(0.34, 1.56, 0.64, 1) 0.18s forwards; }
+
+.hg-live-scene-box.is-playing .sc-crack-l { animation: scCrackL 0.6s ease forwards; transform-origin: bottom left; }
+.hg-live-scene-box.is-playing .sc-crack-r { animation: scCrackR 0.6s ease forwards; transform-origin: bottom right; }
+@keyframes scCrackL { to { transform: translateX(-28px) rotate(-14deg); } }
+@keyframes scCrackR { to { transform: translateX(28px) rotate(14deg); } }
+
+.hg-live-scene-box.is-playing .sc-gem-pop { animation: scGemUp 0.7s cubic-bezier(0.34, 1.56, 0.64, 1) 0.18s forwards; }
+@keyframes scGemUp { to { opacity: 1; transform: translateY(-18px) scale(1.1); } }
+
+.hg-live-scene-box.is-playing .sc-sprout-grow { transform: scaleY(1); }
+.hg-live-scene-box.is-playing .sc-seesaw-level { transform: rotate(0deg); }
+
+.hg-live-scene-box.is-playing .sc-wave-pulse { animation: scWave 1.1s ease-out 2; }
+@keyframes scWave {
+  0% { opacity: 0.9; transform: scale(0.6); }
+  100% { opacity: 0; transform: scale(1.5); }
+}
+
+.hg-live-scene-box.is-playing .sc-fly-arc { animation: scFlyArc 1.3s ease-in-out forwards; }
+@keyframes scFlyArc {
+  0% { transform: translate(0, 0); }
+  50% { transform: translate(62px, -46px) rotate(-10deg); }
+  100% { transform: translate(118px, -16px) rotate(4deg); }
+}
+
+.hg-live-scene-box.is-playing .sc-bubble-up { animation: scBubbleUp 1.3s ease-out forwards; }
+@keyframes scBubbleUp {
+  0% { transform: translateY(18px) scale(0.7); opacity: 0.5; }
+  100% { transform: translateY(-48px) scale(1.08); opacity: 0.95; }
+}
+
+.hg-live-scene-box.is-playing .sc-gallop { animation: scGallop 0.9s ease-in-out forwards; }
+@keyframes scGallop {
+  0% { transform: translate(0, 0); }
+  25% { transform: translate(22px, -18px); }
+  50% { transform: translate(48px, 0); }
+  75% { transform: translate(72px, -14px); }
+  100% { transform: translate(92px, 0); }
+}
+
+.hg-live-scene-box.is-playing .sc-hop { animation: scHop 0.65s ease-in-out 2; transform-origin: center bottom; }
+@keyframes scHop {
+  0%, 100% { transform: translateY(0) scale(1); }
+  50% { transform: translateY(-18px) scale(1.06); }
+}
+
+.hg-live-scene-box.is-playing .sc-ball-goal { animation: scGoal 0.9s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+@keyframes scGoal {
+  0% { transform: translate(0, 0) rotate(0deg); }
+  100% { transform: translate(205px, -24px) rotate(360deg); }
+}
+
+.hg-live-scene-box.is-playing .sc-slide-go { animation: scSlideGo 1.2s ease-in-out forwards; }
+@keyframes scSlideGo {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(118px); }
+}
+
+.hg-live-scene-box.is-playing .sc-slide-up { animation: scSlideUp 1.2s ease-in-out forwards; }
+@keyframes scSlideUp {
+  0% { transform: translate(0, 0); }
+  100% { transform: translate(210px, -68px); }
+}
+
+.hg-live-scene-box.is-playing .sc-slide-down { animation: scSlideDown 0.9s ease-in forwards; }
+@keyframes scSlideDown {
+  0% { transform: translate(0, 0); }
+  100% { transform: translate(170px, 76px); }
 }
 
 .hg-btn-primary-go {
@@ -7735,33 +8198,38 @@ html, body {
 /* ================== 4. 六种动手小游戏区域 ================== */
 .hg-game-prompt {
   width: 100%;
+  max-width: 880px;
   text-align: center;
-  font-size: 17px;
+  font-size: 18px;
   font-weight: 900;
   color: #1e3a8a;
-  background: rgba(255, 255, 255, 0.92);
-  border: 2.5px solid #93c5fd;
-  border-radius: 18px;
-  padding: 10px 14px;
+  background: rgba(255, 255, 255, 0.94);
+  border: 3px solid #93c5fd;
+  border-radius: 20px;
+  padding: 10px 16px;
   margin-bottom: 10px;
   box-sizing: border-box;
+  box-shadow: 0 6px 16px rgba(37, 99, 235, 0.12);
   flex-shrink: 0;
 }
 
 .hg-game-arena {
   position: relative;
   width: 100%;
+  max-width: 880px;
   flex: 1;
   min-height: 360px;
-  background: rgba(255, 255, 255, 0.72);
-  border: 3px solid #bae6fd;
-  border-radius: 26px;
-  padding: 14px;
+  background: rgba(255, 253, 246, 0.9);
+  backdrop-filter: blur(6px);
+  border: 4px solid #bae6fd;
+  border-radius: 30px;
+  padding: 16px;
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
+  box-shadow: 0 18px 40px rgba(15, 23, 42, 0.12), 0 8px 0 rgba(56, 189, 248, 0.22);
   overflow: hidden;
   user-select: none;
 }
@@ -7873,44 +8341,79 @@ html, body {
 
 /* 游戏3：拖拽喂食 / 拼装 / 天平 */
 .hg-drop-target {
-  width: 210px;
-  padding: 18px;
-  border-radius: 30px;
-  border: 4px dashed #f59e0b;
-  background: #fffbeb;
+  width: 280px;
+  max-width: 92%;
+  padding: 16px 20px 14px;
+  border-radius: 34px;
+  border: 4px dashed #fbbf24;
+  background: linear-gradient(180deg, #fffdf4 0%, #fef9c3 100%);
+  box-shadow: 0 12px 26px rgba(245, 158, 11, 0.16), inset 0 0 0 2px rgba(255, 255, 255, 0.85);
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 6px;
-  margin: 26px 0 18px;
+  margin: 28px 0 22px;
+  transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.hg-drop-target.is-drag-over {
+  transform: scale(1.06);
+  border-color: #f97316;
+  border-style: solid;
+  box-shadow: 0 0 0 8px rgba(253, 224, 71, 0.45), 0 14px 30px rgba(249, 115, 22, 0.28);
 }
 
 .hg-feeder-emoji { font-size: 68px; line-height: 1; }
-.hg-drop-label, .hg-bowl-count { font-size: 13px; font-weight: 900; color: #92400e; text-align: center; }
+.hg-feeder-svg {
+  width: 148px;
+  height: 128px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.hg-cute-monster-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+  filter: drop-shadow(0 6px 10px rgba(15, 23, 42, 0.14));
+  animation: hgFloatBounce 2.6s ease-in-out infinite;
+}
+.hg-m-mouth {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.hg-drop-target.is-drag-over .hg-m-mouth {
+  transform: scale(1.28, 1.38);
+}
+.hg-feeder-emoji.is-oops {
+  animation: hgShake 0.35s ease;
+}
+.hg-drop-label, .hg-bowl-count { font-size: 14px; font-weight: 900; color: #92400e; text-align: center; }
 
-.hg-chomp { animation: hgChomp 0.35s ease; }
+.hg-chomp { animation: hgChomp 0.38s cubic-bezier(0.34, 1.56, 0.64, 1); }
 @keyframes hgChomp {
   0%, 100% { transform: scale(1); }
-  50% { transform: scale(1.28) rotate(-8deg); }
+  50% { transform: scale(1.22) rotate(-6deg); }
 }
 
 .hg-drag-tray {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: 14px;
+  gap: 16px;
 }
 
 .hg-drag-card {
-  width: 78px;
-  height: 78px;
-  border-radius: 22px;
-  border: 3px solid #38bdf8;
+  width: 86px;
+  height: 86px;
+  border-radius: 24px;
+  border: 3.5px solid #38bdf8;
   background: #ffffff;
-  font-size: 34px;
+  font-size: 38px;
   font-weight: 900;
   color: #0c4a6e;
-  box-shadow: 0 6px 0 #7dd3fc, 0 10px 18px rgba(0, 0, 0, 0.12);
+  box-shadow: 0 6px 0 #7dd3fc, 0 10px 20px rgba(2, 132, 199, 0.14);
   cursor: grab;
   touch-action: none;
   display: inline-flex;
@@ -8102,12 +8605,94 @@ html, body {
   transition: transform 0.25s;
 }
 
-/* ================== 5. Canvas 发光星轨描红 ================== */
+/* ================== 5. Canvas 发光星轨描红（双栏绘本伴读卡片） ================== */
+.hg-trace-theater {
+  width: 100%;
+  max-width: 880px;
+  margin: auto 0;
+  background: rgba(255, 253, 246, 0.94);
+  backdrop-filter: blur(8px);
+  border: 4px solid #fde047;
+  border-radius: 32px;
+  padding: 20px 24px;
+  box-sizing: border-box;
+  box-shadow: 0 20px 48px rgba(15, 23, 42, 0.14), 0 8px 0 rgba(245, 158, 11, 0.25);
+}
+
+@media (max-width: 779px) {
+  .hg-trace-theater { margin: 0; border-radius: 24px; padding: 14px 12px; border-width: 3px; }
+}
+
+.hg-trace-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 18px;
+  align-items: center;
+}
+
+@media (min-width: 780px) {
+  .hg-trace-grid {
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+    gap: 24px;
+  }
+}
+
 .hg-trace-wrap { display: flex; flex-direction: column; align-items: center; gap: 14px; width: 100%; }
 .hg-trace-tip { font-size: 16px; font-weight: 900; color: #92400e; text-align: center; background: #fffbeb; border: 2px solid #fde047; padding: 8px 16px; border-radius: 16px; }
 .hg-canvas-frame { border: 6px solid #fcd34d; border-radius: 28px; overflow: hidden; box-shadow: 0 14px 30px rgba(245, 158, 11, 0.22), inset 0 0 0 2px rgba(255,255,255,0.9); background: #fffdf9; }
 #hgTraceCanvas { display: block; touch-action: none; cursor: crosshair; }
 .hg-trace-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+
+.hg-trace-side {
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  background: rgba(255, 255, 255, 0.78);
+  border: 2.5px solid #fef08a;
+  border-radius: 24px;
+  padding: 18px 16px;
+}
+
+@media (min-width: 780px) {
+  .hg-trace-side { display: flex; }
+}
+
+.hg-trace-ref-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  background: #fffdf5;
+  border: 3px dashed #f59e0b;
+  border-radius: 22px;
+  padding: 12px 24px;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.hg-trace-ref-pic { width: 88px; height: 88px; }
+.hg-trace-ref-py { font-size: 18px; font-weight: 900; color: #dc2626; }
+.hg-trace-ref-char { font-size: 64px; font-weight: 900; color: #1e293b; line-height: 1.05; font-family: "KaiTi", "STKaiti", "PingFang SC", serif; }
+
+.hg-trace-cheer-box {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  background: #eff6ff;
+  border: 2px solid #93c5fd;
+  border-radius: 18px;
+  padding: 10px 12px;
+  box-sizing: border-box;
+}
+
+.hg-trace-cheer-text {
+  font-size: 13px;
+  font-weight: 800;
+  color: #1e40af;
+  line-height: 1.45;
+}
 
 /* 通关结算浮层 */
 .hg-victory-layer {
@@ -8343,7 +8928,8 @@ html, body {
 .hg-daily-chest-card h4 { margin: 0 0 4px; color: #92400e; font-size: 16px; }
 .hg-daily-chest-card p { margin: 0; color: #b45309; font-size: 12px; font-weight: 700; }
 .hg-monster-lobby { text-align: center; background: #fef2f2; border: 3px solid #fca5a5; border-radius: 24px; padding: 18px; }
-.hg-monster-boss { font-size: 76px; display: inline-block; animation: hgFloatBounce 1.8s infinite; }
+.hg-monster-boss { width: 132px; height: 118px; margin: 0 auto 6px; display: flex; align-items: center; justify-content: center; }
+.hg-dock-ico-svg { display: inline-flex; align-items: center; justify-content: center; line-height: 1; }
 .hg-monster-alive.hit { animation: hgShake 0.35s ease; filter: brightness(1.8); }
 .hg-battle-arena { position: relative; text-align: center; padding: 16px; background: linear-gradient(180deg, #1e1b4b, #312e81); border-radius: 24px; color: #fff; overflow: hidden; }
 .hg-hp-row { font-size: 14px; font-weight: 900; margin-bottom: 8px; }
@@ -8550,7 +9136,16 @@ html, body {
         <span class="hg-dock-label">萌宠装扮</span>
       </button>
       <button class="hg-dock-btn" data-action="battle">
-        <span class="hg-dock-ico">👾</span>
+        <span class="hg-dock-ico hg-dock-ico-svg" aria-hidden="true">
+          <svg viewBox="0 0 32 32" width="24" height="24" xmlns="http://www.w3.org/2000/svg">
+            <path d="M9 9 Q6 3 12 6 Z" fill="#facc15" stroke="#ca8a04" stroke-width="1.2"/>
+            <path d="M23 9 Q26 3 20 6 Z" fill="#facc15" stroke="#ca8a04" stroke-width="1.2"/>
+            <path d="M16 5 C9 5 5 11 5 18 C5 24 10 27 16 27 C22 27 27 24 27 18 C27 11 23 5 16 5 Z" fill="#a78bfa" stroke="#6d28d9" stroke-width="1.6"/>
+            <circle cx="11.5" cy="14" r="3" fill="#fff"/><circle cx="20.5" cy="14" r="3" fill="#fff"/>
+            <circle cx="12" cy="14" r="1.5" fill="#1e1b4b"/><circle cx="20" cy="14" r="1.5" fill="#1e1b4b"/>
+            <path d="M10.5 19.5 Q16 25 21.5 19.5 Q16 17.8 10.5 19.5 Z" fill="#881337"/>
+          </svg>
+        </span>
         <span class="hg-dock-label">怪兽复习</span>
       </button>
     </nav>
@@ -10265,11 +10860,773 @@ window.soundEngine = new SoundEngine();
     return `<svg viewBox="0 0 360 220" class="book-scene-svg" xmlns="http://www.w3.org/2000/svg">${inner}</svg>`;
   }
 
+  // =================== 5. 课堂满屏绘本动态自然风景背景 ===================
+  function renderStageScenerySvg(islandId) {
+    const themes = {
+      island_1: {
+        skyTop: '#7dd3fc', skyMid: '#e0f2fe', skyBot: '#fef9c3',
+        sun: '#fde047', sunRing: '#fef08a',
+        hillFar: '#86efac', hillNear: '#4ade80', hillDeep: '#22c55e',
+        accent: '#f472b6', treeTop: '#22c55e', treeLite: '#4ade80', deco: 'flowers'
+      },
+      island_2: {
+        skyTop: '#67e8f9', skyMid: '#ecfdf5', skyBot: '#fef3c7',
+        sun: '#fde047', sunRing: '#fef9c3',
+        hillFar: '#a3e635', hillNear: '#4ade80', hillDeep: '#16a34a',
+        accent: '#fb7185', treeTop: '#16a34a', treeLite: '#86efac', deco: 'garden'
+      },
+      island_3: {
+        skyTop: '#93c5fd', skyMid: '#fef3c7', skyBot: '#ffedd5',
+        sun: '#fcd34d', sunRing: '#fef08a',
+        hillFar: '#6ee7b7', hillNear: '#34d399', hillDeep: '#059669',
+        accent: '#fb923c', treeTop: '#059669', treeLite: '#34d399', deco: 'forest'
+      },
+      island_4: {
+        skyTop: '#a5b4fc', skyMid: '#dbeafe', skyBot: '#fef9c3',
+        sun: '#fde047', sunRing: '#fef08a',
+        hillFar: '#7dd3fc', hillNear: '#4ade80', hillDeep: '#16a34a',
+        accent: '#f97316', treeTop: '#15803d', treeLite: '#4ade80', deco: 'flags'
+      },
+      island_5: {
+        skyTop: '#818cf8', skyMid: '#e0e7ff', skyBot: '#fdf4ff',
+        sun: '#fde047', sunRing: '#fef08a',
+        hillFar: '#93c5fd', hillNear: '#60a5fa', hillDeep: '#3b82f6',
+        accent: '#facc15', treeTop: '#6366f1', treeLite: '#a78bfa', deco: 'stars'
+      }
+    };
+    const t = themes[islandId] || themes.island_1;
+    const isStar = t.deco === 'stars';
+
+    const leftTrees = isStar
+      ? `<g transform="translate(88,610)"><circle cx="0" cy="0" r="22" fill="${t.accent}" opacity="0.25"/><text x="-16" y="10" font-size="36">🚀</text></g>
+         <text x="165" y="695" font-size="30">⭐</text><text x="48" y="340" font-size="24" opacity="0.85">✨</text><text x="140" y="250" font-size="20" opacity="0.8">🌟</text>
+         <g transform="translate(150,745)"><rect x="-8" y="0" width="16" height="46" rx="5" fill="#7c2d12"/><circle cx="0" cy="-18" r="34" fill="${t.treeTop}"/><circle cx="-22" cy="0" r="22" fill="${t.treeLite}"/><circle cx="20" cy="2" r="20" fill="${t.hillNear}"/></g>`
+      : `<g transform="translate(88,660)">
+           <rect x="-12" y="10" width="24" height="90" rx="8" fill="#92400e"/>
+           <circle cx="0" cy="-22" r="52" fill="${t.treeTop}"/>
+           <circle cx="-36" cy="4" r="34" fill="${t.treeLite}"/>
+           <circle cx="34" cy="10" r="30" fill="${t.hillNear}"/>
+           <circle cx="-18" cy="-30" r="7" fill="${t.accent}"/><circle cx="20" cy="-16" r="6" fill="#fef08a"/>
+         </g>
+         <g transform="translate(182,730)">
+           <rect x="-7" y="4" width="14" height="48" rx="5" fill="#78350f"/>
+           <circle cx="0" cy="-14" r="30" fill="${t.treeLite}"/>
+           <circle cx="14" cy="-6" r="18" fill="${t.treeTop}"/>
+         </g>
+         <circle cx="62" cy="795" r="10" fill="${t.accent}"/><circle cx="62" cy="795" r="4" fill="#fef08a"/>
+         <circle cx="128" cy="820" r="8" fill="#fde047"/><circle cx="128" cy="820" r="3" fill="#f97316"/>
+         <g transform="translate(46,742)"><path d="M-12 0 A12 12 0 0 1 12 0 Z" fill="#ef4444"/><circle cx="-4" cy="-6" r="2.2" fill="#fff"/><circle cx="5" cy="-4" r="2" fill="#fff"/><rect x="-4" y="0" width="8" height="10" rx="2" fill="#fef3c7"/></g>`;
+
+    const rightTrees = isStar
+      ? `<text x="1310" y="290" font-size="34" opacity="0.85">🪐</text><text x="1250" y="190" font-size="22" opacity="0.85">✨</text><text x="1370" y="420" font-size="22" opacity="0.8">⭐</text>
+         <g transform="translate(1330,680)"><rect x="-10" y="0" width="20" height="68" rx="6" fill="#7c2d12"/><circle cx="0" cy="-26" r="44" fill="${t.treeTop}"/><circle cx="-26" cy="-4" r="28" fill="${t.treeLite}"/></g>`
+      : `<g transform="translate(1352,650)">
+           <rect x="-13" y="10" width="26" height="96" rx="9" fill="#92400e"/>
+           <circle cx="0" cy="-26" r="56" fill="${t.treeTop}"/>
+           <circle cx="-38" cy="6" r="34" fill="${t.hillNear}"/>
+           <circle cx="36" cy="2" r="36" fill="${t.treeLite}"/>
+           <circle cx="-12" cy="-34" r="7" fill="#fef08a"/><circle cx="24" cy="-20" r="6" fill="${t.accent}"/>
+         </g>
+         <g transform="translate(1256,742)">
+           <rect x="-7" y="4" width="14" height="46" rx="5" fill="#78350f"/>
+           <circle cx="0" cy="-16" r="32" fill="${t.treeTop}"/>
+           <circle cx="-16" cy="-4" r="20" fill="${t.treeLite}"/>
+         </g>
+         <circle cx="1312" cy="805" r="10" fill="#fde047"/><circle cx="1312" cy="805" r="4" fill="#ea580c"/>
+         <circle cx="1386" cy="792" r="9" fill="${t.accent}"/><circle cx="1386" cy="792" r="3.5" fill="#fff"/>
+         <g transform="translate(1388,734)"><path d="M-11 0 A11 11 0 0 1 11 0 Z" fill="#f97316"/><circle cx="-4" cy="-5" r="2" fill="#fff"/><circle cx="4" cy="-3" r="1.8" fill="#fff"/><rect x="-3.5" y="0" width="7" height="9" rx="2" fill="#fef3c7"/></g>`;
+
+    const extraProp = t.deco === 'flags'
+      ? `<g transform="translate(230,695)"><rect x="0" y="-42" width="4" height="58" rx="2" fill="#78350f"/><polygon points="4,-40 38,-28 4,-16" fill="#ef4444"/></g>
+         <g transform="translate(1200,700)"><rect x="0" y="-42" width="4" height="58" rx="2" fill="#78350f"/><polygon points="4,-40 38,-28 4,-16" fill="#facc15"/></g>`
+      : '';
+
+    const gid = `hgSky_${islandId || 'island_1'}`;
+    return `<svg viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" class="hg-scenery-svg" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="${gid}" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="${t.skyTop}"/>
+          <stop offset="52%" stop-color="${t.skyMid}"/>
+          <stop offset="100%" stop-color="${t.skyBot}"/>
+        </linearGradient>
+      </defs>
+      <rect width="1440" height="900" fill="url(#${gid})"/>
+      <!-- 暖阳与柔和光晕 -->
+      <g class="hg-bg-sun">
+        <circle cx="132" cy="118" r="96" fill="${t.sunRing}" opacity="0.28"/>
+        <circle cx="132" cy="118" r="68" fill="${t.sunRing}" opacity="0.45"/>
+        <circle cx="132" cy="118" r="44" fill="${t.sun}"/>
+      </g>
+      <!-- 漂浮多层白云 -->
+      <g class="hg-cloud hg-cloud-a" fill="#ffffff" opacity="0.9">
+        <path d="M210 175 H340 A28 28 0 0 0 335 120 A36 36 0 0 0 268 110 A30 30 0 0 0 210 175 Z"/>
+      </g>
+      <g class="hg-cloud hg-cloud-b" fill="#ffffff" opacity="0.86">
+        <path d="M1080 142 H1245 A32 32 0 0 0 1240 80 A42 42 0 0 0 1162 68 A32 32 0 0 0 1080 142 Z"/>
+      </g>
+      <g class="hg-cloud hg-cloud-c" fill="#ffffff" opacity="0.72">
+        <path d="M620 112 H735 A22 22 0 0 0 730 68 A28 28 0 0 0 676 62 A24 24 0 0 0 620 112 Z"/>
+      </g>
+      <!-- 远处起伏小丘 -->
+      <path d="M0 640 Q260 515 540 610 T1060 580 T1440 630 L1440 900 L0 900 Z" fill="${t.hillFar}" opacity="0.72"/>
+      <!-- 近处柔润草坡 -->
+      <path d="M0 715 Q220 625 460 705 T980 680 T1440 700 L1440 900 L0 900 Z" fill="${t.hillNear}"/>
+      <path d="M0 805 Q320 755 680 815 T1440 785 L1440 900 L0 900 Z" fill="${t.hillDeep}" opacity="0.45"/>
+      <!-- 两侧可爱绘本装饰 -->
+      ${leftTrees}
+      ${rightTrees}
+      ${extraProp}
+      <!-- 中央底部细碎小草花 -->
+      <circle cx="330" cy="835" r="6" fill="#fef08a"/><circle cx="395" cy="855" r="5" fill="${t.accent}"/>
+      <circle cx="1055" cy="842" r="6" fill="#ffffff"/><circle cx="1118" cy="828" r="5" fill="${t.accent}"/>
+    </svg>`;
+  }
+
+  // =================== 6. 全 55 课真实可见、可点击动画的 SVG 互动小剧场 ===================
+  function renderInteractiveSceneSvg(lesson) {
+    const id = (lesson && lesson.id) || '';
+    const scenes = {
+      // ===== 岛1：自然象形（11课手绘精绘） =====
+      hz_ri: `
+        <rect class="sc-sky-bright" width="360" height="220" fill="#334155"/>
+        <g class="sc-sun-rise">
+          <circle cx="180" cy="148" r="56" fill="#fef08a" opacity="0.35"/>
+          <g stroke="#fb923c" stroke-width="5" stroke-linecap="round">
+            <line x1="180" y1="78" x2="180" y2="90"/><line x1="180" y1="206" x2="180" y2="216"/>
+            <line x1="112" y1="148" x2="124" y2="148"/><line x1="236" y1="148" x2="248" y2="148"/>
+            <line x1="132" y1="100" x2="140" y2="108"/><line x1="220" y1="108" x2="228" y2="100"/>
+          </g>
+          <circle cx="180" cy="148" r="36" fill="#facc15" stroke="#f59e0b" stroke-width="4"/>
+          <circle cx="168" cy="144" r="4" fill="#92400e"/><circle cx="192" cy="144" r="4" fill="#92400e"/>
+          <path d="M168 158 Q180 168 192 158" fill="none" stroke="#92400e" stroke-width="3.5" stroke-linecap="round"/>
+        </g>
+        <path d="M0 175 L82 118 L156 175 Z" fill="#15803d"/>
+        <path d="M196 175 L280 110 L360 175 Z" fill="#16a34a"/>
+        <path d="M0 166 Q180 148 360 166 L360 220 L0 220 Z" fill="#22c55e"/>
+        <circle class="sc-badge-pop d2" cx="62" cy="186" r="6" fill="#f472b6"/><circle class="sc-badge-pop d3" cx="298" cy="186" r="6" fill="#fde047"/>`,
+
+      hz_yue: `
+        <rect width="360" height="220" fill="#0f172a"/>
+        <circle class="sc-star-pop d1" cx="56" cy="48" r="5" fill="#fef08a"/>
+        <text class="sc-star-pop d2" x="88" y="88" font-size="20">⭐</text>
+        <text class="sc-star-pop d3" x="148" y="38" font-size="16">✨</text>
+        <text class="sc-star-pop d4" x="266" y="64" font-size="24">⭐</text>
+        <text class="sc-star-pop d5" x="304" y="122" font-size="18">✨</text>
+        <text class="sc-star-pop d2" x="44" y="138" font-size="16">🌟</text>
+        <g class="sc-moon-rock">
+          <path d="M214 52 C142 52 128 148 214 166 C162 152 162 72 214 52 Z" fill="#fde047" stroke="#facc15" stroke-width="3"/>
+          <circle cx="176" cy="108" r="3.5" fill="#92400e"/>
+          <path d="M172 119 Q180 125 186 118" fill="none" stroke="#92400e" stroke-width="2.5" stroke-linecap="round"/>
+        </g>
+        <path d="M0 192 Q90 176 180 192 T360 192 L360 220 L0 220 Z" fill="#1e3a8a"/>
+        <path d="M0 202 Q90 190 180 202 T360 202 L360 220 L0 220 Z" fill="#2563eb" opacity="0.55"/>`,
+
+      // 核心精绘：【水】—— 清晰可见的蓝色小水壶 + 3株待浇水小花苞 -> 倾倒水滴 + 3朵笑脸鲜花盛开！
+      hz_shui: `
+        <rect width="360" height="220" fill="#bae6fd"/>
+        <ellipse cx="78" cy="40" rx="34" ry="14" fill="#ffffff" opacity="0.88"/>
+        <ellipse cx="98" cy="36" rx="22" ry="14" fill="#ffffff" opacity="0.88"/>
+        <ellipse cx="294" cy="48" rx="36" ry="13" fill="#ffffff" opacity="0.82"/>
+        <!-- 绽放后出现的迷你小彩虹 -->
+        <g class="sc-rainbow-arc" fill="none" stroke-width="6" stroke-linecap="round">
+          <path d="M175 162 A72 72 0 0 1 319 162" stroke="#f472b6" opacity="0.7"/>
+          <path d="M183 162 A64 64 0 0 1 311 162" stroke="#facc15" opacity="0.75"/>
+          <path d="M191 162 A56 56 0 0 1 303 162" stroke="#38bdf8" opacity="0.75"/>
+        </g>
+        <!-- 草坪与泥土 -->
+        <path d="M0 162 Q120 144 240 158 T360 154 L360 220 L0 220 Z" fill="#4ade80"/>
+        <ellipse cx="236" cy="182" rx="92" ry="15" fill="#92400e" opacity="0.28"/>
+        <path d="M0 184 Q180 168 360 188 L360 220 L0 220 Z" fill="#22c55e"/>
+        <!-- 3 株小花（含茎叶 + 含苞待放 -> 盛开笑脸鲜花） -->
+        <g>
+          <path d="M184 184 Q180 158 184 134" stroke="#15803d" stroke-width="5.5" fill="none" stroke-linecap="round"/>
+          <ellipse cx="172" cy="166" rx="11" ry="6" fill="#22c55e" transform="rotate(-24 172 166)"/>
+          <ellipse cx="195" cy="162" rx="11" ry="6" fill="#16a34a" transform="rotate(24 195 162)"/>
+          <g class="sc-bud"><ellipse cx="184" cy="128" rx="9" ry="12" fill="#f472b6" stroke="#db2777" stroke-width="2"/><path d="M176 135 Q184 140 192 135" fill="#15803d"/></g>
+          <g class="sc-bloom d1">
+            <circle cx="184" cy="112" r="10" fill="#fb7185"/><circle cx="199" cy="122" r="10" fill="#fb7185"/>
+            <circle cx="193" cy="138" r="10" fill="#fb7185"/><circle cx="175" cy="138" r="10" fill="#fb7185"/>
+            <circle cx="169" cy="122" r="10" fill="#fb7185"/>
+            <circle cx="184" cy="126" r="10.5" fill="#facc15"/>
+            <circle cx="180" cy="124" r="1.8" fill="#78350f"/><circle cx="188" cy="124" r="1.8" fill="#78350f"/>
+            <path d="M180 129 Q184 133 188 129" fill="none" stroke="#78350f" stroke-width="1.8" stroke-linecap="round"/>
+          </g>
+        </g>
+        <g>
+          <path d="M236 184 Q236 146 236 116" stroke="#15803d" stroke-width="6.5" fill="none" stroke-linecap="round"/>
+          <ellipse cx="222" cy="160" rx="13" ry="6.5" fill="#22c55e" transform="rotate(-22 222 160)"/>
+          <ellipse cx="250" cy="156" rx="13" ry="6.5" fill="#16a34a" transform="rotate(24 250 156)"/>
+          <g class="sc-bud"><ellipse cx="236" cy="112" rx="11" ry="14" fill="#fbbf24" stroke="#d97706" stroke-width="2"/><path d="M226 120 Q236 126 246 120" fill="#15803d"/></g>
+          <g class="sc-bloom d2">
+            <circle cx="236" cy="92" r="13" fill="#f472b6"/><circle cx="256" cy="106" r="13" fill="#f472b6"/>
+            <circle cx="248" cy="127" r="13" fill="#f472b6"/><circle cx="224" cy="127" r="13" fill="#f472b6"/>
+            <circle cx="216" cy="106" r="13" fill="#f472b6"/>
+            <circle cx="236" cy="111" r="13.5" fill="#fde047" stroke="#f59e0b" stroke-width="2"/>
+            <circle cx="231" cy="108" r="2.2" fill="#78350f"/><circle cx="241" cy="108" r="2.2" fill="#78350f"/>
+            <path d="M231 115 Q236 120 241 115" fill="none" stroke="#78350f" stroke-width="2.2" stroke-linecap="round"/>
+          </g>
+        </g>
+        <g>
+          <path d="M290 184 Q294 156 290 132" stroke="#15803d" stroke-width="5.5" fill="none" stroke-linecap="round"/>
+          <ellipse cx="278" cy="166" rx="11" ry="6" fill="#22c55e" transform="rotate(-24 278 166)"/>
+          <ellipse cx="302" cy="162" rx="11" ry="6" fill="#16a34a" transform="rotate(24 302 162)"/>
+          <g class="sc-bud"><ellipse cx="290" cy="128" rx="9" ry="12" fill="#c084fc" stroke="#7e22ce" stroke-width="2"/><path d="M282 135 Q290 140 298 135" fill="#15803d"/></g>
+          <g class="sc-bloom d3">
+            <circle cx="290" cy="112" r="10" fill="#a78bfa"/><circle cx="305" cy="122" r="10" fill="#a78bfa"/>
+            <circle cx="299" cy="138" r="10" fill="#a78bfa"/><circle cx="281" cy="138" r="10" fill="#a78bfa"/>
+            <circle cx="275" cy="122" r="10" fill="#a78bfa"/>
+            <circle cx="290" cy="126" r="10.5" fill="#fef08a"/>
+            <circle cx="286" cy="124" r="1.8" fill="#78350f"/><circle cx="294" cy="124" r="1.8" fill="#78350f"/>
+            <path d="M286 129 Q290 133 294 129" fill="none" stroke="#78350f" stroke-width="1.8" stroke-linecap="round"/>
+          </g>
+        </g>
+        <!-- 下落的亮蓝水滴（激活后从水壶喷嘴浇到3株小花上） -->
+        <g fill="#0ea5e9">
+          <path class="sc-water-drop d1" d="M168 78 C163 87 163 92 168 92 C173 92 173 87 168 78 Z"/>
+          <path class="sc-water-drop d2" d="M186 72 C180 82 180 88 186 88 C192 88 192 82 186 72 Z"/>
+          <path class="sc-water-drop d3" d="M204 78 C199 87 199 92 204 92 C209 92 209 87 204 78 Z"/>
+          <path class="sc-water-drop d4" d="M178 88 C173 96 173 102 178 102 C183 102 183 96 178 88 Z"/>
+          <path class="sc-water-drop d2" d="M196 90 C191 98 191 104 196 104 C201 104 201 98 196 90 Z"/>
+          <path class="sc-water-drop d3" d="M216 86 C211 94 211 100 216 100 C221 100 221 94 216 86 Z"/>
+        </g>
+        <!-- 清晰可爱的蓝色小水壶 -->
+        <g class="sc-can">
+          <!-- 把手 -->
+          <path d="M56 58 C24 54 22 104 58 100" fill="none" stroke="#0284c7" stroke-width="9" stroke-linecap="round"/>
+          <!-- 喷嘴与莲蓬头 -->
+          <path d="M116 88 L156 64 L162 76 L118 104 Z" fill="#38bdf8" stroke="#0284c7" stroke-width="3" stroke-linejoin="round"/>
+          <ellipse cx="161" cy="70" rx="6" ry="12" fill="#0ea5e9" stroke="#0369a1" stroke-width="2.5" transform="rotate(-30 161 70)"/>
+          <!-- 壶身 -->
+          <rect x="52" y="56" width="70" height="58" rx="18" fill="#38bdf8" stroke="#0284c7" stroke-width="4"/>
+          <ellipse cx="87" cy="56" rx="28" ry="8" fill="#7dd3fc" stroke="#0284c7" stroke-width="3"/>
+          <!-- 壶身白色水滴图案与微笑 -->
+          <ellipse cx="70" cy="76" rx="6" ry="10" fill="#e0f2fe" opacity="0.7" transform="rotate(-18 70 76)"/>
+          <circle cx="80" cy="84" r="3" fill="#0c4a6e"/><circle cx="98" cy="84" r="3" fill="#0c4a6e"/>
+          <path d="M84 93 Q89 98 95 93" fill="none" stroke="#0c4a6e" stroke-width="2.5" stroke-linecap="round"/>
+        </g>
+        <!-- 闪亮小星星 -->
+        <text class="sc-star-pop d2" x="150" y="106" font-size="18">✨</text>
+        <text class="sc-star-pop d3" x="256" y="76" font-size="20">✨</text>
+        <text class="sc-star-pop d4" x="316" y="114" font-size="18">💫</text>`,
+
+      hz_huo: `
+        <rect width="360" height="220" fill="#1e1b4b"/>
+        <text x="58" y="56" font-size="18">⭐</text><text x="292" y="48" font-size="22">✨</text><text x="122" y="38" font-size="16">⭐</text>
+        <path d="M0 176 Q180 156 360 176 L360 220 L0 220 Z" fill="#3f2e21"/>
+        <circle class="sc-glow" cx="180" cy="138" r="76" fill="#fb923c" opacity="0.45"/>
+        <!-- 交叉原木柴堆 -->
+        <rect x="116" y="156" width="128" height="20" rx="10" fill="#78350f" stroke="#451a03" stroke-width="3" transform="rotate(-14 180 166)"/>
+        <rect x="116" y="156" width="128" height="20" rx="10" fill="#92400e" stroke="#451a03" stroke-width="3" transform="rotate(14 180 166)"/>
+        <circle cx="132" cy="180" r="10" fill="#78350f"/><circle cx="180" cy="186" r="11" fill="#57534e"/><circle cx="228" cy="180" r="10" fill="#78350f"/>
+        <!-- 篝火双层火焰 -->
+        <g class="sc-flame">
+          <path d="M180 42 Q226 98 220 144 A42 42 0 0 1 140 144 Q134 104 158 78 Q158 106 180 42 Z" fill="#f97316" stroke="#c2410c" stroke-width="3"/>
+          <path d="M180 82 Q204 114 200 146 A22 22 0 0 1 160 146 Q158 118 180 82 Z" fill="#facc15"/>
+          <ellipse cx="180" cy="144" rx="12" ry="14" fill="#fef9c3"/>
+        </g>
+        <text class="sc-star-pop d1" x="118" y="88" font-size="20">✨</text>
+        <text class="sc-star-pop d3" x="228" y="82" font-size="22">🔥</text>`,
+
+      hz_shan: `
+        <rect width="360" height="220" fill="#bae6fd"/>
+        <circle cx="64" cy="48" r="24" fill="#fde047"/>
+        <g class="sc-wave-pulse" fill="none" stroke="#0284c7" stroke-width="4" opacity="0.85">
+          <circle cx="192" cy="72" r="26"/><circle cx="192" cy="72" r="46"/><circle cx="192" cy="72" r="66"/>
+        </g>
+        <path d="M16 205 L108 82 L198 205 Z" fill="#4ade80" stroke="#15803d" stroke-width="3"/>
+        <path d="M98 205 L192 52 L292 205 Z" fill="#22c55e" stroke="#15803d" stroke-width="3"/>
+        <path d="M168 91 L192 52 L218 91 L202 82 L192 94 L180 82 Z" fill="#ffffff"/>
+        <path d="M220 205 L292 102 L352 205 Z" fill="#16a34a" stroke="#14532d" stroke-width="3"/>
+        <path class="sc-hop" d="M148 56 H232 A16 16 0 0 0 228 28 A22 22 0 0 0 182 26 A16 16 0 0 0 148 56 Z" fill="#ffffff" stroke="#7dd3fc" stroke-width="2"/>
+        <g class="sc-badge-pop d1"><rect x="208" y="34" width="128" height="32" rx="16" fill="#fef08a" stroke="#f59e0b" stroke-width="2.5"/><text x="272" y="55" text-anchor="middle" font-size="14" font-weight="900" fill="#92400e">喂——你最棒！</text></g>`,
+
+      hz_mu: `
+        <rect width="360" height="220" fill="#dbeafe"/>
+        <path d="M0 176 Q180 160 360 176 L360 220 L0 220 Z" fill="#4ade80"/>
+        <g class="sc-shake">
+          <rect x="160" y="106" width="40" height="84" rx="8" fill="#92400e" stroke="#451a03" stroke-width="3"/>
+          <circle cx="180" cy="76" r="52" fill="#22c55e"/>
+          <circle cx="136" cy="96" r="34" fill="#4ade80"/><circle cx="224" cy="96" r="34" fill="#16a34a"/>
+          <circle cx="152" cy="64" r="10" fill="#ef4444"/><circle cx="206" cy="70" r="10" fill="#ef4444"/>
+          <circle cx="178" cy="100" r="10" fill="#ef4444"/>
+        </g>
+        <g class="sc-drop-fall d1"><circle cx="144" cy="98" r="13" fill="#ef4444" stroke="#b91c1c" stroke-width="2"/><path d="M144 85 Q148 78 153 82" stroke="#15803d" stroke-width="3" fill="none"/></g>
+        <g class="sc-drop-fall d2"><circle cx="216" cy="96" r="13" fill="#ef4444" stroke="#b91c1c" stroke-width="2"/><path d="M216 83 Q220 76 225 80" stroke="#15803d" stroke-width="3" fill="none"/></g>
+        <!-- 树下竹篮 -->
+        <path d="M112 172 H248 L236 206 H124 Z" fill="#d97706" stroke="#92400e" stroke-width="3" stroke-linejoin="round"/>
+        <text x="180" y="196" text-anchor="middle" font-size="13" font-weight="900" fill="#fef3c7">摇树摘果篮</text>`,
+
+      hz_yun: `
+        <rect width="360" height="220" fill="#7dd3fc"/>
+        <text class="sc-float-right" x="24" y="128" font-size="36">💨</text>
+        <g class="sc-morph-hide">
+          <path d="M118 138 H248 A30 30 0 0 0 242 80 A42 42 0 0 0 162 72 A30 30 0 0 0 118 138 Z" fill="#ffffff" stroke="#bae6fd" stroke-width="4"/>
+          <circle cx="164" cy="108" r="4" fill="#475569"/><circle cx="204" cy="108" r="4" fill="#475569"/>
+          <path d="M174 120 Q184 128 194 120" fill="none" stroke="#475569" stroke-width="3" stroke-linecap="round"/>
+        </g>
+        <g class="sc-morph-show">
+          <ellipse cx="192" cy="112" rx="68" ry="38" fill="#ffffff" stroke="#bae6fd" stroke-width="3"/>
+          <text x="192" y="128" text-anchor="middle" font-size="64">🐑</text>
+          <text x="276" y="72" font-size="22">✨</text>
+        </g>
+        <path d="M0 184 Q180 166 360 184 L360 220 L0 220 Z" fill="#4ade80"/>`,
+
+      hz_yu: `
+        <rect width="360" height="220" fill="#cbd5e1"/>
+        <g class="sc-rainbow-arc" fill="none" stroke-width="7" stroke-linecap="round">
+          <path d="M40 190 A140 140 0 0 1 320 190" stroke="#ef4444"/>
+          <path d="M50 190 A130 130 0 0 1 310 190" stroke="#facc15"/>
+          <path d="M60 190 A120 120 0 0 1 300 190" stroke="#22c55e"/>
+          <path d="M70 190 A110 110 0 0 1 290 190" stroke="#38bdf8"/>
+        </g>
+        <g fill="#0284c7">
+          <path class="sc-water-drop d1" d="M116 96 C110 108 110 114 116 114 C122 114 122 108 116 96 Z"/>
+          <path class="sc-water-drop d2" d="M158 98 C152 110 152 116 158 116 C164 116 164 110 158 98 Z"/>
+          <path class="sc-water-drop d3" d="M202 96 C196 108 196 114 202 114 C208 114 208 108 202 96 Z"/>
+          <path class="sc-water-drop d4" d="M244 98 C238 110 238 116 244 116 C250 116 250 110 244 98 Z"/>
+        </g>
+        <g class="sc-shake">
+          <path d="M98 92 H262 A28 28 0 0 0 256 38 A40 40 0 0 0 176 32 A28 28 0 0 0 98 92 Z" fill="#64748b" stroke="#475569" stroke-width="3"/>
+          <circle cx="156" cy="64" r="4" fill="#1e293b"/><circle cx="204" cy="64" r="4" fill="#1e293b"/>
+          <path d="M168 74 Q180 82 192 74" fill="none" stroke="#1e293b" stroke-width="3" stroke-linecap="round"/>
+        </g>
+        <path d="M0 184 Q180 168 360 184 L360 220 L0 220 Z" fill="#4ade80"/>`,
+
+      hz_shi: `
+        <rect width="360" height="220" fill="#fef3c7"/>
+        <path d="M0 172 Q180 156 360 172 L360 220 L0 220 Z" fill="#4ade80"/>
+        <g class="sc-gem-pop">
+          <polygon points="180,68 214,96 180,144 146,96" fill="#38bdf8" stroke="#0284c7" stroke-width="4" stroke-linejoin="round"/>
+          <polygon points="180,68 200,96 180,144 160,96" fill="#bae6fd" opacity="0.7"/>
+          <text x="122" y="84" font-size="22">✨</text><text x="218" y="84" font-size="24">💎</text>
+        </g>
+        <path class="sc-crack-l" d="M98 182 L112 126 L152 96 L180 96 L176 182 Z" fill="#9ca3af" stroke="#4b5563" stroke-width="4" stroke-linejoin="round"/>
+        <path class="sc-crack-r" d="M180 96 L218 102 L254 128 L266 182 L176 182 Z" fill="#6b7280" stroke="#4b5563" stroke-width="4" stroke-linejoin="round"/>`,
+
+      hz_tu: `
+        <rect width="360" height="220" fill="#e0f2fe"/>
+        <circle cx="300" cy="48" r="24" fill="#fde047"/>
+        <g class="sc-sprout-grow">
+          <path d="M180 162 V88" stroke="#16a34a" stroke-width="8" stroke-linecap="round"/>
+          <path d="M180 108 Q132 94 134 64 Q168 62 180 108 Z" fill="#4ade80" stroke="#15803d" stroke-width="3"/>
+          <path d="M180 100 Q228 84 226 54 Q192 54 180 100 Z" fill="#22c55e" stroke="#15803d" stroke-width="3"/>
+          <text x="228" y="64" font-size="20">✨</text>
+        </g>
+        <g class="sc-drop-fall d1"><ellipse cx="180" cy="68" rx="10" ry="13" fill="#d97706" stroke="#78350f" stroke-width="2.5"/></g>
+        <path d="M52 210 Q180 104 308 210 Z" fill="#b45309" stroke="#78350f" stroke-width="4"/>
+        <rect y="192" width="360" height="28" fill="#92400e"/>`,
+
+      hz_boss_1: `
+        <rect width="360" height="220" fill="#fef9c3"/>
+        <g class="sc-float-right"><text x="64" y="96" font-size="56">☀️</text></g>
+        <g class="sc-moon-rock"><text x="234" y="96" font-size="54">🌙</text></g>
+        <g class="sc-hop"><text x="148" y="168" font-size="68">🐱</text></g>
+        <g class="sc-morph-hide" stroke="#64748b" stroke-width="5">
+          <rect x="132" y="102" width="96" height="82" rx="14" fill="none"/>
+          <line x1="164" y1="102" x2="164" y2="184"/><line x1="196" y1="102" x2="196" y2="184"/>
+        </g>
+        <g class="sc-badge-pop d2"><text x="180" y="64" text-anchor="middle" font-size="26" font-weight="900" fill="#d97706">✨ 明！解救成功！✨</text></g>
+        <path d="M0 184 Q180 172 360 184 L360 220 L0 220 Z" fill="#4ade80"/>`,
+
+      // ===== 岛2：动物植物（11课） =====
+      hz_niao: `
+        <rect width="360" height="220" fill="#bae6fd"/>
+        <g class="sc-rainbow-arc" fill="none" stroke-width="6"><path d="M60 176 A120 120 0 0 1 300 176" stroke="#fb7185"/><path d="M70 176 A110 110 0 0 1 290 176" stroke="#facc15"/><path d="M80 176 A100 100 0 0 1 280 176" stroke="#38bdf8"/></g>
+        <rect x="0" y="156" width="128" height="14" rx="7" fill="#92400e"/>
+        <g class="sc-fly-arc"><text x="72" y="152" font-size="58">🐦</text></g>
+        <text class="sc-star-pop d1" x="196" y="76" font-size="24">🎵</text><text class="sc-star-pop d2" x="248" y="54" font-size="28">🎶</text><text class="sc-star-pop d3" x="148" y="96" font-size="22">♪</text>`,
+
+      hz_fish: `
+        <rect width="360" height="220" fill="#38bdf8"/>
+        <path d="M0 44 Q90 28 180 44 T360 44 L360 220 L0 220 Z" fill="#0284c7" opacity="0.45"/>
+        <g class="sc-bubble-up d1"><circle cx="212" cy="116" r="14" fill="#e0f2fe" stroke="#fff" stroke-width="3" opacity="0.85"/></g>
+        <g class="sc-bubble-up d2"><circle cx="238" cy="130" r="18" fill="#bae6fd" stroke="#fff" stroke-width="3" opacity="0.85"/></g>
+        <g class="sc-bubble-up d3"><circle cx="222" cy="100" r="11" fill="#fef08a" stroke="#fff" stroke-width="2" opacity="0.8"/></g>
+        <g class="sc-bubble-up d4"><circle cx="256" cy="108" r="15" fill="#fbcfe8" stroke="#fff" stroke-width="3" opacity="0.85"/></g>
+        <g class="sc-bubble-up d5"><circle cx="204" cy="136" r="12" fill="#bbf7d0" stroke="#fff" stroke-width="2" opacity="0.85"/></g>
+        <g class="sc-hop"><text x="116" y="148" font-size="68">🐠</text></g>
+        <text x="40" y="196" font-size="38">🌿</text><text x="290" y="198" font-size="38">🌿</text>`,
+
+      hz_ma: `
+        <rect width="360" height="220" fill="#dbeafe"/>
+        <circle cx="300" cy="46" r="24" fill="#fde047"/>
+        <path d="M0 164 Q180 148 360 164 L360 220 L0 220 Z" fill="#4ade80"/>
+        <g class="sc-gallop"><text x="122" y="160" font-size="76">🐴</text></g>
+        <text class="sc-float-right" x="48" y="128" font-size="32">💨</text>
+        <g class="sc-badge-pop d2"><text x="242" y="88" font-size="22" font-weight="900" fill="#92400e">哒哒哒！</text></g>`,
+
+      hz_niu: `
+        <rect width="360" height="220" fill="#fef9c3"/>
+        <path d="M0 166 Q180 150 360 166 L360 220 L0 220 Z" fill="#86efac"/>
+        <g class="sc-hop"><text x="72" y="160" font-size="82">🐮</text></g>
+        <g class="sc-badge-pop d1"><text x="218" y="156" font-size="66">🥛</text><text x="206" y="86" font-size="18" font-weight="900" fill="#b45309">哞——热牛奶！</text></g>`,
+
+      hz_yang: `
+        <rect width="360" height="220" fill="#dcfce7"/>
+        <ellipse cx="90" cy="46" rx="34" ry="14" fill="#fff"/>
+        <path d="M0 168 Q180 148 360 168 L360 220 L0 220 Z" fill="#4ade80"/>
+        <g class="sc-hop"><text x="132" y="162" font-size="80">🐑</text></g>
+        <text class="sc-star-pop d1" x="108" y="78" font-size="26">💕</text><text class="sc-star-pop d2" x="226" y="74" font-size="26">🎵</text>
+        <g class="sc-badge-pop d2"><text x="180" y="54" text-anchor="middle" font-size="18" font-weight="900" fill="#15803d">咩咩咩！真软萌！</text></g>`,
+
+      hz_chong: `
+        <rect width="360" height="220" fill="#ecfccb"/>
+        <ellipse cx="140" cy="164" rx="108" ry="28" fill="#22c55e" stroke="#15803d" stroke-width="3"/>
+        <g class="sc-morph-hide"><text x="104" y="166" font-size="68">🐛</text></g>
+        <g class="sc-morph-show sc-fly-arc"><text x="182" y="106" font-size="68">🦋</text><text x="148" y="68" font-size="22">✨</text><text x="256" y="72" font-size="24">🌸</text></g>`,
+
+      hz_hua: `
+        <rect width="360" height="220" fill="#fce7f3"/>
+        <path d="M0 176 Q180 160 360 176 L360 220 L0 220 Z" fill="#86efac"/>
+        <g class="sc-hop"><text x="116" y="168" font-size="90">🌸</text></g>
+        <g class="sc-fly-arc"><text x="210" y="96" font-size="52">🐝</text></g>
+        <text class="sc-star-pop d2" x="108" y="72" font-size="22">✨</text><text class="sc-star-pop d3" x="260" y="138" font-size="20">💛</text>`,
+
+      hz_cao: `
+        <rect width="360" height="220" fill="#bae6fd"/>
+        <g class="sc-sun-rise"><circle cx="290" cy="48" r="26" fill="#facc15" stroke="#f59e0b" stroke-width="3"/></g>
+        <path d="M0 178 Q180 164 360 178 L360 220 L0 220 Z" fill="#16a34a"/>
+        <g class="sc-sprout-grow">
+          <path d="M60 184 Q50 130 34 102 M86 184 Q90 120 108 92 M148 184 Q142 118 126 88 M180 184 Q182 108 188 76 M218 184 Q232 120 248 92 M282 184 Q288 128 312 100" fill="none" stroke="#4ade80" stroke-width="11" stroke-linecap="round"/>
+          <text x="118" y="156" font-size="26">🌼</text><text x="236" y="158" font-size="26">🌷</text>
+        </g>`,
+
+      hz_guo: `
+        <rect width="360" height="220" fill="#fef3c7"/>
+        <path d="M0 176 Q180 160 360 176 L360 220 L0 220 Z" fill="#4ade80"/>
+        <g class="sc-shake"><rect x="162" y="102" width="36" height="82" rx="8" fill="#92400e"/><circle cx="180" cy="74" r="54" fill="#16a34a"/><circle cx="136" cy="96" r="32" fill="#22c55e"/><circle cx="224" cy="96" r="32" fill="#4ade80"/><text x="148" y="76" font-size="24">🍎</text><text x="194" y="88" font-size="24">🍎</text></g>
+        <g class="sc-drop-fall d1"><text x="122" y="96" font-size="30">🍎</text></g>
+        <g class="sc-drop-fall d2"><text x="210" y="96" font-size="30">🍎</text></g>
+        <path d="M108 170 H252 L238 206 H122 Z" fill="#d97706" stroke="#92400e" stroke-width="3"/>`,
+
+      hz_gua: `
+        <rect width="360" height="220" fill="#dcfce7"/>
+        <path d="M0 176 Q180 160 360 176 L360 220 L0 220 Z" fill="#86efac"/>
+        <g class="sc-morph-hide"><circle cx="180" cy="128" r="56" fill="#15803d" stroke="#14532d" stroke-width="4"/><path d="M148 80 Q158 128 148 176 M180 72 Q190 128 180 184 M212 80 Q222 128 212 176" stroke="#4ade80" stroke-width="6" fill="none"/></g>
+        <g class="sc-morph-show"><text x="128" y="156" font-size="94">🍉</text><text x="98" y="84" font-size="24">✨</text><text x="242" y="88" font-size="24">💧</text></g>`,
+
+      hz_boss_2: `
+        <rect width="360" height="220" fill="#e0f2fe"/>
+        <ellipse cx="180" cy="176" rx="136" ry="34" fill="#38bdf8" stroke="#0284c7" stroke-width="4"/>
+        <g class="sc-badge-pop d1"><text x="72" y="92" font-size="42" font-weight="900" fill="#0369a1">氵 + 也</text></g>
+        <g class="sc-hop"><text x="208" y="158" font-size="68">🐰</text></g>
+        <g class="sc-badge-pop d2"><text x="180" y="54" text-anchor="middle" font-size="22" font-weight="900" fill="#0284c7">哗啦！水池【池】亮啦！</text></g>`,
+
+      // ===== 岛3：身体动作与对比（11课） =====
+      hz_ren: `
+        <rect width="360" height="220" fill="#ffedd5"/>
+        <path d="M0 176 Q180 160 360 176 L360 220 L0 220 Z" fill="#4ade80"/>
+        <g class="sc-hop"><text x="132" y="164" font-size="88">🧒</text></g>
+        <g class="sc-badge-pop d1"><rect x="196" y="48" width="128" height="38" rx="18" fill="#ffffff" stroke="#f59e0b" stroke-width="3"/><text x="260" y="72" text-anchor="middle" font-size="16" font-weight="900" fill="#b45309">你好呀！👋</text></g>`,
+
+      hz_kou: `
+        <rect width="360" height="220" fill="#fce7f3"/>
+        <g class="sc-hop"><text x="130" y="146" font-size="88">👄</text></g>
+        <text class="sc-star-pop d1" x="86" y="88" font-size="28">🎵</text>
+        <text class="sc-star-pop d2" x="236" y="72" font-size="34">🎶</text>
+        <text class="sc-star-pop d3" x="176" y="56" font-size="24">♪</text>`,
+
+      hz_mu2: `
+        <rect width="360" height="220" fill="#e0e7ff"/>
+        <g class="sc-hop"><text x="128" y="148" font-size="86">👀</text></g>
+        <text class="sc-star-pop d1" x="72" y="64" font-size="26">⭐</text><text class="sc-star-pop d2" x="258" y="56" font-size="30">🌟</text><text class="sc-star-pop d3" x="172" y="50" font-size="22">✨</text>`,
+
+      hz_er: `
+        <rect width="360" height="220" fill="#dcfce7"/>
+        <g class="sc-hop"><text x="102" y="152" font-size="84">👂</text></g>
+        <text class="sc-float-right" x="220" y="114" font-size="40">🎵</text>
+        <text class="sc-star-pop d2" x="252" y="76" font-size="36">🐦</text>`,
+
+      hz_shou: `
+        <rect width="360" height="220" fill="#fef3c7"/>
+        <g class="sc-crack-r"><text x="86" y="148" font-size="76">✋</text></g>
+        <g class="sc-crack-l"><text x="200" y="148" font-size="76">🐻</text></g>
+        <g class="sc-badge-pop d1"><text x="180" y="68" text-anchor="middle" font-size="28" font-weight="900" fill="#ea580c">啪！击掌成功！</text></g>
+        <text class="sc-star-pop d1" x="166" y="114" font-size="28">💥</text>`,
+
+      hz_zu: `
+        <rect width="360" height="220" fill="#86efac"/>
+        <rect x="242" y="74" width="94" height="106" fill="none" stroke="#ffffff" stroke-width="6"/>
+        <line x1="266" y1="74" x2="266" y2="180" stroke="#ffffff" stroke-width="2" opacity="0.6"/>
+        <line x1="296" y1="74" x2="296" y2="180" stroke="#ffffff" stroke-width="2" opacity="0.6"/>
+        <g class="sc-ball-goal"><text x="58" y="164" font-size="52">⚽</text></g>
+        <g class="sc-badge-pop d2"><text x="150" y="58" text-anchor="middle" font-size="24" font-weight="900" fill="#15803d">耶！射门进球！🎉</text></g>`,
+
+      hz_da: `
+        <rect width="360" height="220" fill="#dbeafe"/>
+        <path d="M0 176 Q180 160 360 176 L360 220 L0 220 Z" fill="#4ade80"/>
+        <g class="sc-hop"><text x="72" y="166" font-size="96">🐘</text></g>
+        <g class="sc-water-drop d1"><text x="196" y="106" font-size="34">💦</text></g>
+        <g class="sc-water-drop d2"><text x="234" y="88" font-size="30">💧</text></g>
+        <g class="sc-water-drop d3"><text x="272" y="114" font-size="28">💦</text></g>`,
+
+      hz_xiao: `
+        <rect width="360" height="220" fill="#fef9c3"/>
+        <path d="M0 174 Q180 158 360 174 L360 220 L0 220 Z" fill="#86efac"/>
+        <g class="sc-gallop"><text x="122" y="172" font-size="58">🐜</text><text x="154" y="132" font-size="38">🍪</text></g>
+        <text x="282" y="168" font-size="54">🏠</text>`,
+
+      hz_kan: `
+        <rect width="360" height="220" fill="#bae6fd"/>
+        <g class="sc-hop"><text x="64" y="152" font-size="76">🔭</text></g>
+        <g class="sc-badge-pop d1"><text x="218" y="156" font-size="78">🏰</text><text x="256" y="68" font-size="24">✨</text></g>`,
+
+      hz_da2: `
+        <rect width="360" height="220" fill="#e0f2fe"/>
+        <path d="M0 178 Q180 162 360 178 L360 220 L0 220 Z" fill="#4ade80"/>
+        <g class="sc-shake"><text x="72" y="156" font-size="76">🏸</text></g>
+        <g class="sc-fly-arc"><text x="192" y="112" font-size="42">🪶</text></g>
+        <g class="sc-badge-pop d1"><text x="234" y="68" font-size="22" font-weight="900" fill="#0369a1">啪！漂亮扣杀！</text></g>`,
+
+      hz_boss_3: `
+        <rect width="360" height="220" fill="#dcfce7"/>
+        <path d="M0 178 Q180 160 360 178 L360 220 L0 220 Z" fill="#22c55e"/>
+        <g class="sc-sprout-grow"><text x="48" y="164" font-size="76">🌲</text><text x="238" y="164" font-size="76">🌲</text></g>
+        <g class="sc-hop"><text x="142" y="168" font-size="68">🐻</text><text x="202" y="138" font-size="34">🍯</text></g>
+        <g class="sc-badge-pop d2"><text x="180" y="52" text-anchor="middle" font-size="22" font-weight="900" fill="#15803d">🌲+🌲＝林！森林复苏！</text></g>`,
+
+      // ===== 岛4：汉语拼音与声调赛车（11课） =====
+      py_a: `
+        <rect width="360" height="220" fill="#fef3c7"/>
+        <g class="sc-hop"><text x="98" y="164" font-size="88">👧</text></g>
+        <g class="sc-badge-pop d1"><text x="242" y="122" text-anchor="middle" font-size="62" font-weight="900" fill="#dc2626">a!</text><text x="242" y="160" text-anchor="middle" font-size="20" font-weight="900" fill="#b45309">啊——张大嘴</text></g>`,
+
+      py_o: `
+        <rect width="360" height="220" fill="#bae6fd"/>
+        <g class="sc-sun-rise"><circle cx="272" cy="112" r="36" fill="#facc15" stroke="#f59e0b" stroke-width="4"/></g>
+        <path d="M0 166 Q180 150 360 166 L360 220 L0 220 Z" fill="#4ade80"/>
+        <g class="sc-hop"><text x="72" y="168" font-size="82">🐓</text></g>
+        <g class="sc-badge-pop d1"><text x="166" y="76" font-size="26" font-weight="900" fill="#c2410c">喔喔喔——o!</text></g>`,
+
+      py_e: `
+        <rect width="360" height="220" fill="#e0f2fe"/>
+        <rect y="126" width="360" height="94" fill="#38bdf8"/>
+        <g class="sc-gallop"><text x="122" y="138" font-size="78">🦢</text></g>
+        <g class="sc-badge-pop d1"><text x="180" y="190" text-anchor="middle" font-size="40" font-weight="900" fill="#ffffff" opacity="0.88">e · 倒影鹅</text></g>`,
+
+      py_t1: `
+        <rect width="360" height="220" fill="#eff6ff"/>
+        <line x1="36" y1="128" x2="324" y2="128" stroke="#2563eb" stroke-width="10" stroke-linecap="round"/>
+        <g class="sc-slide-go"><text x="64" y="114" font-size="46" transform="scale(-1,1)" transform-origin="88 100">🚗</text></g>
+        <text x="180" y="64" text-anchor="middle" font-size="36" font-weight="900" fill="#1d4ed8">mā (一声平平)</text>`,
+
+      py_t2: `
+        <rect width="360" height="220" fill="#eff6ff"/>
+        <line x1="40" y1="176" x2="320" y2="88" stroke="#2563eb" stroke-width="10" stroke-linecap="round"/>
+        <g class="sc-slide-up"><text x="66" y="160" font-size="44" transform="rotate(-17 88 148) scale(-1,1)" transform-origin="88 148">🏎️</text></g>
+        <text x="176" y="54" text-anchor="middle" font-size="34" font-weight="900" fill="#1d4ed8">yá (二声爬坡 ↗)</text>`,
+
+      py_t3: `
+        <rect width="360" height="220" fill="#eff6ff"/>
+        <path d="M40 94 Q180 218 320 94" fill="none" stroke="#2563eb" stroke-width="10" stroke-linecap="round"/>
+        <g class="sc-hop"><text x="150" y="142" font-size="48">🎢</text></g>
+        <text x="180" y="56" text-anchor="middle" font-size="34" font-weight="900" fill="#1d4ed8">mǎ (三声转弯 ∨)</text>`,
+
+      py_t4: `
+        <rect width="360" height="220" fill="#eff6ff"/>
+        <line x1="46" y1="86" x2="314" y2="176" stroke="#2563eb" stroke-width="10" stroke-linecap="round"/>
+        <g class="sc-slide-down"><text x="62" y="76" font-size="46">🛝</text></g>
+        <text x="180" y="54" text-anchor="middle" font-size="34" font-weight="900" fill="#1d4ed8">dà (四声下坡 ↘)</text>`,
+
+      py_bd: `
+        <rect width="360" height="220" fill="#ede9fe"/>
+        <g class="sc-hop"><text x="86" y="156" font-size="84">👍</text></g>
+        <g class="sc-badge-pop d1"><text x="236" y="146" text-anchor="middle" font-size="96" font-weight="900" fill="#7c3aed">b</text><text x="236" y="182" text-anchor="middle" font-size="16" font-weight="900" fill="#5b21b6">右下半圆 b!</text></g>`,
+
+      py_pq: `
+        <rect width="360" height="220" fill="#fce7f3"/>
+        <g class="sc-shake"><text x="82" y="156" font-size="84">🚩</text></g>
+        <g class="sc-badge-pop d1"><text x="236" y="146" text-anchor="middle" font-size="96" font-weight="900" fill="#db2777">p</text><text x="236" y="182" text-anchor="middle" font-size="16" font-weight="900" fill="#9d174d">右上半圆 p!</text></g>`,
+
+      py_slide1: `
+        <rect width="360" height="220" fill="#fef9c3"/>
+        <line x1="40" y1="68" x2="210" y2="168" stroke="#f59e0b" stroke-width="10" stroke-linecap="round"/>
+        <g class="sc-slide-down"><text x="64" y="64" font-size="44" font-weight="900" fill="#2563eb">b</text></g>
+        <text x="216" y="168" font-size="46" font-weight="900" fill="#ef4444">ǎ</text>
+        <g class="sc-badge-pop d2"><text x="282" y="114" text-anchor="middle" font-size="48" font-weight="900" fill="#16a34a">bǎ!</text></g>`,
+
+      py_boss_4: `
+        <rect width="360" height="220" fill="#ffedd5"/>
+        <g class="sc-hop"><text x="108" y="168" font-size="74">🦖</text><text x="196" y="162" font-size="68">🏆</text></g>
+        <text class="sc-star-pop d1" x="72" y="64" font-size="28">🎉</text><text class="sc-star-pop d2" x="268" y="64" font-size="28">🎊</text><text class="sc-star-pop d3" x="168" y="48" font-size="26">✨</text>`,
+
+      // ===== 岛5：数感与思维（11课） =====
+      mt_count: `
+        <rect width="360" height="220" fill="#fce7f3"/>
+        <ellipse cx="180" cy="158" rx="134" ry="34" fill="#ffffff" stroke="#f9a8d4" stroke-width="4"/>
+        <g><text x="90" y="148" font-size="54">🍓</text><circle class="sc-badge-pop d1" cx="116" cy="82" r="18" fill="#ef4444"/><text class="sc-badge-pop d1" x="116" y="89" text-anchor="middle" font-size="18" font-weight="900" fill="#fff">1</text></g>
+        <g><text x="156" y="148" font-size="54">🍓</text><circle class="sc-badge-pop d2" cx="182" cy="82" r="18" fill="#ef4444"/><text class="sc-badge-pop d2" x="182" y="89" text-anchor="middle" font-size="18" font-weight="900" fill="#fff">2</text></g>
+        <g><text x="222" y="148" font-size="54">🍓</text><circle class="sc-badge-pop d3" cx="248" cy="82" r="18" fill="#ef4444"/><text class="sc-badge-pop d3" x="248" y="89" text-anchor="middle" font-size="18" font-weight="900" fill="#fff">3</text></g>`,
+
+      mt_num: `
+        <rect width="360" height="220" fill="#fef9c3"/>
+        <g class="sc-hop"><text x="134" y="168" font-size="90">🖐️</text></g>
+        <text class="sc-star-pop d1" x="62" y="96" font-size="26">1️⃣</text>
+        <text class="sc-star-pop d2" x="96" y="54" font-size="26">2️⃣</text>
+        <text class="sc-star-pop d3" x="166" y="42" font-size="26">3️⃣</text>
+        <text class="sc-star-pop d4" x="236" y="56" font-size="26">4️⃣</text>
+        <text class="sc-star-pop d5" x="268" y="102" font-size="26">5️⃣</text>`,
+
+      mt_compare: `
+        <rect width="360" height="220" fill="#e0f2fe"/>
+        <text x="56" y="96" font-size="40">🍎 🍎 🍎 🍎</text>
+        <text x="56" y="160" font-size="40">🍌 🍌</text>
+        <g class="sc-badge-pop d1"><rect x="200" y="122" width="128" height="38" rx="18" fill="#fef08a" stroke="#f59e0b" stroke-width="3"/><text x="264" y="147" text-anchor="middle" font-size="16" font-weight="900" fill="#b45309">苹果多 2 个!</text></g>`,
+
+      mt_train: `
+        <rect width="360" height="220" fill="#dbeafe"/>
+        <line x1="20" y1="168" x2="340" y2="168" stroke="#475569" stroke-width="8" stroke-linecap="round"/>
+        <g class="sc-slide-go">
+          <rect x="44" y="108" width="54" height="48" rx="10" fill="#38bdf8" stroke="#0284c7" stroke-width="3"/><text x="71" y="142" text-anchor="middle" font-size="28" font-weight="900" fill="#fff">1</text>
+          <rect x="110" y="108" width="54" height="48" rx="10" fill="#facc15" stroke="#ca8a04" stroke-width="3"/><text x="137" y="142" text-anchor="middle" font-size="28" font-weight="900" fill="#78350f">2</text>
+          <rect x="176" y="108" width="54" height="48" rx="10" fill="#4ade80" stroke="#16a34a" stroke-width="3"/><text x="203" y="142" text-anchor="middle" font-size="28" font-weight="900" fill="#14532d">3</text>
+          <text x="242" y="156" font-size="56" transform="scale(-1,1)" transform-origin="272 138">🚂</text>
+        </g>`,
+
+      mt_pattern: `
+        <rect width="360" height="220" fill="#fdf4ff"/>
+        <text class="sc-hop" x="38" y="138" font-size="52">🌸</text>
+        <text class="sc-hop" x="112" y="138" font-size="52">🌼</text>
+        <text class="sc-hop" x="186" y="138" font-size="52">🌸</text>
+        <text class="sc-hop" x="260" y="138" font-size="52">🌼</text>
+        <g class="sc-badge-pop d2"><text x="180" y="68" text-anchor="middle" font-size="22" font-weight="900" fill="#a21caf">红 · 黄 · 红 · 黄！</text></g>`,
+
+      mt_split5: `
+        <rect width="360" height="220" fill="#e0e7ff"/>
+        <g class="sc-bubble-up d1"><text x="64" y="136" font-size="48">🎈</text><text x="112" y="136" font-size="48">🎈</text></g>
+        <g class="sc-bubble-up d2"><text x="192" y="136" font-size="48">🎈</text><text x="240" y="136" font-size="48">🎈</text><text x="288" y="136" font-size="48">🎈</text></g>
+        <g class="sc-badge-pop d1"><text x="180" y="64" text-anchor="middle" font-size="26" font-weight="900" fill="#4338ca">2 + 3 = 5！</text></g>`,
+
+      mt_sub5: `
+        <rect width="360" height="220" fill="#ffedd5"/>
+        <text x="42" y="148" font-size="46">🍑 🍑 🍑</text>
+        <g class="sc-morph-hide"><text x="220" y="148" font-size="46">🍑 🍑</text></g>
+        <g class="sc-badge-pop d1"><text x="262" y="148" font-size="52">🐒</text><text x="180" y="66" text-anchor="middle" font-size="24" font-weight="900" fill="#c2410c">5 − 2 = 3 个桃子！</text></g>`,
+
+      mt_make10: `
+        <rect width="360" height="220" fill="#fef3c7"/>
+        <g class="sc-drop-fall d1"><text x="136" y="70" font-size="32">🪙</text></g>
+        <g class="sc-drop-fall d2"><text x="172" y="60" font-size="32">🪙</text></g>
+        <g class="sc-drop-fall d3"><text x="208" y="70" font-size="32">🪙</text></g>
+        <g class="sc-shake"><text x="136" y="176" font-size="84">🐷</text></g>
+        <g class="sc-badge-pop d3"><text x="180" y="44" text-anchor="middle" font-size="22" font-weight="900" fill="#b45309">7 + 3 = 10 存满啦！</text></g>`,
+
+      mt_balance: `
+        <rect width="360" height="220" fill="#e0f2fe"/>
+        <polygon points="180,122 152,188 208,188" fill="#64748b"/>
+        <g class="sc-seesaw-level">
+          <rect x="44" y="114" width="272" height="14" rx="7" fill="#f59e0b"/>
+          <rect x="64" y="76" width="34" height="36" rx="6" fill="#ef4444"/><rect x="102" y="76" width="34" height="36" rx="6" fill="#ef4444"/>
+          <rect x="224" y="76" width="34" height="36" rx="6" fill="#3b82f6" class="sc-badge-pop d1"/>
+          <rect x="262" y="76" width="34" height="36" rx="6" fill="#3b82f6" class="sc-badge-pop d2"/>
+        </g>
+        <g class="sc-badge-pop d2"><text x="180" y="48" text-anchor="middle" font-size="22" font-weight="900" fill="#0369a1">两边平衡啦！⚖️</text></g>`,
+
+      mt_equiv: `
+        <rect width="360" height="220" fill="#fef9c3"/>
+        <g class="sc-crack-r"><text x="58" y="148" font-size="48">🐿️🐿️</text></g>
+        <g class="sc-crack-l"><text x="198" y="148" font-size="48">🐿️🐿️</text></g>
+        <g class="sc-badge-pop d2"><text x="180" y="64" text-anchor="middle" font-size="26" font-weight="900" fill="#b45309">2 + 2 = 4 只！</text></g>`,
+
+      mt_boss_5: `
+        <rect width="360" height="220" fill="#ffffff"/>
+        <rect x="28" y="28" width="164" height="164" rx="22" fill="#fee2e2" stroke="#ef4444" stroke-width="5"/>
+        <text x="110" y="138" text-anchor="middle" font-size="88" font-weight="900" fill="#ef4444">蓝</text>
+        <g class="sc-hop"><text x="226" y="148" font-size="78">🖌️</text></g>
+        <g class="sc-badge-pop d1"><rect x="198" y="44" width="136" height="38" rx="18" fill="#ef4444"/><text x="266" y="69" text-anchor="middle" font-size="16" font-weight="900" fill="#fff">真颜色：红色！</text></g>`
+    };
+
+    const fallbackIcon = (lesson && lesson.sceneAction && lesson.sceneAction.icon) || '✨';
+    const inner = scenes[id] || `
+      <rect width="360" height="220" fill="#e0f2fe"/>
+      <path d="M0 174 Q180 156 360 174 L360 220 L0 220 Z" fill="#4ade80"/>
+      <g class="sc-hop"><text x="180" y="132" text-anchor="middle" font-size="80">${fallbackIcon}</text></g>
+      <text class="sc-star-pop d1" x="94" y="72" font-size="24">✨</text>
+      <text class="sc-star-pop d2" x="248" y="72" font-size="24">⭐</text>`;
+    return `<svg viewBox="0 0 360 220" class="hg-live-scene-svg" xmlns="http://www.w3.org/2000/svg">${inner}</svg>`;
+  }
+
+  // =================== 7. 洪恩绘本风原创萌系矢量小怪兽（喂食宠 & 大嘴怪） ===================
+  function renderCuteMonsterSvg(variant) {
+    const isBoss = variant === 'boss';
+    if (isBoss) {
+      return `<svg viewBox="0 0 160 140" class="hg-cute-monster-svg hg-monster-boss-svg" xmlns="http://www.w3.org/2000/svg">
+        <ellipse cx="80" cy="128" rx="46" ry="9" fill="rgba(15,23,42,0.18)"/>
+        <!-- 调皮小金角 -->
+        <path d="M48 42 Q38 14 58 26 Z" fill="#facc15" stroke="#ca8a04" stroke-width="3" stroke-linejoin="round"/>
+        <path d="M112 42 Q122 14 102 26 Z" fill="#facc15" stroke="#ca8a04" stroke-width="3" stroke-linejoin="round"/>
+        <!-- 圆滚滚紫罗兰毛绒小手小脚 -->
+        <ellipse cx="32" cy="84" rx="14" ry="18" fill="#8b5cf6" stroke="#6d28d9" stroke-width="3.5" transform="rotate(28 32 84)"/>
+        <ellipse cx="128" cy="84" rx="14" ry="18" fill="#8b5cf6" stroke="#6d28d9" stroke-width="3.5" transform="rotate(-28 128 84)"/>
+        <ellipse cx="58" cy="120" rx="14" ry="9" fill="#7c3aed" stroke="#5b21b6" stroke-width="3"/>
+        <ellipse cx="102" cy="120" rx="14" ry="9" fill="#7c3aed" stroke="#5b21b6" stroke-width="3"/>
+        <!-- 圆嘟嘟紫毛团身体 -->
+        <path d="M80 22 C44 22 26 52 28 84 C30 112 52 124 80 124 C108 124 130 112 132 84 C134 52 116 22 80 22 Z" fill="#a78bfa" stroke="#6d28d9" stroke-width="4"/>
+        <!-- 奶油软肚皮 -->
+        <ellipse cx="80" cy="94" rx="34" ry="22" fill="#ede9fe" opacity="0.9"/>
+        <!-- 水灵俏皮大眼睛 -->
+        <circle cx="58" cy="58" r="15" fill="#ffffff" stroke="#5b21b6" stroke-width="3"/>
+        <circle cx="102" cy="58" r="15" fill="#ffffff" stroke="#5b21b6" stroke-width="3"/>
+        <circle cx="61" cy="58" r="7.5" fill="#1e1b4b"/><circle cx="99" cy="58" r="7.5" fill="#1e1b4b"/>
+        <circle cx="64" cy="54.5" r="3" fill="#ffffff"/><circle cx="102" cy="54.5" r="3" fill="#ffffff"/>
+        <!-- 可爱粉红腮红 -->
+        <ellipse cx="42" cy="72" rx="9" ry="5" fill="#fb7185" opacity="0.65"/>
+        <ellipse cx="118" cy="72" rx="9" ry="5" fill="#fb7185" opacity="0.65"/>
+        <!-- 搞笑大嘴与圆萌小虎牙 -->
+        <g class="hg-m-mouth">
+          <path d="M52 80 Q80 112 108 80 Q80 72 52 80 Z" fill="#881337" stroke="#5b21b6" stroke-width="3" stroke-linejoin="round"/>
+          <ellipse cx="80" cy="96" rx="14" ry="7" fill="#fb7185"/>
+          <polygon points="62,79 68,89 72,78" fill="#ffffff"/>
+          <polygon points="98,79 92,89 88,78" fill="#ffffff"/>
+        </g>
+        <!-- 头顶小呆毛 -->
+        <path d="M80 22 Q74 8 88 10" fill="none" stroke="#6d28d9" stroke-width="4" stroke-linecap="round"/>
+      </svg>`;
+    }
+
+    return `<svg viewBox="0 0 160 140" class="hg-cute-monster-svg hg-monster-feed-svg" xmlns="http://www.w3.org/2000/svg">
+      <ellipse cx="80" cy="128" rx="44" ry="9" fill="rgba(2,132,199,0.16)"/>
+      <!-- 暖金条纹圆角 -->
+      <path d="M48 40 Q34 14 58 26 Z" fill="#fde047" stroke="#d97706" stroke-width="3" stroke-linejoin="round"/>
+      <path d="M112 40 Q126 14 102 26 Z" fill="#fde047" stroke="#d97706" stroke-width="3" stroke-linejoin="round"/>
+      <path d="M43 28 L52 30" stroke="#f59e0b" stroke-width="2.5" stroke-linecap="round"/>
+      <path d="M117 28 L108 30" stroke="#f59e0b" stroke-width="2.5" stroke-linecap="round"/>
+      <!-- 挥舞的小短手与胖脚 -->
+      <ellipse cx="32" cy="80" rx="13" ry="16" fill="#38bdf8" stroke="#0284c7" stroke-width="3.5" transform="rotate(34 32 80)"/>
+      <ellipse cx="128" cy="80" rx="13" ry="16" fill="#38bdf8" stroke="#0284c7" stroke-width="3.5" transform="rotate(-34 128 80)"/>
+      <ellipse cx="60" cy="120" rx="14" ry="9" fill="#0ea5e9" stroke="#0369a1" stroke-width="3"/>
+      <ellipse cx="100" cy="120" rx="14" ry="9" fill="#0ea5e9" stroke="#0369a1" stroke-width="3"/>
+      <!-- 圆滚滚天蓝毛绒身体 -->
+      <path d="M80 22 C44 22 26 52 28 84 C30 112 52 124 80 124 C108 124 130 112 132 84 C134 52 116 22 80 22 Z" fill="#38bdf8" stroke="#0284c7" stroke-width="4"/>
+      <ellipse cx="80" cy="96" rx="34" ry="20" fill="#e0f2fe"/>
+      <!-- 头顶俏皮小毛簇 -->
+      <path d="M72 23 Q80 6 88 23" fill="#7dd3fc" stroke="#0284c7" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+      <!-- 亮晶晶大眼睛 -->
+      <circle cx="58" cy="56" r="14.5" fill="#ffffff" stroke="#0369a1" stroke-width="3"/>
+      <circle cx="102" cy="56" r="14.5" fill="#ffffff" stroke="#0369a1" stroke-width="3"/>
+      <circle cx="60" cy="56" r="7.5" fill="#0f172a"/><circle cx="100" cy="56" r="7.5" fill="#0f172a"/>
+      <circle cx="63" cy="52.5" r="3" fill="#ffffff"/><circle cx="103" cy="52.5" r="3" fill="#ffffff"/>
+      <!-- 粉红圆腮红 -->
+      <ellipse cx="42" cy="70" rx="9" ry="5" fill="#fb7185" opacity="0.72"/>
+      <ellipse cx="118" cy="70" rx="9" ry="5" fill="#fb7185" opacity="0.72"/>
+      <!-- 可动态张大的微笑吃货嘴巴 -->
+      <g class="hg-m-mouth">
+        <path d="M56 76 Q80 108 104 76 Q80 68 56 76 Z" fill="#be123c" stroke="#0369a1" stroke-width="3" stroke-linejoin="round"/>
+        <ellipse cx="80" cy="92" rx="13" ry="6.5" fill="#fb7185"/>
+        <polygon points="65,75 70,84 74,74" fill="#ffffff"/>
+        <polygon points="95,75 90,84 86,74" fill="#ffffff"/>
+      </g>
+    </svg>`;
+  }
+
   const PictographAssets = {
     STROKE_GUIDES,
     renderPictographSvg,
     renderPetAvatarSvg,
-    renderBookSceneSvg
+    renderBookSceneSvg,
+    renderStageScenerySvg,
+    renderInteractiveSceneSvg,
+    renderCuteMonsterSvg
   };
 
   if (typeof module !== 'undefined' && module.exports) {
@@ -13959,8 +15316,13 @@ window.syncManager = new SyncManager();
 
     renderChrome() {
       if (!this.overlay) return;
+      const islandId = (this.island && this.island.id) || 'island_1';
+      this.overlay.dataset.island = islandId;
+      const PA = root.PictographAssets;
+      const scenerySvg = (PA && typeof PA.renderStageScenerySvg === 'function') ? PA.renderStageScenerySvg(islandId) : '';
       const isMastered = !!(root.syncManager && root.syncManager.data && root.syncManager.data.unlockedCards && root.syncManager.data.unlockedCards[this.lesson.id]);
       this.overlay.innerHTML = `
+        <div class="hg-stage-scenery" aria-hidden="true">${scenerySvg}</div>
         <div class="hg-shell">
           <div class="hg-topbar">
             <button class="hg-btn-round" id="hgBtnBack" title="返回海岛">⬅</button>
@@ -13975,8 +15337,8 @@ window.syncManager = new SyncManager();
             </div>
           </div>
           <div class="hg-body" id="hgBody"></div>
-          <div class="hg-victory-layer" id="hgVictoryLayer" style="display:none;"></div>
         </div>
+        <div class="hg-victory-layer" id="hgVictoryLayer" style="display:none;"></div>
       `;
 
       this.overlay.querySelector('#hgBtnBack').addEventListener('click', () => {
@@ -14061,12 +15423,32 @@ window.syncManager = new SyncManager();
       }
     },
 
-    // =================== 步骤 1：认一认（动态象形演变 & 情景互动） ===================
+    // =================== 步骤 1：认一认（洪恩双栏绘本剧场：实景互动 + 动态象形演变） ===================
     renderRecognizeStep(body) {
       const l = this.lesson;
+      const isl = this.island || {};
       const PA = root.PictographAssets;
       const picSvg = PA ? PA.renderPictographSvg(l.displayChar, 'picture') : `<div class="hg-big-char">${l.displayChar}</div>`;
       const ancSvg = PA ? PA.renderPictographSvg(l.displayChar, 'ancient') : `<div class="hg-big-char">${l.displayChar}</div>`;
+      const liveSceneSvg = (PA && typeof PA.renderInteractiveSceneSvg === 'function')
+        ? PA.renderInteractiveSceneSvg(l)
+        : '';
+
+      const petId = isl.petId || 'cat';
+      const petObj = root.syncManager && root.syncManager.data && root.syncManager.data.pets && root.syncManager.data.pets[petId];
+      const petStage = (petObj && petObj.stage) || 2;
+      const petSvg = (PA && typeof PA.renderPetAvatarSvg === 'function')
+        ? PA.renderPetAvatarSvg(petId, Math.max(2, petStage))
+        : `<span style="font-size:44px;">${isl.petAvatar || '🐱'}</span>`;
+
+      const subjectLabelMap = {
+        literacy: '🌿 象形识字',
+        pinyin: '🚗 趣味拼音',
+        math: '🔢 数感启蒙',
+        logic: '🧩 规律思维',
+        brain: '💡 脑力闯关'
+      };
+      const subjectBadge = subjectLabelMap[l.subject] || '✨ 趣味启蒙';
 
       const wordsHtml = (l.words || []).map((w, idx) => `
         <button class="hg-word-card" data-w-idx="${idx}">
@@ -14076,49 +15458,93 @@ window.syncManager = new SyncManager();
         </button>
       `).join('');
 
+      const sa = l.sceneAction || {};
+      const actIcon = sa.icon || '🎉';
+      const actPrompt = sa.prompt || '点我互动一下！';
+      const actEffectText = sa.effectText || '真有趣！';
+
       body.innerHTML = `
-        <div class="hg-rec-wrap">
-          <div class="hg-rec-title">${l.title}</div>
-          <div class="hg-morph-stage" id="hgMorphStage" title="点击变身看汉字演变">
-            <div class="hg-morph-layer active" data-morph="0">
-              <div class="hg-morph-badge">实物图片</div>
-              <div class="hg-morph-art">${picSvg}</div>
-            </div>
-            <div class="hg-morph-layer" data-morph="1">
-              <div class="hg-morph-badge hg-badge-amber">象形古字</div>
-              <div class="hg-morph-art">${ancSvg}</div>
-            </div>
-            <div class="hg-morph-layer" data-morph="2">
-              <div class="hg-morph-badge hg-badge-blue">标准汉字</div>
-              <div class="hg-tianzige-hero">
-                <span class="hg-hero-pinyin">${l.pinyin || ''}</span>
-                <span class="hg-hero-char">${l.displayChar}</span>
+        <div class="hg-rec-theater">
+          <div class="hg-rec-head">
+            <span class="hg-rec-subject-pill">${subjectBadge}</span>
+            <h1 class="hg-rec-title">${l.title}</h1>
+          </div>
+
+          <div class="hg-rec-grid">
+            <!-- 左栏：真实可见、可点击动画的情景互动小剧场 -->
+            <div class="hg-rec-scene-col">
+              <div class="hg-col-tag">🎬 情景互动小剧场</div>
+              <div class="hg-live-scene-box" id="hgLiveSceneBox" role="button" tabindex="0" aria-label="${actPrompt}">
+                ${liveSceneSvg}
+                <div class="hg-scene-tap-cue" id="hgSceneTapCue">👆 点我互动</div>
               </div>
+              <button class="hg-chip-btn hg-chip-green hg-scene-act-btn" id="hgBtnSceneAct">
+                ${actIcon} ${actPrompt}
+              </button>
+              <div class="hg-scene-toast" id="hgSceneToast" style="display:none;"></div>
+            </div>
+
+            <!-- 右栏：动态象形魔法演变 + 萌宠伴读口诀 + 词组闪卡 -->
+            <div class="hg-rec-learn-col">
+              <div class="hg-col-tag">✨ 象形魔法变变变</div>
+              <div class="hg-morph-box-wrap">
+                <div class="hg-morph-stage" id="hgMorphStage" title="点击变身看汉字演变">
+                  <div class="hg-morph-layer active" data-morph="0">
+                    <div class="hg-morph-badge">实物图片</div>
+                    <div class="hg-morph-art">${picSvg}</div>
+                  </div>
+                  <div class="hg-morph-layer" data-morph="1">
+                    <div class="hg-morph-badge hg-badge-amber">象形古字</div>
+                    <div class="hg-morph-art">${ancSvg}</div>
+                  </div>
+                  <div class="hg-morph-layer" data-morph="2">
+                    <div class="hg-morph-badge hg-badge-blue">${l.subject === 'pinyin' ? '标准拼音' : (l.subject === 'math' ? '标准数字' : '标准汉字')}</div>
+                    <div class="hg-tianzige-hero">
+                      <span class="hg-hero-pinyin">${l.pinyin || ''}</span>
+                      <span class="hg-hero-char">${l.displayChar}</span>
+                    </div>
+                  </div>
+                </div>
+                <div class="hg-morph-side-pills" id="hgMorphTabs">
+                  <button class="hg-morph-tab active" data-m-idx="0">📷 实物</button>
+                  <button class="hg-morph-tab" data-m-idx="1">📜 古字</button>
+                  <button class="hg-morph-tab" data-m-idx="2">✍️ ${l.subject === 'pinyin' ? '拼音' : (l.subject === 'math' ? '数字' : '汉字')}</button>
+                  <button class="hg-chip-btn hg-btn-morph-mini" id="hgBtnMorph">✨ 变身</button>
+                </div>
+              </div>
+
+              <div class="hg-pet-rhyme-box">
+                <div class="hg-buddy-pet" id="hgBuddyPet" title="${isl.petName || '萌宠小伙伴'}">${petSvg}</div>
+                <div class="hg-rhyme-bar">${l.rhyme || ''}</div>
+              </div>
+
+              ${wordsHtml ? `<div class="hg-words-row">${wordsHtml}</div>` : ''}
             </div>
           </div>
 
-          <div class="hg-morph-controls">
-            <button class="hg-chip-btn" id="hgBtnMorph">✨ 魔法变身 (看演变)</button>
-            <button class="hg-chip-btn hg-chip-green" id="hgBtnSceneAct">${l.sceneAction ? l.sceneAction.icon : '🎉'} ${l.sceneAction ? l.sceneAction.prompt : '点我互动一下'}</button>
+          <div class="hg-rec-footer">
+            <button class="hg-btn-primary-go hg-pulse" id="hgBtnStartGame">
+              🎮 进入闯关小游戏 ➔
+            </button>
           </div>
-          <div class="hg-scene-toast" id="hgSceneToast" style="display:none;"></div>
-
-          <div class="hg-rhyme-bar">${l.rhyme || ''}</div>
-
-          <div class="hg-words-row">${wordsHtml}</div>
-
-          <button class="hg-btn-primary-go hg-pulse" id="hgBtnStartGame">
-            🎮 进入闯关小游戏 ➔
-          </button>
         </div>
       `;
 
       let morphIdx = 0;
+      let autoTimers = [];
+      const clearAutoMorph = () => {
+        while (autoTimers.length > 0) clearTimeout(autoTimers.pop());
+      };
+
       const morphStage = body.querySelector('#hgMorphStage');
+      const morphTabs = body.querySelectorAll('.hg-morph-tab');
       const setMorph = (idx, withSfx = true) => {
-        morphIdx = idx % 3;
+        morphIdx = ((idx % 3) + 3) % 3;
         morphStage.querySelectorAll('.hg-morph-layer').forEach((layer, i) => {
           layer.classList.toggle('active', i === morphIdx);
+        });
+        morphTabs.forEach((tab, i) => {
+          tab.classList.toggle('active', i === morphIdx);
         });
         if (withSfx) {
           playSfx('playMagicTransform');
@@ -14128,32 +15554,96 @@ window.syncManager = new SyncManager();
       };
 
       morphStage.addEventListener('click', () => {
+        clearAutoMorph();
         setMorph(morphIdx + 1, true);
         if (morphIdx === 2) speak(l.displayChar);
       });
       body.querySelector('#hgBtnMorph').addEventListener('click', () => {
+        clearAutoMorph();
         setMorph(morphIdx + 1, true);
         if (morphIdx === 2) speak(l.displayChar);
       });
+      morphTabs.forEach(tab => {
+        tab.addEventListener('click', () => {
+          clearAutoMorph();
+          const targetIdx = Number(tab.dataset.mIdx);
+          setMorph(targetIdx, true);
+          if (targetIdx === 2) speak(l.displayChar);
+        });
+      });
 
-      // 自动演示实物 -> 古字 -> 楷体
-      const t1 = setTimeout(() => setMorph(1, false), 1400);
-      const t2 = setTimeout(() => setMorph(2, false), 2800);
-      this.registerCleanup(() => { clearTimeout(t1); clearTimeout(t2); });
+      // 自动演示实物 -> 古字 -> 楷体（用户点击后会取消定时器）
+      autoTimers.push(setTimeout(() => setMorph(1, false), 1400));
+      autoTimers.push(setTimeout(() => setMorph(2, false), 2800));
+      this.registerCleanup(clearAutoMorph);
 
-      // 情景互动按钮
+      // 真实情景互动（点击画面或按钮均可触发/无限重播）
+      const sceneBox = body.querySelector('#hgLiveSceneBox');
+      const sceneBtn = body.querySelector('#hgBtnSceneAct');
       const toast = body.querySelector('#hgSceneToast');
-      body.querySelector('#hgBtnSceneAct').addEventListener('click', (e) => {
-        playSfx('playPetGiggle');
-        const txt = (l.sceneAction && l.sceneAction.effectText) || '真有趣！';
-        toast.textContent = txt;
+      const buddyPet = body.querySelector('#hgBuddyPet');
+      let giggleTimer = 0;
+      this.registerCleanup(() => { if (giggleTimer) clearTimeout(giggleTimer); });
+
+      const particleMap = {
+        rain: [actIcon, '💧', '🌸', '✨'],
+        fire: ['🔥', '✨', '⭐', '🧡'],
+        sun: ['☀️', '✨', '🌟', '💛'],
+        sparkle: [actIcon, '✨', '⭐', '💫'],
+        float: [actIcon, '💨', '✨', '☁️'],
+        bounce: [actIcon, '⭐', '✨', '🎉']
+      };
+      const effectType = sa.effectType || 'sparkle';
+
+      const triggerSceneAction = () => {
+        // 重新触发 CSS 关键帧动画
+        sceneBox.classList.remove('is-playing');
+        void sceneBox.offsetWidth;
+        sceneBox.classList.add('is-playing', 'has-played');
+
+        // 播放主题音效 + 萌宠欢呼
+        if (effectType === 'rain') {
+          playSfx('playBubblePop');
+          playSfx('playStrokeSparkle', 2);
+        } else if (effectType === 'fire' || effectType === 'sparkle') {
+          playSfx('playMagicTransform');
+        } else if (effectType === 'sun') {
+          playSfx('playCombo');
+        } else if (effectType === 'float') {
+          playSfx('playPageTurn');
+        } else {
+          playSfx('playPetGiggle');
+        }
+        if (giggleTimer) clearTimeout(giggleTimer);
+        giggleTimer = setTimeout(() => playSfx('playPetGiggle'), 220);
+
+        // 萌宠欢呼弹跳
+        if (buddyPet) {
+          buddyPet.classList.remove('hg-bounce-once');
+          void buddyPet.offsetWidth;
+          buddyPet.classList.add('hg-bounce-once');
+        }
+
+        // 提示条反馈
+        toast.textContent = `🎉 ${actEffectText}`;
         toast.style.display = 'block';
         toast.classList.remove('hg-pop-in');
         void toast.offsetWidth;
         toast.classList.add('hg-pop-in');
-        const rect = e.currentTarget.getBoundingClientRect();
-        spawnSparkles(body, rect.left + rect.width / 2 - body.getBoundingClientRect().left, rect.top - body.getBoundingClientRect().top, 10, [l.sceneAction ? l.sceneAction.icon : '✨', '⭐', '💫']);
+
+        // 在真实画面内爆发主题粒子
+        const rect = sceneBox.getBoundingClientRect();
+        spawnSparkles(sceneBox, rect.width * 0.52, rect.height * 0.48, 12, particleMap[effectType] || [actIcon, '✨', '⭐']);
+      };
+
+      sceneBox.addEventListener('click', triggerSceneAction);
+      sceneBox.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          triggerSceneAction();
+        }
       });
+      sceneBtn.addEventListener('click', triggerSceneAction);
 
       // 词组闪卡点击发声
       body.querySelectorAll('.hg-word-card').forEach(btn => {
@@ -14436,20 +15926,31 @@ window.syncManager = new SyncManager();
       }
     },
 
-    // 子模式 3A：拖拽卡片喂小怪兽
+    // 子模式 3A：拖拽卡片喂萌系小怪兽
     mountDragMonster(arena, cfg, onWin, onMiss) {
+      const PA = root.PictographAssets;
       const target = cfg.target || this.lesson.displayChar;
       const goal = cfg.targetCount || 2;
       const pool = cfg.customPool || [target, ...(this.lesson.distractors || ['木', '水']).slice(0, 2)];
-      const feeder = cfg.feederEmoji || '👾';
+      const rawFeeder = cfg.feederEmoji || '';
+      const useCuteMonster = !rawFeeder || rawFeeder === '\u{1F47E}';
+      let feederHtml = rawFeeder;
+      let isSvgFeeder = false;
+      if (useCuteMonster && PA && typeof PA.renderCuteMonsterSvg === 'function') {
+        feederHtml = PA.renderCuteMonsterSvg('feed');
+        isSvgFeeder = true;
+      } else if (rawFeeder === '🐻' && PA && typeof PA.renderPetAvatarSvg === 'function') {
+        feederHtml = PA.renderPetAvatarSvg('bear', 3);
+        isSvgFeeder = true;
+      }
       let fed = 0;
 
       const items = shuffle([target, target, ...pool.filter(x => x !== target).slice(0, 2)]);
       arena.innerHTML = `
         <div class="hg-progress-dots" id="hgGameDots">${this.renderGoalDots(0, goal)}</div>
         <div class="hg-drop-target" id="hgDropZone">
-          <div class="hg-feeder-emoji" id="hgFeeder">${feeder}</div>
-          <div class="hg-drop-label">拖到这里（或点卡片喂我）</div>
+          <div class="hg-feeder-emoji ${isSvgFeeder ? 'hg-feeder-svg' : ''}" id="hgFeeder">${feederHtml}</div>
+          <div class="hg-drop-label">拖到我嘴边（或点卡片喂我）</div>
         </div>
         <div class="hg-drag-tray" id="hgDragTray">
           ${items.map((ch, idx) => `<button class="hg-drag-card" data-char="${ch}" data-idx="${idx}">${ch}</button>`).join('')}
@@ -14469,7 +15970,7 @@ window.syncManager = new SyncManager();
           playSfx('playSnap');
           playSfx('playCombo', fed);
           speak(target);
-          feederEl.classList.remove('hg-chomp');
+          feederEl.classList.remove('hg-chomp', 'is-oops');
           void feederEl.offsetWidth;
           feederEl.classList.add('hg-chomp');
           const dr = dropZone.getBoundingClientRect();
@@ -14482,6 +15983,10 @@ window.syncManager = new SyncManager();
           card.classList.remove('hg-shake');
           void card.offsetWidth;
           card.classList.add('hg-shake');
+          feederEl.classList.remove('is-oops');
+          void feederEl.offsetWidth;
+          feederEl.classList.add('is-oops');
+          setTimeout(() => feederEl.classList.remove('is-oops'), 360);
         }
       };
 
@@ -14683,6 +16188,12 @@ window.syncManager = new SyncManager();
         const dy = e.clientY - startY;
         if (Math.hypot(dx, dy) > 8) moved = true;
         el.style.transform = `translate3d(${dx}px, ${dy}px, 0) scale(1.12)`;
+        if (dropZone) {
+          const zr = dropZone.getBoundingClientRect();
+          const pad = 42;
+          const isOver = e.clientX >= zr.left - pad && e.clientX <= zr.right + pad && e.clientY >= zr.top - pad && e.clientY <= zr.bottom + pad;
+          dropZone.classList.toggle('is-drag-over', isOver);
+        }
       };
 
       const onUp = (e) => {
@@ -14690,6 +16201,7 @@ window.syncManager = new SyncManager();
         dragging = false;
         el.classList.remove('dragging');
         el.style.transform = '';
+        if (dropZone) dropZone.classList.remove('is-drag-over');
         if (!moved) {
           // 轻点卡片直接飞入目标槽（5岁幼儿最友好交互）
           onDropSuccess();
@@ -14702,10 +16214,18 @@ window.syncManager = new SyncManager();
         }
       };
 
+      const onCancel = () => {
+        if (!dragging) return;
+        dragging = false;
+        el.classList.remove('dragging');
+        el.style.transform = '';
+        if (dropZone) dropZone.classList.remove('is-drag-over');
+      };
+
       el.addEventListener('pointerdown', onDown);
       el.addEventListener('pointermove', onMove);
       el.addEventListener('pointerup', onUp);
-      el.addEventListener('pointercancel', onUp);
+      el.addEventListener('pointercancel', onCancel);
     },
 
     // 游戏 4：互动开声调赛车（沿贝塞尔坡道真实行驶 + 实时滑音 + 车头朝右翻转）
@@ -14975,16 +16495,41 @@ window.syncManager = new SyncManager();
       const strokes = (PA && PA.STROKE_GUIDES && PA.STROKE_GUIDES[ch]) || [[[30, 50], [70, 50]]];
       let curStroke = 0;
 
+      const isl = this.island || {};
+      const petId = isl.petId || 'cat';
+      const petObj = root.syncManager && root.syncManager.data && root.syncManager.data.pets && root.syncManager.data.pets[petId];
+      const petStage = (petObj && petObj.stage) || 2;
+      const petSvg = (PA && typeof PA.renderPetAvatarSvg === 'function')
+        ? PA.renderPetAvatarSvg(petId, Math.max(2, petStage))
+        : `<span style="font-size:48px;">${isl.petAvatar || '🐱'}</span>`;
+      const miniPicSvg = PA ? PA.renderPictographSvg(l.displayChar, 'picture') : '';
+
       body.innerHTML = `
-        <div class="hg-trace-wrap">
-          <div class="hg-trace-tip" id="hgTraceTip">伸出小手指，沿着发光轨道描红【${ch}】(${curStroke + 1}/${strokes.length}笔)</div>
-          <div class="hg-canvas-frame">
-            <canvas id="hgTraceCanvas"></canvas>
-          </div>
-          <div class="hg-trace-actions">
-            <button class="hg-chip-btn" id="hgBtnDemoTrace">👁️ 演示笔顺</button>
-            <button class="hg-chip-btn" id="hgBtnResetTrace">🔄 重写</button>
-            <button class="hg-chip-btn hg-chip-green" id="hgBtnSkipTrace">跳过写字 ➔</button>
+        <div class="hg-trace-theater">
+          <div class="hg-trace-grid">
+            <div class="hg-trace-wrap">
+              <div class="hg-trace-tip" id="hgTraceTip">伸出小手指，沿着发光轨道描红【${ch}】(${curStroke + 1}/${strokes.length}笔)</div>
+              <div class="hg-canvas-frame">
+                <canvas id="hgTraceCanvas"></canvas>
+              </div>
+              <div class="hg-trace-actions">
+                <button class="hg-chip-btn" id="hgBtnDemoTrace">👁️ 演示笔顺</button>
+                <button class="hg-chip-btn" id="hgBtnResetTrace">🔄 重写</button>
+                <button class="hg-chip-btn hg-chip-green" id="hgBtnSkipTrace">跳过写字 ➔</button>
+              </div>
+            </div>
+            <div class="hg-trace-side">
+              <div class="hg-trace-ref-card">
+                <div class="hg-trace-ref-pic">${miniPicSvg}</div>
+                <div class="hg-trace-ref-py">${l.pinyin || ''}</div>
+                <div class="hg-trace-ref-char">${ch}</div>
+              </div>
+              <div class="hg-trace-cheer-box">
+                <div class="hg-buddy-pet">${petSvg}</div>
+                <div class="hg-trace-cheer-text">跟着发光小星星慢慢写，你一定写得超漂亮！✨</div>
+              </div>
+              ${l.rhyme ? `<div class="hg-rhyme-bar">${l.rhyme}</div>` : ''}
+            </div>
           </div>
         </div>
       `;
@@ -15006,22 +16551,25 @@ window.syncManager = new SyncManager();
 
       const toPx = (pt) => ({ x: (pt[0] / 100) * size, y: (pt[1] / 100) * size });
 
-      // 均匀重采样路径点（密集曲线也保证恒速星星与精准宽松校验）
+      // 均匀细腻重采样路径点（每 6px 一个点），并计算总像素长度
       const sampleStroke = (pts) => {
         const samples = [];
+        let totalLen = 0;
         for (let i = 0; i < pts.length - 1; i++) {
           const a = toPx(pts[i]);
           const b = toPx(pts[i + 1]);
           const dist = Math.hypot(b.x - a.x, b.y - a.y);
-          const steps = Math.max(1, Math.ceil(dist / 10));
+          totalLen += dist;
+          const steps = Math.max(1, Math.ceil(dist / 6));
           for (let s = 0; s < steps; s++) {
-            samples.push({ x: a.x + ((b.x - a.x) * s) / steps, y: a.y + ((b.y - a.y) * s) / steps, hit: false });
+            samples.push({ x: a.x + ((b.x - a.x) * s) / steps, y: a.y + ((b.y - a.y) * s) / steps });
           }
         }
         if (pts.length > 0) {
           const last = toPx(pts[pts.length - 1]);
-          samples.push({ x: last.x, y: last.y, hit: false });
+          samples.push({ x: last.x, y: last.y });
         }
+        samples.totalLen = totalLen;
         return samples;
       };
 
@@ -15079,6 +16627,13 @@ window.syncManager = new SyncManager();
       };
 
       let curSamples = sampleStroke(strokes[0]);
+      let strokeTotalLen = curSamples.totalLen || 1;
+      let progressIdx = 0;          // 当前笔画顺序推进游标（单调递增）
+      let needLiftBeforeNext = false; // 完成一笔后必须先抬手才能开始下一笔
+      let strokeCooldownUntil = 0;  // 笔间防连跳保护窗口
+      let lastPt = null;
+      let dragDist = 0;
+      let startHintUntil = 0;       // 未从起点落笔时的绿色光环提醒
       let userPoints = [];
       let drawing = false;
       let animT = 0;
@@ -15087,6 +16642,10 @@ window.syncManager = new SyncManager();
       let demoActive = false;
       let demoIdx = 0;
       let demoT = 0;
+
+      const startRadius = Math.max(38, size * 0.145);
+      const trackRadius = Math.max(25, size * 0.095);
+      const endRadius = Math.max(30, size * 0.115);
 
       const drawGridBackground = () => {
         if (isPinyin) {
@@ -15198,7 +16757,39 @@ window.syncManager = new SyncManager();
           ctx.stroke();
           ctx.setLineDash([]);
 
+          // 凹槽实时同步彩虹填色（清晰反馈当前已按顺序描到哪儿）
+          if (!demoActive && progressIdx > 0 && curSamples.length > 1) {
+            const pGrad = ctx.createLinearGradient(0, 0, size, size);
+            pGrad.addColorStop(0, '#38bdf8');
+            pGrad.addColorStop(0.5, '#facc15');
+            pGrad.addColorStop(1, '#f472b6');
+            ctx.beginPath();
+            ctx.moveTo(curSamples[0].x, curSamples[0].y);
+            const endDrawIdx = Math.min(progressIdx, curSamples.length - 1);
+            for (let i = 1; i <= endDrawIdx; i++) {
+              ctx.lineTo(curSamples[i].x, curSamples[i].y);
+            }
+            ctx.strokeStyle = pGrad;
+            ctx.lineWidth = inkW;
+            ctx.lineCap = 'round';
+            ctx.lineJoin = 'round';
+            ctx.stroke();
+          }
+
           drawEndArrow(pts);
+
+          // 未从起点/续描点落笔时显示柔和绿色脉冲提示环
+          if (!demoActive && performance.now() < startHintUntil && curSamples.length > 0) {
+            const anchorPt = curSamples[Math.min(progressIdx, curSamples.length - 1)];
+            const pulse = 1 + 0.25 * Math.sin(performance.now() / 70);
+            ctx.save();
+            ctx.beginPath();
+            ctx.arc(anchorPt.x, anchorPt.y, 18 * pulse, 0, Math.PI * 2);
+            ctx.strokeStyle = 'rgba(34, 197, 94, 0.85)';
+            ctx.lineWidth = 4;
+            ctx.stroke();
+            ctx.restore();
+          }
 
           // 绿色数字起点小圆珠
           const p0 = toPx(pts[0]);
@@ -15215,29 +16806,27 @@ window.syncManager = new SyncManager();
           ctx.textBaseline = 'middle';
           ctx.fillText(String(activeIdx + 1), p0.x, p0.y + 0.5);
 
-          // 发光五角星沿路径丝滑滑行
+          // 发光五角星沿剩余路径丝滑滑行
           const targetSamples = demoActive ? sampleStroke(pts) : curSamples;
           if (targetSamples.length > 0 && (!drawing || demoActive)) {
+            const baseIdx = demoActive ? 0 : Math.min(progressIdx, targetSamples.length - 1);
+            const remain = Math.max(1, targetSamples.length - 1 - baseIdx);
             const frac = demoActive ? demoT : animT;
-            const sIdx = Math.min(targetSamples.length - 1, Math.floor(frac * targetSamples.length));
+            const sIdx = Math.min(targetSamples.length - 1, baseIdx + Math.floor(frac * remain));
             const starPt = targetSamples[sIdx];
             drawGlowingStar(starPt.x, starPt.y, 11.5, 5.2);
           }
         }
 
-        // 第4层：用户实时手写彩虹笔迹
+        // 第4层：用户当前手写轻盈轨迹线（辅以凹槽实时填色）
         if (!demoActive && userPoints.length > 1) {
-          const grad = ctx.createLinearGradient(0, 0, size, size);
-          grad.addColorStop(0, '#f472b6');
-          grad.addColorStop(0.5, '#facc15');
-          grad.addColorStop(1, '#38bdf8');
           ctx.beginPath();
           ctx.moveTo(userPoints[0].x, userPoints[0].y);
           for (let i = 1; i < userPoints.length; i++) {
             ctx.lineTo(userPoints[i].x, userPoints[i].y);
           }
-          ctx.strokeStyle = grad;
-          ctx.lineWidth = inkW;
+          ctx.strokeStyle = 'rgba(244, 114, 182, 0.35)';
+          ctx.lineWidth = Math.max(6, Math.round(inkW * 0.45));
           ctx.lineCap = 'round';
           ctx.lineJoin = 'round';
           ctx.stroke();
@@ -15269,20 +16858,50 @@ window.syncManager = new SyncManager();
         return { x: e.clientX - rect.left, y: e.clientY - rect.top };
       };
 
-      const markSamples = (pt) => {
-        const radius = Math.max(28, size * 0.13);
-        curSamples.forEach(s => {
-          if (!s.hit && Math.hypot(pt.x - s.x, pt.y - s.y) <= radius) {
-            s.hit = true;
+      const advanceProgressAlong = (pt) => {
+        if (!curSamples.length) return;
+        const fromPt = lastPt || pt;
+        const segDist = Math.hypot(pt.x - fromPt.x, pt.y - fromPt.y);
+        dragDist += segDist;
+        const steps = Math.max(1, Math.ceil(segDist / 6));
+        const maxLookahead = Math.max(6, Math.ceil(curSamples.length * 0.20));
+
+        for (let s = 1; s <= steps; s++) {
+          const sx = fromPt.x + ((pt.x - fromPt.x) * s) / steps;
+          const sy = fromPt.y + ((pt.y - fromPt.y) * s) / steps;
+          const limit = Math.min(curSamples.length - 1, progressIdx + maxLookahead);
+          for (let i = progressIdx + 1; i <= limit; i++) {
+            if (Math.hypot(sx - curSamples[i].x, sy - curSamples[i].y) <= trackRadius) {
+              progressIdx = i;
+            }
           }
-        });
+        }
+        lastPt = pt;
       };
 
-      const checkStrokeDone = () => {
-        const hitRatio = curSamples.filter(s => s.hit).length / Math.max(1, curSamples.length);
-        if (hitRatio >= 0.55) {
-          playSfx('playStrokeSparkle', curStroke);
+      const checkStrokeComplete = (pt, pointerId) => {
+        if (curSamples.length < 2) return;
+        const lastIdx = curSamples.length - 1;
+        const needIdx = Math.max(lastIdx - 2, Math.floor(lastIdx * 0.90));
+        const endPt = curSamples[lastIdx];
+        const distToEnd = Math.hypot(pt.x - endPt.x, pt.y - endPt.y);
+        const minDrag = Math.max(16, strokeTotalLen * 0.45);
+
+        if (progressIdx >= needIdx && distToEnd <= endRadius && dragDist >= minDrag) {
+          // 立刻锁死当前手势，强制抬手才能开启下一笔！
+          drawing = false;
+          needLiftBeforeNext = true;
+          strokeCooldownUntil = performance.now() + 260;
+          lastPt = null;
+          dragDist = 0;
           userPoints = [];
+          progressIdx = 0;
+          if (pointerId !== undefined && canvas.releasePointerCapture) {
+            try { canvas.releasePointerCapture(pointerId); } catch (err) {}
+          }
+
+          playSfx('playStrokeSparkle', curStroke);
+          spawnSparkles(canvas.parentElement, endPt.x, endPt.y, 10, ['✨', '⭐', '💫']);
           curStroke++;
           if (curStroke >= strokes.length) {
             finished = true;
@@ -15293,35 +16912,56 @@ window.syncManager = new SyncManager();
             setTimeout(() => this.showVictory(), 700);
           } else {
             curSamples = sampleStroke(strokes[curStroke]);
-            tipEl.textContent = `太棒啦！继续描红【${ch}】(${curStroke + 1}/${strokes.length}笔)`;
+            strokeTotalLen = curSamples.totalLen || 1;
+            tipEl.textContent = `太棒啦！抬起小手，继续描红【${ch}】(${curStroke + 1}/${strokes.length}笔)`;
           }
         }
       };
 
       canvas.addEventListener('pointerdown', (e) => {
-        if (finished || demoActive) return;
+        if (finished || demoActive || needLiftBeforeNext || performance.now() < strokeCooldownUntil) return;
         e.preventDefault();
-        drawing = true;
-        canvas.setPointerCapture && canvas.setPointerCapture(e.pointerId);
         const pt = getLocalPt(e);
+        const anchor = curSamples[Math.min(progressIdx, curSamples.length - 1)];
+        const dAnchor = anchor ? Math.hypot(pt.x - anchor.x, pt.y - anchor.y) : 0;
+        const dStart = curSamples[0] ? Math.hypot(pt.x - curSamples[0].x, pt.y - curSamples[0].y) : 0;
+
+        if (dAnchor > startRadius && !(progressIdx === 0 && dStart <= startRadius)) {
+          startHintUntil = performance.now() + 750;
+          tipEl.textContent = progressIdx === 0
+            ? `请先按住绿色起点圆珠【${curStroke + 1}】，顺着虚线描哦！`
+            : `接着刚才停下的地方继续描到箭头处哦！`;
+          playSfx('playClick');
+          drawBase();
+          return;
+        }
+
+        drawing = true;
+        lastPt = pt;
+        if (progressIdx === 0) dragDist = 0;
         userPoints = [pt];
-        markSamples(pt);
+        canvas.setPointerCapture && canvas.setPointerCapture(e.pointerId);
         drawBase();
       });
       canvas.addEventListener('pointermove', (e) => {
-        if (!drawing || finished || demoActive) return;
+        if (!drawing || finished || demoActive || needLiftBeforeNext) return;
         e.preventDefault();
         const pt = getLocalPt(e);
         userPoints.push(pt);
-        markSamples(pt);
-        checkStrokeDone();
+        advanceProgressAlong(pt);
+        checkStrokeComplete(pt, e.pointerId);
       });
       const endDraw = () => {
-        if (!drawing) return;
         drawing = false;
-        checkStrokeDone();
-        if (!finished) {
-          setTimeout(() => { if (!drawing) userPoints = []; }, 220);
+        needLiftBeforeNext = false;
+        lastPt = null;
+        userPoints = [];
+        if (!finished && curSamples.length > 1) {
+          // 进度不足 15% 则归零；超过 15% 保留当前进度与累计滑动距离，方便幼儿中途停顿续描
+          if (progressIdx < Math.ceil((curSamples.length - 1) * 0.15)) {
+            progressIdx = 0;
+            dragDist = 0;
+          }
         }
       };
       canvas.addEventListener('pointerup', endDraw);
@@ -15330,6 +16970,11 @@ window.syncManager = new SyncManager();
       body.querySelector('#hgBtnDemoTrace').addEventListener('click', () => {
         playSfx('playClick');
         demoActive = true;
+        drawing = false;
+        needLiftBeforeNext = false;
+        progressIdx = 0;
+        lastPt = null;
+        userPoints = [];
         demoIdx = 0;
         demoT = 0;
         tipEl.textContent = `仔细看小星星演示【${ch}】的标准笔顺哦！`;
@@ -15338,10 +16983,16 @@ window.syncManager = new SyncManager();
       body.querySelector('#hgBtnResetTrace').addEventListener('click', () => {
         playSfx('playClick');
         demoActive = false;
+        drawing = false;
+        needLiftBeforeNext = false;
+        progressIdx = 0;
+        lastPt = null;
+        dragDist = 0;
         curStroke = 0;
         finished = false;
         userPoints = [];
         curSamples = sampleStroke(strokes[0]);
+        strokeTotalLen = curSamples.totalLen || 1;
         tipEl.textContent = `重新开始！描红【${ch}】(1/${strokes.length}笔)`;
         rafId = requestAnimationFrame(animLoop);
       });
@@ -15968,7 +17619,11 @@ window.syncManager = new SyncManager();
     const C = root.HongenCurriculum;
     if (!C) return;
 
-    const modal = createModal('hgBattleModal', '👾 怪兽复习战 & 今日宝箱', `<div id="hgBattleRoot"></div>`, 'hg-modal-wide');
+    const PA = root.PictographAssets;
+    const bossMonsterHtml = (PA && typeof PA.renderCuteMonsterSvg === 'function')
+      ? PA.renderCuteMonsterSvg('boss')
+      : '👹';
+    const modal = createModal('hgBattleModal', '🛡️ 怪兽复习战 & 今日宝箱', `<div id="hgBattleRoot"></div>`, 'hg-modal-wide');
     const rootEl = modal.querySelector('#hgBattleRoot');
     let hp = 3;
     let roundPool = C.LESSONS.slice();
@@ -15989,7 +17644,7 @@ window.syncManager = new SyncManager();
         </div>
 
         <div class="hg-monster-lobby">
-          <div class="hg-monster-boss" id="hgMonsterBoss">👾</div>
+          <div class="hg-monster-boss" id="hgMonsterBoss">${bossMonsterHtml}</div>
           <h4>偷吃零食的大嘴怪来啦！</h4>
           <p>连续答对 3 题发射魔法光波击退大嘴怪，必掉稀有 <b>🍰 特级进化大餐</b>！</p>
           <button class="hg-btn-primary-go" style="background:linear-gradient(135deg,#ef4444,#f97316);" id="hgBtnFightStart">⚔️ 立即迎战大嘴怪！</button>
@@ -16062,7 +17717,7 @@ window.syncManager = new SyncManager();
             <span>大嘴怪血量：</span>
             <span class="hg-hp-hearts" id="hgHpHearts">${'❤️'.repeat(hp)}${'🖤'.repeat(3 - hp)}</span>
           </div>
-          <div class="hg-monster-boss hg-monster-alive" id="hgMonsterTarget">👾</div>
+          <div class="hg-monster-boss hg-monster-alive" id="hgMonsterTarget">${bossMonsterHtml}</div>
           <div class="hg-battle-q">发射写着【${target.displayChar}】的炮弹！（${cleanTitle}）</div>
           <div class="hg-cannon-row">
             ${opts.map(ch => `<button class="hg-cannon-btn" data-ch="${ch}">💥 ${ch}</button>`).join('')}
