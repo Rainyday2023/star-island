@@ -6,7 +6,7 @@
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
   <meta http-equiv="Pragma" content="no-cache">
   <meta http-equiv="Expires" content="0">
-  <meta name="build-version" content="2026-12-30 15:08:18">
+  <meta name="build-version" content="2026-12-30 16:27:59">
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -7452,78 +7452,179 @@ html, body {
   50% { box-shadow: 0 7px 0 #c2410c, 0 0 0 14px rgba(253, 224, 71, 0.2), 0 12px 28px rgba(249, 115, 22, 0.6); }
 }
 
-/* ================== 3. 洪恩三步课堂全屏绘本剧场 ================== */
+/* ================== 3. 洪恩级全屏无框绘本沉浸课堂 ================== */
 .hongen-stage-modal {
   position: fixed;
   inset: 0;
   z-index: 1350;
-  background: linear-gradient(180deg, #7dd3fc 0%, #e0f2fe 52%, #fef9c3 100%);
+  background: #0ea5e9;
   display: flex;
   flex-direction: column;
   overflow: hidden;
   animation: hgFadeUp 0.24s ease;
 }
 
-.hongen-stage-modal[data-island="island_2"] { background: linear-gradient(180deg, #67e8f9 0%, #ecfdf5 55%, #fef3c7 100%); }
-.hongen-stage-modal[data-island="island_3"] { background: linear-gradient(180deg, #93c5fd 0%, #fef3c7 55%, #ffedd5 100%); }
-.hongen-stage-modal[data-island="island_4"] { background: linear-gradient(180deg, #a5b4fc 0%, #dbeafe 55%, #fef9c3 100%); }
-.hongen-stage-modal[data-island="island_5"] { background: linear-gradient(180deg, #818cf8 0%, #e0e7ff 55%, #fdf4ff 100%); }
+.hongen-stage-modal[data-stage-mode="desk"] {
+  background: #d9aa70;
+}
 
-.hg-stage-scenery {
+/* 全屏精绘背景层（景深海岛原画 / 暖阳橡木书案） */
+.hg-stage-bg-layer {
   position: absolute;
   inset: 0;
   z-index: 0;
-  pointer-events: none;
   overflow: hidden;
+  pointer-events: none;
 }
 
-.hg-scenery-svg {
+.hg-stage-bg-pic {
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
   display: block;
 }
 
-.hg-bg-sun {
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: hgSunPulse 8s ease-in-out infinite;
+.hg-stage-bg-lqip,
+.hg-stage-bg-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  display: block;
 }
 
-@keyframes hgSunPulse {
-  0%, 100% { transform: scale(1); }
-  50% { transform: scale(1.06); }
+.hg-stage-bg-lqip {
+  filter: blur(16px);
+  transform: scale(1.12);
 }
 
-.hg-cloud-a { animation: hgCloudDrift 22s ease-in-out infinite; }
-.hg-cloud-b { animation: hgCloudDrift 28s ease-in-out infinite reverse; }
-.hg-cloud-c { animation: hgCloudDrift 18s ease-in-out infinite; }
+.hg-stage-bg-img {
+  opacity: 0;
+  transition: opacity 0.42s ease, transform 0.6s ease, filter 0.6s ease;
+}
 
-@keyframes hgCloudDrift {
-  0%, 100% { transform: translateX(0); }
-  50% { transform: translateX(36px); }
+.hg-stage-bg-img.is-loaded {
+  opacity: 1;
+}
+
+.hg-stage-bg-img.is-island-dof {
+  transform: scale(1.09);
+  filter: blur(3.5px) saturate(1.08) brightness(1.03);
+}
+
+.hg-stage-bg-img.is-desk-bg {
+  transform: scale(1.02);
+  filter: saturate(1.03) brightness(1.02);
+}
+
+/* 中央柔美阳光采光晕层（既保留四周精绘细节，又让中央主角/字卡清透醒目） */
+.hg-stage-spotlight {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 60% 56% at 50% 45%, rgba(255, 253, 245, 0.34) 0%, rgba(255, 253, 245, 0.14) 55%, rgba(15, 23, 42, 0.18) 100%);
+}
+
+.hongen-stage-modal[data-stage-mode="desk"] .hg-stage-spotlight {
+  background:
+    radial-gradient(ellipse 68% 66% at 50% 48%, rgba(255, 250, 230, 0.16) 0%, rgba(120, 53, 15, 0.04) 65%, rgba(69, 26, 3, 0.22) 100%);
+}
+
+/* 动态氛围光影层 + 柔和漂浮光尘 */
+.hg-stage-atmo {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  transition: background 0.85s ease;
+  overflow: hidden;
+}
+
+.hg-stage-atmo.atmo-dawn { background: rgba(30, 58, 138, 0.36); }
+.hg-stage-atmo.atmo-dawn.is-lit { background: rgba(254, 240, 138, 0.14); }
+.hg-stage-atmo.atmo-night { background: rgba(15, 23, 42, 0.56); }
+.hg-stage-atmo.atmo-night.is-lit { background: rgba(251, 146, 60, 0.18); }
+.hg-stage-atmo.atmo-rain { background: rgba(51, 65, 85, 0.28); }
+.hg-stage-atmo.atmo-rain.is-lit { background: rgba(186, 230, 253, 0.1); }
+.hg-stage-atmo.atmo-underwater { background: rgba(2, 132, 199, 0.22); }
+
+.hg-mote {
+  position: absolute;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.85) 0%, rgba(255, 251, 200, 0.35) 55%, rgba(255, 255, 255, 0) 100%);
+  animation: hgMoteFloat 9s ease-in-out infinite;
+}
+.hg-mote-1 { width: 16px; height: 16px; left: 12%; top: 24%; animation-duration: 10s; }
+.hg-mote-2 { width: 12px; height: 12px; left: 82%; top: 20%; animation-duration: 8s; animation-delay: -2s; }
+.hg-mote-3 { width: 20px; height: 20px; left: 18%; top: 68%; animation-duration: 12s; animation-delay: -4s; }
+.hg-mote-4 { width: 14px; height: 14px; left: 86%; top: 64%; animation-duration: 9.5s; animation-delay: -3s; }
+.hg-mote-5 { width: 10px; height: 10px; left: 48%; top: 14%; animation-duration: 11s; animation-delay: -5s; }
+
+@keyframes hgMoteFloat {
+  0%, 100% { transform: translateY(0) scale(0.9); opacity: 0.45; }
+  50% { transform: translateY(-18px) scale(1.18); opacity: 0.9; }
+}
+
+/* 步骤 3 宽屏桌面左右边缘文房小摆件 */
+.hg-desk-props {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+}
+
+.hg-desk-prop-left {
+  position: absolute;
+  left: max(18px, 3vw);
+  bottom: max(22px, 5vh);
+  width: clamp(110px, 12vw, 175px);
+  filter: drop-shadow(0 12px 18px rgba(69, 26, 3, 0.32));
+}
+
+.hg-desk-prop-right {
+  position: absolute;
+  right: max(18px, 3vw);
+  bottom: max(26px, 6vh);
+  width: clamp(110px, 12vw, 170px);
+  filter: drop-shadow(0 12px 18px rgba(69, 26, 3, 0.3));
+}
+
+.hg-desk-prop-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+@media (max-width: 960px) {
+  .hg-desk-props { display: none !important; }
 }
 
 @keyframes hgFadeUp {
-  from { opacity: 0; transform: translateY(16px); }
+  from { opacity: 0; transform: translateY(14px); }
   to { opacity: 1; transform: translateY(0); }
 }
 
 .hg-shell {
   width: 100%;
-  max-width: 1040px;
+  max-width: 100%;
   height: 100%;
   margin: 0 auto;
   display: flex;
   flex-direction: column;
-  padding: max(10px, env(safe-area-inset-top)) 20px max(16px, env(safe-area-inset-bottom));
+  padding: max(10px, env(safe-area-inset-top)) max(18px, 2.2vw) max(12px, env(safe-area-inset-bottom));
   box-sizing: border-box;
   position: relative;
-  z-index: 1;
+  z-index: 10;
 }
 
 @media (max-width: 767px) {
   .hg-shell {
-    padding: max(8px, env(safe-area-inset-top)) 10px max(14px, env(safe-area-inset-bottom));
+    padding: max(8px, env(safe-area-inset-top)) 10px max(10px, env(safe-area-inset-bottom));
   }
 }
 
@@ -7623,49 +7724,37 @@ html, body {
 
 .hg-body {
   flex: 1;
+  min-height: 0;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: flex-start;
   overflow-y: auto;
   overflow-x: hidden;
-  padding-bottom: 12px;
+  padding-bottom: 4px;
   position: relative;
 }
 
-/* 步骤 1：洪恩双栏绘本剧场（实景互动 + 象形演变） */
-.hg-rec-theater {
+/* 步骤 1：洪恩全屏无框大舞台 + 右侧悬浮字卡徽章 + 底部轻通透浮层条 */
+.hg-stage-rec {
   width: 100%;
-  max-width: 960px;
-  margin: auto 0;
-  background: rgba(255, 253, 246, 0.94);
-  backdrop-filter: blur(8px);
-  border: 4px solid #fde047;
-  border-radius: 32px;
-  padding: 16px 22px 18px;
-  box-sizing: border-box;
+  height: 100%;
+  min-height: 0;
   display: flex;
   flex-direction: column;
-  gap: 12px;
-  box-shadow: 0 20px 48px rgba(15, 23, 42, 0.14), 0 8px 0 rgba(245, 158, 11, 0.25);
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
 }
 
-@media (max-width: 779px) {
-  .hg-rec-theater {
-    margin: 0;
-    border-radius: 24px;
-    padding: 12px 12px 16px;
-    border-width: 3px;
-    gap: 10px;
-  }
-}
-
-.hg-rec-head {
+.hg-stage-title-bar {
   display: flex;
   align-items: center;
   justify-content: center;
   flex-wrap: wrap;
   gap: 10px;
+  flex-shrink: 0;
+  padding: 2px 12px;
 }
 
 .hg-rec-subject-pill {
@@ -7673,103 +7762,106 @@ html, body {
   color: #ffffff;
   font-size: 12px;
   font-weight: 900;
-  padding: 4px 12px;
+  padding: 4px 13px;
   border-radius: 999px;
-  box-shadow: 0 2px 6px rgba(2, 132, 199, 0.3);
+  border: 2px solid #ffffff;
+  box-shadow: 0 4px 12px rgba(2, 132, 199, 0.35);
   white-space: nowrap;
 }
 
-.hg-rec-title {
+.hg-stage-title {
   margin: 0;
-  font-size: 26px;
+  font-size: clamp(22px, 2.8vw, 34px);
   font-weight: 900;
   color: #78350f;
   text-align: center;
   line-height: 1.2;
+  text-shadow:
+    0 2px 0 #ffffff,
+    0 -2px 0 #ffffff,
+    2px 0 0 #ffffff,
+    -2px 0 0 #ffffff,
+    0 5px 14px rgba(15, 23, 42, 0.25);
 }
 
-@media (max-width: 779px) {
-  .hg-rec-title { font-size: 21px; }
+.hg-hero-stage {
+  position: relative;
+  flex: 1;
+  min-height: 280px;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
-.hg-rec-grid {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 14px;
-}
-
-@media (min-width: 780px) {
-  .hg-rec-grid {
-    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
-    gap: 20px;
-    align-items: stretch;
-  }
-}
-
-.hg-rec-scene-col,
-.hg-rec-learn-col {
+.hg-hero-layer {
+  position: absolute;
+  inset: 0;
   display: flex;
   flex-direction: column;
   align-items: center;
+  justify-content: center;
   gap: 10px;
-  background: rgba(255, 255, 255, 0.72);
-  border: 2.5px solid #fef08a;
-  border-radius: 24px;
-  padding: 12px 14px;
-  box-sizing: border-box;
+  opacity: 0;
+  transform: scale(0.84);
+  pointer-events: none;
+  transition: opacity 0.36s ease, transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
-.hg-col-tag {
-  font-size: 13px;
-  font-weight: 900;
-  color: #0369a1;
-  background: #e0f2fe;
-  padding: 3px 12px;
-  border-radius: 999px;
-  white-space: nowrap;
+.hg-hero-layer.active {
+  opacity: 1;
+  transform: scale(1);
+  pointer-events: auto;
 }
 
-.hg-live-scene-box {
+/* 透底无框超大互动主角（彻底去掉旧的蓝色小矩形框！） */
+.hg-live-scene-box.hg-hero-actor {
   position: relative;
-  width: 100%;
+  width: min(620px, 76vw, 56dvh * 1.55);
+  max-height: 50dvh;
   aspect-ratio: 16 / 10;
-  border-radius: 20px;
-  border: 4px solid #7dd3fc;
-  overflow: hidden;
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  overflow: visible;
   cursor: pointer;
-  background: #e0f2fe;
-  box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.6), 0 8px 20px rgba(14, 165, 233, 0.18);
-  transition: transform 0.16s ease, box-shadow 0.16s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
   touch-action: manipulation;
 }
 
-.hg-live-scene-box:hover {
-  transform: translateY(-2px);
-  box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.8), 0 12px 24px rgba(14, 165, 233, 0.28);
+.hg-live-scene-box.hg-hero-actor:hover {
+  transform: scale(1.035);
 }
 
-.hg-live-scene-box:active {
-  transform: scale(0.98);
+.hg-live-scene-box.hg-hero-actor:active {
+  transform: scale(0.97);
 }
 
-.hg-live-scene-svg {
+.hg-live-scene-svg,
+.hg-hero-svg {
   width: 100%;
   height: 100%;
   display: block;
+  overflow: visible;
+  filter: drop-shadow(0 14px 24px rgba(15, 23, 42, 0.22));
 }
 
 .hg-scene-tap-cue {
   position: absolute;
-  right: 10px;
-  bottom: 10px;
-  background: rgba(255, 255, 255, 0.94);
-  border: 2.5px solid #22c55e;
+  right: 8%;
+  bottom: 10%;
+  background: rgba(255, 255, 255, 0.96);
+  border: 3px solid #22c55e;
   color: #15803d;
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 900;
-  padding: 4px 10px;
+  padding: 5px 12px;
   border-radius: 999px;
-  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.18);
   pointer-events: none;
   animation: hgCueBounce 1.3s ease-in-out infinite;
 }
@@ -7782,93 +7874,173 @@ html, body {
 
 @keyframes hgCueBounce {
   0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-5px); }
+  50% { transform: translateY(-6px); }
 }
 
-.hg-scene-act-btn {
-  width: 100%;
-  max-width: 360px;
+.hg-float-action-pill {
+  position: relative;
+  z-index: 30;
+  padding: 10px 22px;
+  font-size: 15px;
+  background: linear-gradient(180deg, #ffffff 0%, #f0fdf4 100%);
+  border: 3px solid #4ade80;
+  color: #15803d;
+  box-shadow: 0 5px 0 #22c55e, 0 12px 24px rgba(21, 128, 61, 0.25);
   white-space: normal;
+  max-width: min(440px, 88vw);
+  text-align: center;
   line-height: 1.35;
-  padding: 9px 14px;
-  font-size: 14px;
 }
 
-.hg-morph-box-wrap {
+/* 原地变身：象形古字 / 超大立体汉字 */
+.hg-stage-badge {
+  position: static !important;
+  transform: none !important;
+  font-size: 13px;
+  padding: 4px 16px;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.18);
+}
+
+.hg-hero-big-art {
+  width: min(280px, 60vw, 38dvh);
+  height: min(280px, 60vw, 38dvh);
+  filter: drop-shadow(0 18px 34px rgba(15, 23, 42, 0.24));
+}
+
+.hg-hero-grand-char-card {
+  width: min(290px, 62vw, 40dvh);
+  height: min(290px, 62vw, 40dvh);
+  background: linear-gradient(180deg, #fffdf7 0%, #fef9c3 100%);
+  border: 6px solid #f59e0b;
+  border-radius: 40px;
+  box-shadow: 0 12px 0 #d97706, 0 24px 46px rgba(120, 53, 15, 0.28), inset 0 0 0 4px rgba(255, 255, 255, 0.9);
   display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 12px;
-  width: 100%;
+  gap: 2px;
 }
 
-.hg-morph-stage {
+.hg-hero-grand-py {
+  font-size: clamp(24px, 4vw, 36px);
+  font-weight: 900;
+  color: #dc2626;
+  line-height: 1.05;
+}
+
+.hg-hero-grand-ch {
+  font-size: clamp(110px, 18vw, 168px);
+  font-weight: 900;
+  color: #1e293b;
+  line-height: 1;
+  font-family: "KaiTi", "STKaiti", "PingFang SC", serif;
+}
+
+.hg-hero-char-mini-btns {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+}
+
+/* 右侧轻巧悬浮「目标大字微章」 */
+.hg-float-char-dock {
+  position: absolute;
+  top: 4px;
+  right: max(6px, 2vw);
+  z-index: 25;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.hg-char-medallion {
   position: relative;
-  width: 178px;
-  height: 178px;
-  flex-shrink: 0;
-  background: #ffffff;
+  width: 112px;
+  height: 122px;
+  border-radius: 26px;
   border: 4px solid #fde047;
-  border-radius: 28px;
-  box-shadow: 0 10px 24px rgba(245, 158, 11, 0.22);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.96) 0%, rgba(254, 249, 195, 0.95) 100%);
+  box-shadow: 0 7px 0 #eab308, 0 14px 28px rgba(15, 23, 42, 0.22);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
   cursor: pointer;
+  padding: 4px;
+  transition: transform 0.16s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.hg-char-medallion:hover { transform: scale(1.06); }
+.hg-char-medallion:active { transform: translateY(3px) scale(0.96); }
+
+.hg-med-py { font-size: 13px; font-weight: 900; color: #dc2626; line-height: 1; }
+.hg-med-ch { font-size: 56px; font-weight: 900; color: #1e293b; line-height: 1.05; font-family: "KaiTi", "STKaiti", "PingFang SC", serif; }
+.hg-med-pic {
+  position: absolute;
+  left: -14px;
+  bottom: -10px;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: #ffffff;
+  border: 2.5px solid #fde047;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.18);
+  padding: 2px;
   overflow: hidden;
 }
 
-@media (max-width: 420px) {
-  .hg-morph-box-wrap { flex-direction: column; gap: 8px; }
-  .hg-morph-side-pills { flex-direction: row !important; flex-wrap: wrap; justify-content: center; }
-  .hg-morph-stage { width: 162px; height: 162px; }
-}
-
-.hg-morph-side-pills {
+.hg-dock-switch-pills {
   display: flex;
   flex-direction: column;
-  gap: 7px;
+  gap: 5px;
+  align-items: stretch;
 }
 
 .hg-morph-tab {
-  border: 2px solid #cbd5e1;
-  background: #ffffff;
-  color: #475569;
-  padding: 6px 12px;
+  border: 2px solid rgba(255, 255, 255, 0.9);
+  background: rgba(255, 255, 255, 0.9);
+  color: #334155;
+  padding: 5px 12px;
   border-radius: 999px;
   font-size: 12px;
   font-weight: 900;
   cursor: pointer;
   white-space: nowrap;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.14);
   transition: all 0.16s ease;
 }
 
 .hg-morph-tab.active {
   background: linear-gradient(135deg, #facc15, #f59e0b);
-  border-color: #d97706;
+  border-color: #ffffff;
   color: #78350f;
-  box-shadow: 0 3px 0 #d97706;
+  box-shadow: 0 3px 0 #d97706, 0 8px 16px rgba(217, 119, 6, 0.28);
 }
 
-.hg-btn-morph-mini {
-  padding: 6px 12px;
-  font-size: 12px;
+/* 手机竖屏自适应：微章缩成精致角标不遮挡主角 */
+@media (max-width: 779px) {
+  .hg-hero-stage { min-height: 250px; padding-top: 68px; box-sizing: border-box; }
+  .hg-live-scene-box.hg-hero-actor { width: min(350px, 92vw); max-height: 36dvh; }
+  .hg-float-char-dock {
+    top: 2px;
+    left: 50%;
+    right: auto;
+    transform: translateX(-50%);
+    flex-direction: row;
+    gap: 8px;
+  }
+  .hg-char-medallion { width: 62px; height: 64px; border-radius: 16px; border-width: 3px; box-shadow: 0 4px 0 #eab308, 0 8px 16px rgba(0,0,0,0.18); }
+  .hg-med-py { font-size: 10px; }
+  .hg-med-ch { font-size: 30px; }
+  .hg-med-pic { display: none; }
+  .hg-dock-switch-pills { flex-direction: row; gap: 5px; }
+  .hg-morph-tab { padding: 5px 9px; font-size: 11px; }
+  .hg-float-action-pill { font-size: 13px; padding: 8px 14px; }
 }
 
-.hg-morph-layer {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  opacity: 0;
-  transform: scale(0.75) rotate(-6deg);
-  transition: opacity 0.45s ease, transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
-  pointer-events: none;
-}
-
-.hg-morph-layer.active {
-  opacity: 1;
-  transform: scale(1) rotate(0deg);
-}
+.picto-svg { width: 100%; height: 100%; display: block; }
 
 .hg-morph-badge {
   position: absolute;
@@ -7887,124 +8059,116 @@ html, body {
 .hg-badge-amber { background: #d97706; }
 .hg-badge-blue { background: #2563eb; }
 
-.hg-morph-art {
-  width: 122px;
-  height: 122px;
-  margin-top: 14px;
-}
-
-.picto-svg {
-  width: 100%;
-  height: 100%;
-  display: block;
-}
-
-.hg-tianzige-hero {
-  width: 120px;
-  height: 120px;
-  margin-top: 14px;
-  border: 3px dashed #f59e0b;
-  border-radius: 18px;
-  background: #fffdf5;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-}
-
-.hg-hero-pinyin {
-  font-size: 16px;
-  font-weight: 900;
-  color: #dc2626;
-  line-height: 1;
-  margin-bottom: 4px;
-}
-
-.hg-hero-char {
-  font-size: 68px;
-  font-weight: 900;
-  line-height: 1;
-  color: #1e293b;
-  font-family: "KaiTi", "STKaiti", "PingFang SC", serif;
-}
-
-.hg-pet-rhyme-box {
+/* 底部轻通透浮层底座条 */
+.hg-stage-bottom-bar {
+  width: min(1100px, 100%);
+  background: rgba(255, 253, 246, 0.84);
+  backdrop-filter: blur(12px);
+  border: 3px solid rgba(255, 255, 255, 0.94);
+  border-radius: 28px;
+  padding: 10px 18px;
+  box-sizing: border-box;
   display: flex;
   align-items: center;
-  gap: 10px;
-  width: 100%;
+  justify-content: space-between;
+  gap: 14px;
+  box-shadow: 0 12px 32px rgba(15, 23, 42, 0.16);
+  flex-shrink: 0;
+}
+
+.hg-bottom-pet-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  flex: 1;
 }
 
 .hg-buddy-pet {
-  width: 68px;
-  height: 68px;
+  width: 62px;
+  height: 62px;
   flex-shrink: 0;
-  filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.14));
+  filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.16));
+}
+
+.hg-rhyme-bubble {
+  background: #fffbeb;
+  border: 2px dashed #fb923c;
+  border-radius: 16px;
+  padding: 7px 12px;
+  font-size: 14px;
+  font-weight: 800;
+  color: #9a3412;
+  line-height: 1.4;
 }
 
 .hg-scene-toast {
   background: #fef9c3;
   border: 2.5px solid #f59e0b;
   color: #92400e;
-  padding: 6px 14px;
+  padding: 6px 16px;
   border-radius: 999px;
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 900;
   text-align: center;
-}
-
-.hg-rhyme-bar {
-  flex: 1;
-  background: #fffbeb;
-  border: 2px dashed #fb923c;
-  border-radius: 16px;
-  padding: 8px 12px;
-  font-size: 14px;
-  font-weight: 800;
-  color: #9a3412;
-  text-align: left;
-  line-height: 1.45;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.16);
 }
 
 .hg-words-row {
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   justify-content: center;
   gap: 8px;
-  width: 100%;
 }
 
 .hg-word-card {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 5px;
   background: #ffffff;
   border: 2.5px solid #fde68a;
   border-radius: 16px;
-  padding: 8px 14px;
+  padding: 8px 13px;
   font-size: 15px;
   font-weight: 900;
   color: #4a301a;
   cursor: pointer;
   box-shadow: 0 4px 0 #fde68a;
+  white-space: nowrap;
 }
 
-.hg-rec-footer {
-  display: flex;
-  justify-content: center;
-  padding-top: 2px;
+.hg-bottom-go-btn {
+  padding: 12px 26px !important;
+  font-size: 16px !important;
+  flex-shrink: 0;
+}
+
+@media (max-width: 900px) {
+  .hg-stage-bottom-bar {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+    padding: 10px 12px;
+    border-radius: 22px;
+  }
+  .hg-bottom-pet-group { flex: none; }
+  .hg-buddy-pet { width: 48px; height: 48px; }
+  .hg-rhyme-bubble { font-size: 12.5px; padding: 6px 10px; flex: 1; }
+  .hg-words-row { flex-wrap: wrap; }
+  .hg-word-card { padding: 6px 11px; font-size: 14px; }
+  .hg-bottom-go-btn { width: 100%; text-align: center; padding: 11px 18px !important; font-size: 15px !important; }
 }
 
 .hg-chip-btn {
   border: 2.5px solid #93c5fd;
-  background: #ffffff;
+  background: rgba(255, 255, 255, 0.96);
   color: #1d4ed8;
   padding: 8px 15px;
   border-radius: 999px;
   font-size: 13px;
   font-weight: 900;
   cursor: pointer;
-  box-shadow: 0 4px 0 #bfdbfe;
+  box-shadow: 0 4px 0 #bfdbfe, 0 8px 16px rgba(0, 0, 0, 0.14);
   white-space: nowrap;
 }
 
@@ -8016,7 +8180,7 @@ html, body {
 .hg-chip-green {
   border-color: #4ade80;
   color: #15803d;
-  box-shadow: 0 4px 0 #86efac;
+  box-shadow: 0 4px 0 #86efac, 0 8px 16px rgba(21, 128, 61, 0.16);
 }
 
 /* ================== 实景互动 SVG 动画关键帧 ================== */
@@ -8260,42 +8424,41 @@ html, body {
   50% { transform: scale(1.05); }
 }
 
-/* ================== 4. 六种动手小游戏区域 ================== */
+/* ================== 4. 六种全屏无框绘本小游戏区域 ================== */
 .hg-game-prompt {
-  width: 100%;
-  max-width: 880px;
+  width: auto;
+  max-width: min(760px, 94vw);
   text-align: center;
-  font-size: 18px;
+  font-size: clamp(15px, 2vw, 19px);
   font-weight: 900;
   color: #1e3a8a;
-  background: rgba(255, 255, 255, 0.94);
-  border: 3px solid #93c5fd;
-  border-radius: 20px;
-  padding: 10px 16px;
-  margin-bottom: 10px;
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(10px);
+  border: 3px solid #ffffff;
+  border-radius: 999px;
+  padding: 9px 22px;
+  margin-bottom: 6px;
   box-sizing: border-box;
-  box-shadow: 0 6px 16px rgba(37, 99, 235, 0.12);
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.16);
   flex-shrink: 0;
 }
 
 .hg-game-arena {
   position: relative;
   width: 100%;
-  max-width: 880px;
   flex: 1;
   min-height: 360px;
-  background: rgba(255, 253, 246, 0.9);
-  backdrop-filter: blur(6px);
-  border: 4px solid #bae6fd;
-  border-radius: 30px;
-  padding: 16px;
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  padding: 10px 12px;
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 18px 40px rgba(15, 23, 42, 0.12), 0 8px 0 rgba(56, 189, 248, 0.22);
-  overflow: hidden;
+  box-shadow: none;
+  overflow: visible;
   user-select: none;
 }
 
@@ -8344,23 +8507,23 @@ html, body {
   touch-action: manipulation;
 }
 
-/* 游戏2：打地鼠 */
+/* 游戏2：打地鼠（透底土丘直接长在精绘草坪上） */
 .hg-mole-grid {
   width: 100%;
-  max-width: 480px;
+  max-width: 560px;
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 14px;
-  margin-top: 32px;
+  gap: 18px;
+  margin-top: 36px;
 }
 
 .hg-mole-hole {
   position: relative;
-  height: 120px;
+  height: 128px;
   overflow: hidden;
-  border-radius: 20px;
-  background: linear-gradient(180deg, #dcfce7 0%, #86efac 100%);
-  border: 3px solid #4ade80;
+  border-radius: 24px;
+  background: radial-gradient(ellipse 80% 55% at 50% 88%, rgba(20, 83, 45, 0.22) 0%, transparent 100%);
+  border: none;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -8373,65 +8536,67 @@ html, body {
   display: flex;
   flex-direction: column;
   align-items: center;
-  transform: translateY(105px);
+  transform: translateY(112px);
   transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
   z-index: 2;
 }
 
-.hg-mole-critter.up { transform: translateY(-6px); }
-.hg-mole-critter.bonked { transform: translateY(90px) scale(0.8); }
+.hg-mole-critter.up { transform: translateY(-10px); }
+.hg-mole-critter.bonked { transform: translateY(96px) scale(0.8); }
 
 .hg-mole-sign {
   background: #fffbeb;
-  border: 2.5px solid #f59e0b;
-  border-radius: 10px;
-  padding: 2px 10px;
-  font-size: 24px;
+  border: 3px solid #f59e0b;
+  border-radius: 12px;
+  padding: 2px 12px;
+  font-size: 26px;
   font-weight: 900;
   color: #78350f;
   margin-bottom: 2px;
+  box-shadow: 0 5px 12px rgba(0, 0, 0, 0.22);
 }
 
-.hg-mole-face { font-size: 38px; line-height: 1; }
+.hg-mole-face { font-size: 44px; line-height: 1; filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.22)); }
 
 .hg-hole-mound {
   position: absolute;
   bottom: 0;
-  width: 90%;
-  height: 22px;
-  background: #78350f;
-  border-radius: 50% 50% 0 0;
+  width: 92%;
+  height: 28px;
+  background: linear-gradient(180deg, #92400e 0%, #5c2808 100%);
+  border: 2.5px solid #451a03;
+  border-bottom: none;
+  border-radius: 50% 50% 10px 10px;
+  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.28);
   z-index: 3;
 }
 
-/* 游戏3：拖拽喂食 / 拼装 / 天平 */
+/* 游戏3：拖拽喂食（萌怪兽无白框直接站立在全屏绘本舞台中央！） */
 .hg-drop-target {
   width: 280px;
   max-width: 92%;
-  padding: 16px 20px 14px;
-  border-radius: 34px;
-  border: 4px dashed #fbbf24;
-  background: linear-gradient(180deg, #fffdf4 0%, #fef9c3 100%);
-  box-shadow: 0 12px 26px rgba(245, 158, 11, 0.16), inset 0 0 0 2px rgba(255, 255, 255, 0.85);
+  padding: 12px 18px 10px;
+  border-radius: 40px;
+  border: none;
+  background: radial-gradient(ellipse 75% 65% at 50% 50%, rgba(255, 255, 255, 0.65) 0%, rgba(255, 255, 255, 0.12) 70%, transparent 100%);
+  box-shadow: none;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 6px;
-  margin: 28px 0 22px;
-  transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+  gap: 8px;
+  margin: 24px 0 24px;
+  transition: transform 0.2s ease, filter 0.2s ease;
 }
 
 .hg-drop-target.is-drag-over {
-  transform: scale(1.06);
-  border-color: #f97316;
-  border-style: solid;
-  box-shadow: 0 0 0 8px rgba(253, 224, 71, 0.45), 0 14px 30px rgba(249, 115, 22, 0.28);
+  transform: scale(1.08);
+  filter: drop-shadow(0 0 22px rgba(253, 224, 71, 0.95));
 }
 
-.hg-feeder-emoji { font-size: 68px; line-height: 1; }
+.hg-feeder-emoji { font-size: 74px; line-height: 1; }
 .hg-feeder-svg {
-  width: 148px;
-  height: 128px;
+  width: clamp(160px, 22vw, 210px);
+  height: clamp(140px, 19vw, 182px);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -8440,7 +8605,7 @@ html, body {
   width: 100%;
   height: 100%;
   display: block;
-  filter: drop-shadow(0 6px 10px rgba(15, 23, 42, 0.14));
+  filter: drop-shadow(0 14px 20px rgba(15, 23, 42, 0.28));
   animation: hgFloatBounce 2.6s ease-in-out infinite;
 }
 .hg-m-mouth {
@@ -8454,7 +8619,16 @@ html, body {
 .hg-feeder-emoji.is-oops {
   animation: hgShake 0.35s ease;
 }
-.hg-drop-label, .hg-bowl-count { font-size: 14px; font-weight: 900; color: #92400e; text-align: center; }
+.hg-drop-label, .hg-bowl-count {
+  font-size: 14px;
+  font-weight: 900;
+  color: #78350f;
+  text-align: center;
+  background: rgba(255, 255, 255, 0.92);
+  padding: 5px 14px;
+  border-radius: 999px;
+  box-shadow: 0 5px 14px rgba(0, 0, 0, 0.16);
+}
 
 .hg-chomp { animation: hgChomp 0.38s cubic-bezier(0.34, 1.56, 0.64, 1); }
 @keyframes hgChomp {
@@ -8670,22 +8844,13 @@ html, body {
   transition: transform 0.25s;
 }
 
-/* ================== 5. Canvas 发光星轨描红（双栏绘本伴读卡片） ================== */
-.hg-trace-theater {
+/* ================== 5. 暖木古风书案 + 原木框宣纸/四线三格写字卷轴 ================== */
+.hg-trace-desk-stage {
   width: 100%;
-  max-width: 880px;
+  max-width: 900px;
   margin: auto 0;
-  background: rgba(255, 253, 246, 0.94);
-  backdrop-filter: blur(8px);
-  border: 4px solid #fde047;
-  border-radius: 32px;
-  padding: 20px 24px;
+  padding: 6px 10px;
   box-sizing: border-box;
-  box-shadow: 0 20px 48px rgba(15, 23, 42, 0.14), 0 8px 0 rgba(245, 158, 11, 0.25);
-}
-
-@media (max-width: 779px) {
-  .hg-trace-theater { margin: 0; border-radius: 24px; padding: 14px 12px; border-width: 3px; }
 }
 
 .hg-trace-grid {
@@ -8697,26 +8862,54 @@ html, body {
 
 @media (min-width: 780px) {
   .hg-trace-grid {
-    grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
-    gap: 24px;
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
+    gap: 28px;
   }
 }
 
 .hg-trace-wrap { display: flex; flex-direction: column; align-items: center; gap: 14px; width: 100%; }
-.hg-trace-tip { font-size: 16px; font-weight: 900; color: #92400e; text-align: center; background: #fffbeb; border: 2px solid #fde047; padding: 8px 16px; border-radius: 16px; }
-.hg-canvas-frame { border: 6px solid #fcd34d; border-radius: 28px; overflow: hidden; box-shadow: 0 14px 30px rgba(245, 158, 11, 0.22), inset 0 0 0 2px rgba(255,255,255,0.9); background: #fffdf9; }
+.hg-trace-tip {
+  font-size: 16px;
+  font-weight: 900;
+  color: #78350f;
+  text-align: center;
+  background: rgba(255, 251, 235, 0.95);
+  border: 3px solid #f59e0b;
+  padding: 8px 20px;
+  border-radius: 999px;
+  box-shadow: 0 6px 18px rgba(120, 53, 15, 0.18);
+}
+.hg-wood-scroll-frame {
+  padding: 16px;
+  border-radius: 34px;
+  background: linear-gradient(145deg, #b45309 0%, #92400e 45%, #78350f 100%);
+  border: 3px solid #fde68a;
+  box-shadow:
+    0 18px 38px rgba(69, 26, 3, 0.42),
+    inset 0 2px 4px rgba(255, 255, 255, 0.35),
+    inset 0 -4px 8px rgba(0, 0, 0, 0.25);
+}
+.hg-canvas-frame {
+  border: 3px solid #f59e0b;
+  border-radius: 20px;
+  overflow: hidden;
+  box-shadow: inset 0 2px 10px rgba(120, 53, 15, 0.16);
+  background: #fffdf9;
+}
 #hgTraceCanvas { display: block; touch-action: none; cursor: crosshair; }
-.hg-trace-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+.hg-trace-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
+.hg-desk-btn { padding: 10px 20px; font-size: 14px; }
 
 .hg-trace-side {
   display: none;
   flex-direction: column;
   align-items: center;
   gap: 14px;
-  background: rgba(255, 255, 255, 0.78);
-  border: 2.5px solid #fef08a;
-  border-radius: 24px;
-  padding: 18px 16px;
+  background: rgba(255, 253, 245, 0.92);
+  border: 3.5px solid #d97706;
+  border-radius: 28px;
+  padding: 18px 18px;
+  box-shadow: 0 14px 30px rgba(69, 26, 3, 0.28), inset 0 0 0 3px rgba(255, 255, 255, 0.85);
 }
 
 @media (min-width: 780px) {
@@ -9437,7 +9630,8 @@ window.ISLAND_FOX_B64 = "";
 window.ISLAND_FOX_WIDE_B64 = "";
 window.ARCHIPELAGO_5ISLANDS_WIDE_B64 = "";
 window.ARCHIPELAGO_5ISLANDS_BG_B64 = "";
-window.MAP_LQIP_MAP = {"images/island_water_bg.jpg": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDABELDA8MChEPDg8TEhEUGSobGRcXGTMkJh4qPDU/Pjs1OjlDS2BRQ0daSDk6U3FUWmNma2xrQFB2fnRofWBpa2f/2wBDARITExkWGTEbGzFnRTpFZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2f/wAARCAA5ACADASIAAhEBAxEB/8QAGQAAAgMBAAAAAAAAAAAAAAAABAUBAgMG/8QAKxAAAgEDAwMDAgcAAAAAAAAAAQIDAAQREiExBUFhFCJRcYETIzJCwdHw/8QAGQEAAwEBAQAAAAAAAAAAAAAAAAEFAgME/8QAJBEAAgIBAwQCAwAAAAAAAAAAAQIAAxEEEiETIjFBMlGR4fD/2gAMAwEAAhEDEQA/AOtM6SoSWVgB80DLPaA8PnwKX25cxk5OkcmonlhgIDOWZgCAPNdy1dR7mklrrbfiuYYbu2VSCsmnv7BUxdSsYtozoJGCSDk0Bd3scdo34Q143YdlHyawka3nttcSMDwd+D5oqtS7gZm3304LY/vULvI5I+mp6fLK5/NIOwFZMkfpxCNUkIXbAwSfJ5rYSek6cWlUMkvsCHvkUHaSxRgymXS+AoTPOO2P5qbqNvUYE/qeigA1Ajzj8yr2yGKKEShC/KIMj6ms7JNFxcRoS0aLg5HfNHtGqhpQUWVgSW5GPjxQliJQsqSgAuPacfqI+ftRpwy2DdHcVao45jG7hN10lcBtUZ9oXvSGGynnLJGCiqPczLgKP78U/wCnXkbQaJCMHbcbUyzDPDoZFZfgCnqEYOzAcR6coyhWPcOMTmLcJZyNJNdpIAuAmnj/AG1XsJpbiS41MGRVzuOD4o+To9sbhpJFd0/brbYfas5PT2kTxwIF1c470aZGLhvUNRtVdp8nwIFHNbywxh2kidDuV4bfvRQvwrH3g78ikw4qarilQxI9ya5LAD6jWXqGrG+R3yaFurmNyxjDDVyCdh9KENQa101zmZXIn//Z", "images/island_water_wide.jpg": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDABELDA8MChEPDg8TEhEUGSobGRcXGTMkJh4qPDU/Pjs1OjlDS2BRQ0daSDk6U3FUWmNma2xrQFB2fnRofWBpa2f/2wBDARITExkWGTEbGzFnRTpFZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2f/wAARCAAbADADASIAAhEBAxEB/8QAGQAAAwEBAQAAAAAAAAAAAAAAAgMEBQYA/8QAKhAAAgEDAgUDBAMAAAAAAAAAAQIDAAQREiEFIjFBYRNRcRQVMkKBscH/xAAXAQEBAQEAAAAAAAAAAAAAAAAEAwEC/8QAHxEAAgICAgMBAAAAAAAAAAAAAQIAAwQREiEiMbGh/9oADAMBAAIRAxEAPwDa+6W8ihGBcDpy9KZHfQg8sbj+QKzOGrA+z6iPFRXULfXek86Op3BToB7YNdXlKutQFVtlp2CB9nTx3kLkEkb+RQX/ABEwgpCBtjLnpWCYmSEwqZR+w5tz81JdTzM4BjMYUEEHOD8k0Bm5HQ6jqyV7adXDxGG6tEnGxcYI80l+IW8JPIUJ7lc1zyRGGCNln9NipbTg83f+qvkRhYRtOwEjDJXOaXRwZuDQ11lieQ9QuHTQG3ZWGA4wGx0pNrwqOSYh5y7A5JxjO+x3rFsZ5FUEN2rXhmkaMZYnIqrVC5tnow4sbFHiAR+z19G9qiekWMereMjUc5p51yaQ0E2GGQoBYjwfahiuZoYgkblVA2FALmYKWEhzUxgnR2Zr56kgqsfNYq280ixs4/HQGwPYk/5UcjiFRAVIVQebOR4x4oJ5pHY6mJ271G8jMN2JpFeIEIO+5Nsg2Agga+T/2Q==", "images/island_rabbit_bg.jpg": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDABELDA8MChEPDg8TEhEUGSobGRcXGTMkJh4qPDU/Pjs1OjlDS2BRQ0daSDk6U3FUWmNma2xrQFB2fnRofWBpa2f/2wBDARITExkWGTEbGzFnRTpFZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2f/wAARCAA5ACADASIAAhEBAxEB/8QAGQAAAwEBAQAAAAAAAAAAAAAAAgMEBQAB/8QAKhAAAgICAQIFBAIDAAAAAAAAAQIDEQAEIRIxEzJBUWEFInGBFBWx0eH/xAAYAQADAQEAAAAAAAAAAAAAAAAAAwUCAf/EACERAAICAQQCAwAAAAAAAAAAAAECAAMEERIhQVFxIjEy/9oADAMBAAIRAxEAPwAI0s9wB+cekX2seOx5PYYccYUWR+cESmQmiFjU3ye4rvj8q4Ih8yJhVG64DruLjQSQ2QesGjxWAyGPkrY+cAbv8V2Dt4qNyvTx++crJSaEMvHoaPY4Y1oZAD9zWbUabjoPj1O2SEjr374p5j0WqJKl8X/jC25R4sQKgrVkHFDUKxl9mVYhLyOmy35FZNyG3WHWUcOsJSNO4vaCSo06qkcakWoFMb7d/TC+mtRkgYggjqHPrjW1GaJV1qmiFFWU837nJEi8HZAohW4UnjnGY7AOOYZabqiDLd5U6o2YcNXFnt6jOefW2URJmMTqALUWK9qy/e6P62ErKkZVgaPr/wAxEH0OR38bYk6SzHy/Pz7Ym4DefcbRuNS+hJ5I4oFQ9dIwNMndh/vImJ2d20iKKBZsUTlWzqGTYVJOqPmkR0Kgi880Ink3n+1itEhgeB6UTnaAocGGQG2N5jgYZ+kyWWA+0+gOXaGxJDK/jSWpAAprzFXKU8v7yo+Oj/qRkyrKRoh4mtubAkiZopXuqCg0BmZrbL6kTxKvShFk3fPxgP5P3kzeUfnMpi1qdRGHOusUqe5//9k=", "images/island_rabbit_wide.jpg": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDABELDA8MChEPDg8TEhEUGSobGRcXGTMkJh4qPDU/Pjs1OjlDS2BRQ0daSDk6U3FUWmNma2xrQFB2fnRofWBpa2f/2wBDARITExkWGTEbGzFnRTpFZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2f/wAARCAAbADADASIAAhEBAxEB/8QAGQAAAwEBAQAAAAAAAAAAAAAAAwQFAgYB/8QAKRAAAgEDAgUDBQEAAAAAAAAAAQIDAAQREiEFEyIxQRRRYTIzQnGRwf/EABgBAAMBAQAAAAAAAAAAAAAAAAIDBAEF/8QAJhEAAQQCAAUEAwAAAAAAAAAAAQACAwQRIRITIjFRBTJCcZHR8P/aAAwDAQACEQMRAD8AuvxqGQ9MTOewYjGKEb0cvJt4kVfyY0O0t1MRkcAKgzn2pWe49biKQLFGowAD9zz57U2ewyHpaMlceMTWOonA+v78pmHisJkIJiXT8H901LxuMLoXUcjwpqTAgMpijh5LqD0lM5/ZrTB7ccy4XOD0MmN/fNQG2+TWlfHWMZ2SixcQT1DJKiu0mGXBxv7Z/lUbW+g1hFtH5jbYHUcVztzpcaxIrHV+IxvTNtzjZoz5BH0t5+KsqP4m8t3dIuO5bxIzGPH6T1ndrHCTuwx9I80C0tbe5fp5h6N17shzjY/r4qfZyN6Zm1HUAMGqtq5BVhgE9yBWywiZxI0QlR2DTHCRkFAuTPDlYIzNAMJpXJx/uayhMJxHFK5bbQT0iqL3EoBw5pN5pNzqOSaQ2gXe4opfUWfFu1h+GzSx6WEcKk5O/nz8mtNGUhWCHXKV7BRk/wAry2Yy3aI5JVjuM4roYraG3VTFGqllGTjc7e9UshbXOt5QBzrWzoDx3yv/2Q==", "images/island_bear_bg.jpg": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDABELDA8MChEPDg8TEhEUGSobGRcXGTMkJh4qPDU/Pjs1OjlDS2BRQ0daSDk6U3FUWmNma2xrQFB2fnRofWBpa2f/2wBDARITExkWGTEbGzFnRTpFZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2f/wAARCAA5ACADASIAAhEBAxEB/8QAGQABAQEBAQEAAAAAAAAAAAAABQQGAwIB/8QALRAAAgEDAgQEBQUAAAAAAAAAAQIDAAQREiEFEzEyQVFhcRQiI4GRNEKh4fH/xAAYAQADAQEAAAAAAAAAAAAAAAABAgMEAP/EACIRAAICAgEDBQAAAAAAAAAAAAECAAMRIRIEMTIiQXGR4f/aAAwDAQACEQMRAD8AyqRE+W3hSfDuFJKdd0XjiOdJx3Gu/CYYhIHkV9YIEZGyg+ZNW8Sv44zgMpmAGTr1B/bAq1l4V+GJm2YVdcMUxs1sNYQ4Zg1HNFjqMU1LeQmIMjMZMZYtsqn0HjUbKJ49fVh3GqV2BziISQd9opBBcXFv8LGcKc528KmFoi5SKPnFW0sRsfz517suJRXQCT+OAQAQT7YpS6sY14c5t4yyrsVjO9ZrCCWZf2NWSGCt7/Uz8xE6sZFCDVvlsn+hXW1gKxag6shGBgY/NU8H+teMmjL5Ifmjrnz9dqt4m0dmhXC5xnBOAKpSw8mg6j0twED4aADqUYHMwvmd/wDa0E149vahIUOScsurc+pobg/L+HVpMNhuh9+tJ3C6ljkgLaZQfncYA9M1nt8dS64DjMhtLloL9pp0K53AJ/cOhOPLNR8RlkZ2dt98qNWpfv61ZLaTEuI1Zl1a84z4Y/mo+Wws5C3Z2lcZ3xQTDr8TnAD5nm0KzKdJw2kAADrim7dxc2KxteETR9pY4A+1Znh/dH7GusXcfYUba9ZB7xlIxgiMottFrikEnMY4Zlb5T+KMvjHGWihf6YPQ9WPrXyT9Inu1QSdn2ogkqCYgUDc//9k=", "images/island_bear_wide.jpg": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDABELDA8MChEPDg8TEhEUGSobGRcXGTMkJh4qPDU/Pjs1OjlDS2BRQ0daSDk6U3FUWmNma2xrQFB2fnRofWBpa2f/2wBDARITExkWGTEbGzFnRTpFZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2f/wAARCAAbADADASIAAhEBAxEB/8QAGQAAAwEBAQAAAAAAAAAAAAAABAUGAAMC/8QAKhAAAgEEAQMCBQUAAAAAAAAAAQIDAAQRIRITMUEiUQUjYXGRMlKx4fD/xAAXAQADAQAAAAAAAAAAAAAAAAACAwQB/8QAHBEAAgIDAQEAAAAAAAAAAAAAAQIAEQMSIUEi/9oADAMBAAIRAxEAPwCdsbeJpWWRSwAGx2A8mquO3FvHHCiJF1G06/uA8/cVOfD0aWCYoBtiSSfanK5uCkSNKckYCoTj6n6UrIlmzADVyD3sTzTvAhk6X63Z1wSe3t2oFelbRyEIJCMKCwBAz9/OqaPcv10RFLHlh3DZH2FAXkWLtBGspYNyKsMg4PvQowQgLCC7g2IJLbq9wqluDNgAEZrXMUcA4E83UbxjQpvJdCe0VIiAyjbnv/VJ72A8ORLlc5y3knuaq3Kn5kyAsez3ZZA+WeKhfXvz5NOLS6E9xDHxIWDZJ1z/AB/FTfw52V48HGSc/ii7e7njlPCQrrxSciEU4lAIK6mOri5tFYqvNELaMa7Gfcf40HdwKpYLPCMHkvzMHHcmuNtdzG9SQvl2zliBk7o+9jSeOTqqG4gEHGxQpi36D32LOU46XyLLBTLLJHG2RwOd4BPjvXO+mbo9LHpUH1Y2TWupXt2dYTwAIGhS+d2wd0y+Cbr2zP/Z", "images/island_dino_bg.jpg": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDABELDA8MChEPDg8TEhEUGSobGRcXGTMkJh4qPDU/Pjs1OjlDS2BRQ0daSDk6U3FUWmNma2xrQFB2fnRofWBpa2f/2wBDARITExkWGTEbGzFnRTpFZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2f/wAARCAA5ACADASIAAhEBAxEB/8QAGgAAAgMBAQAAAAAAAAAAAAAABAUAAQYCA//EACoQAAIBAwMDAwMFAAAAAAAAAAECAwAEERIhMQVBcSIygRNRwUJSYaHw/8QAGQEAAgMBAAAAAAAAAAAAAAAAAQIAAwUE/8QAIxEAAQQCAQMFAAAAAAAAAAAAAQACAxESISITMUEUUWFxof/aAAwDAQACEQMRAD8A1AUyqokUbcEV3I0VvCWfAxwKVxdQnVCzEEjsSBVdQmFxMukuAcEEDbI5+a558ozjaSGRkm6R1neQ3cAyVEmooR+4/cV1JbB2yCq1nbWY2vUY0DNIA/ryPd8f3Ta5v2IUxSAhwWXvmmhLidFSZzGi3DSRWRuLy5Th0B9Rz2/FFNJJI7xxw+hCQNO+N+5qW0UFrZTlZm1MMenjwar6yCNYUyrru5zkMPzVMtUK3aWAA6HhDTMkbrFES8pGc/ivGG5ltHdGyCDgxkUwmFnEiTMQJFAwOW24H3pZcZeZpJNWptttj4pWOI7KyVrS1VbNlhA+Qj8kHcnt/v5ph06CN53RlDYGVYGonSpi31LdFdM5UE7iiEknScRSRMi8EqmdsUsgIdSLA0AH9Q1zayQAoQja8YkP6d+aCvcriGRlzEpwwPuPemcjFXaD6MsyZyuoHI8UvngEWvXDhzwHzmg27pNJzHymPS+phY1XnO9GXHVpMaUUaO7c58CspZ+1aY2/t+K1Ok2YnIbWfm6AZMOvbwnKdW0QprV8Btyoxt4oTqfUUkhJwNt/mgz7B5oDqHsHij6dkPId0BO+c0419L//2Q==", "images/island_dino_wide.jpg": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDABELDA8MChEPDg8TEhEUGSobGRcXGTMkJh4qPDU/Pjs1OjlDS2BRQ0daSDk6U3FUWmNma2xrQFB2fnRofWBpa2f/2wBDARITExkWGTEbGzFnRTpFZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2f/wAARCAAbADADASIAAhEBAxEB/8QAGQAAAwEBAQAAAAAAAAAAAAAAAgMFBAYA/8QAKhAAAgICAQMDAgcBAAAAAAAAAQIDEQAEEgUhMSJBURMyFSNhcYGR0fD/xAAWAQEBAQAAAAAAAAAAAAAAAAAEAwH/xAAhEQEAAgICAgIDAAAAAAAAAAABAgMAEQQhEiIxQWFxsf/aAAwDAQACEQMRAD8As/iuu6hCrOPb0+MZHvQg+mNh/IGTOnLA/Z+RH6Zj2IJDvfSaZXU9wU8AearNvYVdawNVttrsQ/udPHuwuQSw7/JF4O11WKJHjhYNIPe/ArznOQQzc6jQmx6eZuyMZsTlRIpSmPYr4uhgJTJdGOrJncu8uanUk2dQSP8AfyKmvesB+oQQk/llCfcreQ2TiiSJOI2KcuPE23/DNUiMNGNp2AkYWV81i6CDLwcNdbZD3PjD6fLAYGVhXMUG+MTrdKV5G5bLMQTZqr/vI2jNIqKQ3esrwTOUUlie2VlUXSVdOH85caPqCYXUNaXpfAQk/SY9iCSb+MaZHkCrLDK4YWF4XX71nl251ShIaxQ2JQCwcgnJHB3vb3mvPOkP3jZtFWBM0ixsw+0pyIHwT/mZXkWKMa5VgFumuwPisGeaR3PJicxPIzD1MTia+KQR33kpXtgiGvr8Z//Z", "images/island_fox_bg.jpg": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDABELDA8MChEPDg8TEhEUGSobGRcXGTMkJh4qPDU/Pjs1OjlDS2BRQ0daSDk6U3FUWmNma2xrQFB2fnRofWBpa2f/2wBDARITExkWGTEbGzFnRTpFZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2f/wAARCAA5ACADASIAAhEBAxEB/8QAGgAAAgMBAQAAAAAAAAAAAAAABAUBAgMGAP/EACoQAAIBAwQBAwIHAAAAAAAAAAECAwAEERIhMUFRBRMicbEjMkKBkcHR/8QAGAEAAwEBAAAAAAAAAAAAAAAAAQIDAAX/xAAfEQACAgIDAAMAAAAAAAAAAAABAgADESESEzEiQVH/2gAMAwEAAhEDEQA/AOmaJnjVXAI5BHVY3JgtITLKNgN1XuqW9/rIxGAPJJpXcTNfzST6dKbADGoHG3XdSsL16JxErNdp/Y6tZbe8jBjXBxsDWiQe2racZPLGlFhO0YUltZDYxxtt/lM7m7QrqCahjJGSDU62dzxBjv117M529u9TNbwvqGrZhsfpVbPT7YjOoHOQVbc0NaWwkZAXUM5+OaYTrHYuiIGMjbawv2rWBnwv2ZOtQi5EmymuLO7RZEUgkhSeW+tXa6EFxL7g/D40jnzmrK8MbxyORIAfjncsR9qia9tr2dvcjTManZNwR/ZpQQK96MJUk5xqK5C1jOYmJ5wdtiPNFp6lIXkSSMOAQB4YHnejZvT7e8ZZxKInO2DjBraO1tLFB8kLFc5IyP5rPhQQ67lKwr/JT7ApZYBaFZIQmT2CcDusEezIZVRk8dmns1hHe2q6mKg+RgjqkU3osiyvHGwYgjUQ3FLW4GYbE5CQlwkqLkAOvBr0k8uzIFBDcZz+9AJ1Wv6K7D0q+zOYlz16HkbyeoyiWEZ1rpw5z35oKG4ks5ZMS5jfvOSfFCj8tVfigtCA5EHc5XiTP//Z", "images/island_fox_wide.jpg": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDABELDA8MChEPDg8TEhEUGSobGRcXGTMkJh4qPDU/Pjs1OjlDS2BRQ0daSDk6U3FUWmNma2xrQFB2fnRofWBpa2f/2wBDARITExkWGTEbGzFnRTpFZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2f/wAARCAAbADADASIAAhEBAxEB/8QAGQAAAwEBAQAAAAAAAAAAAAAAAgMFBAYB/8QAKRAAAgEDAgYCAQUAAAAAAAAAAQIDAAQREiEFEyIxMlFBYRVxgZGx0f/EABYBAQEBAAAAAAAAAAAAAAAAAAQDAv/EAB8RAAIDAAICAwAAAAAAAAAAAAECAAMRBBIhMUFhsf/aAAwDAQACEQMRAD8As/lLd1CEM4+OntTY76EeMbD9wKmcOSFh15IPqsc8DG/5T3EZUjIKnYD1itX9KvGQFV1lp0ED9nTR3kLkEkfyKDiF8yAJbPjAyXG+D6qFJA0cZhQyEdwwbvWO7mmLKDHywqnKnO/65oLNpz1GoSBrGdTb8QjubKOZvJwQwHvOKU/EIISegoT8lc1AjiMMEbLPy20ltOD1fP8AVbZEYWMbTkCRhkr3pVHRm6GHvtsQdx6jLCSHkMjAdYwD6pNpwqOWZg9zqIOScEat9jvU61kYbBjiqCSOwwWJGKVbxw57bhg6r2oHXARC4nA9iicpy0Rbt5ZPqj1aymq3lIYZC6S2Pr6ryG4lihCI5CjsKAXEoBYOQTR14jZhMs/NQkFQYyawVgTNIsbMPEpqwPRP+VleRYYxblGAXPVnI+sfVDcSuzHUxNYnkZhuxNWr4oQhgfMk15tBUgZ8fU//2Q==", "images/archipelago_5islands_wide.jpg": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDABELDA8MChEPDg8TEhEUGSobGRcXGTMkJh4qPDU/Pjs1OjlDS2BRQ0daSDk6U3FUWmNma2xrQFB2fnRofWBpa2f/2wBDARITExkWGTEbGzFnRTpFZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2f/wAARCAAbADADASIAAhEBAxEB/8QAFwABAQEBAAAAAAAAAAAAAAAABAMFAf/EACgQAAICAgEDAwMFAAAAAAAAAAECAxEABCESMUEFImETMlFCUmKx0f/EABcBAQEBAQAAAAAAAAAAAAAAAAMCBAX/xAAkEQACAgEDAgcAAAAAAAAAAAABAgADEQQSIRNBFCIxUYGhwf/aAAwDAQACEQMRAD8A3B6hsbKGQOIkBrqK3eTfckX2jYL35C0MFHMPpgRIERP1N3N8ZaNFc0MeqsAeY8+04t+qcEbRwe87Lvyxj7woP7jkZ99oyOuR2YmgoHnCbsEsgieRVVjwQ19gf6zqMdqQiJUaRB7r4DD4yDcTkKOZorqAIa1uPqXjE+6jFdlQq/mv8zN9R1JNdmDoWRQLLCuT4GI15Hj3AIYyqLy1+DiPUNiXZiKOUP8AKuRi1s74bER7K6GNZOZzXQzwnoAogCxySb7c+MVAqozJEC5auzdvkfnMLXlcKAGIxQlcrZY2e5yPD7n3qcQLLQi9NlyInZJjBjkkJbqsoR7T8fOUgkh+mJUiRGdaNd8DJtzuAGkJrjnDmR7+45VGnas5c5haiwXDCDb+/E1piXXg4V54o4iCDZFBhzRyEGxKgJVyDktiZ5aDtYHYZoKk8doFKBeT6z//2Q==", "images/archipelago_5islands_bg.jpg": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDABELDA8MChEPDg8TEhEUGSobGRcXGTMkJh4qPDU/Pjs1OjlDS2BRQ0daSDk6U3FUWmNma2xrQFB2fnRofWBpa2f/2wBDARITExkWGTEbGzFnRTpFZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2f/wAARCAA5ACADASIAAhEBAxEB/8QAGQAAAgMBAAAAAAAAAAAAAAAAAwQBAgUA/8QAJxAAAgIBAwQBBAMAAAAAAAAAAQIDEQAEEiETMUFRIgVhgZEjMkP/xAAYAQADAQEAAAAAAAAAAAAAAAADBAUCAf/EACQRAAICAQIFBQAAAAAAAAAAAAECAAMRBBIhMWFx8AUyQVHR/9oADAMBAAIRAxEAPwDKGmZ+AD98Zb6fBHpup/qGJofIAcVx5zR0LRojBlBDCiDjLaeAqTDKyk8UUBAx+0tnAEl0X14O84mCNJT2pHPNDivxlmjods1+jHG0jmtxrca7eOMVk6U6kRAbl/sL5zQcAhfmDsZjlx7fvvOkV4VG2gD3PkYXQSPskaQjYPvyOawXQ3/UZDJRQLY3HjFJOAzpIFI7KpssfZye1pFpaEroV6AG7+fseHTaSRTMVY8Eexf3wC7Y9VGsDE80exH7x9I0fTqXjUkgWCvnBSSLGn8aKt+hm10pFgO6dPqCtWU2dOktBICW3KLZdpJHcYWLQaeRwFjUE8X6wcZRZkQi2PJBPBGXWaQSFlQbbsAXY5wr3VByhHHtFVovasOrcM8szolctJGHcAcBiLH5xeK2lMTMrqQSCvg+sddI5g3WZ1Zju+NV+sWITTyswIIqga5xSmvUi0MeUctt0ppKJ4ZOneMyb3YjiqGNiXTQ6YqlPIb+TeB6zJj7ZLZQfTVucmIpqLaxtUxl9SCPm+5veLTSK/nAN3yMOqhRgQe3cxY8zP/Z"};
+window.STAGE_TRACE_DESK_B64 = "";
+window.MAP_LQIP_MAP = {"images/island_water_bg.jpg": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDABELDA8MChEPDg8TEhEUGSobGRcXGTMkJh4qPDU/Pjs1OjlDS2BRQ0daSDk6U3FUWmNma2xrQFB2fnRofWBpa2f/2wBDARITExkWGTEbGzFnRTpFZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2f/wAARCAA5ACADASIAAhEBAxEB/8QAGQAAAgMBAAAAAAAAAAAAAAAABAUBAgMG/8QAKxAAAgEDAwMDAgcAAAAAAAAAAQIDAAQREiExBUFhFCJRcYETIzJCwdHw/8QAGQEAAwEBAQAAAAAAAAAAAAAAAAEFAgME/8QAJBEAAgIBAwQCAwAAAAAAAAAAAQIAAxEEEiETIjFBMlGR4fD/2gAMAwEAAhEDEQA/AOtM6SoSWVgB80DLPaA8PnwKX25cxk5OkcmonlhgIDOWZgCAPNdy1dR7mklrrbfiuYYbu2VSCsmnv7BUxdSsYtozoJGCSDk0Bd3scdo34Q143YdlHyawka3nttcSMDwd+D5oqtS7gZm3304LY/vULvI5I+mp6fLK5/NIOwFZMkfpxCNUkIXbAwSfJ5rYSek6cWlUMkvsCHvkUHaSxRgymXS+AoTPOO2P5qbqNvUYE/qeigA1Ajzj8yr2yGKKEShC/KIMj6ms7JNFxcRoS0aLg5HfNHtGqhpQUWVgSW5GPjxQliJQsqSgAuPacfqI+ftRpwy2DdHcVao45jG7hN10lcBtUZ9oXvSGGynnLJGCiqPczLgKP78U/wCnXkbQaJCMHbcbUyzDPDoZFZfgCnqEYOzAcR6coyhWPcOMTmLcJZyNJNdpIAuAmnj/AG1XsJpbiS41MGRVzuOD4o+To9sbhpJFd0/brbYfas5PT2kTxwIF1c470aZGLhvUNRtVdp8nwIFHNbywxh2kidDuV4bfvRQvwrH3g78ikw4qarilQxI9ya5LAD6jWXqGrG+R3yaFurmNyxjDDVyCdh9KENQa101zmZXIn//Z", "images/island_water_wide.jpg": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDABELDA8MChEPDg8TEhEUGSobGRcXGTMkJh4qPDU/Pjs1OjlDS2BRQ0daSDk6U3FUWmNma2xrQFB2fnRofWBpa2f/2wBDARITExkWGTEbGzFnRTpFZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2f/wAARCAAbADADASIAAhEBAxEB/8QAGQAAAwEBAQAAAAAAAAAAAAAAAgMEBQYA/8QAKhAAAgEDAgUDBAMAAAAAAAAAAQIDAAQREiEFIjFBYRNRcRQVMkKBscH/xAAXAQEBAQEAAAAAAAAAAAAAAAAEAwEC/8QAHxEAAgICAgMBAAAAAAAAAAAAAQIAAwQREiEiMbGh/9oADAMBAAIRAxEAPwDa+6W8ihGBcDpy9KZHfQg8sbj+QKzOGrA+z6iPFRXULfXek86Op3BToB7YNdXlKutQFVtlp2CB9nTx3kLkEkb+RQX/ABEwgpCBtjLnpWCYmSEwqZR+w5tz81JdTzM4BjMYUEEHOD8k0Bm5HQ6jqyV7adXDxGG6tEnGxcYI80l+IW8JPIUJ7lc1zyRGGCNln9NipbTg83f+qvkRhYRtOwEjDJXOaXRwZuDQ11lieQ9QuHTQG3ZWGA4wGx0pNrwqOSYh5y7A5JxjO+x3rFsZ5FUEN2rXhmkaMZYnIqrVC5tnow4sbFHiAR+z19G9qiekWMereMjUc5p51yaQ0E2GGQoBYjwfahiuZoYgkblVA2FALmYKWEhzUxgnR2Zr56kgqsfNYq280ixs4/HQGwPYk/5UcjiFRAVIVQebOR4x4oJ5pHY6mJ271G8jMN2JpFeIEIO+5Nsg2Agga+T/2Q==", "images/island_rabbit_bg.jpg": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDABELDA8MChEPDg8TEhEUGSobGRcXGTMkJh4qPDU/Pjs1OjlDS2BRQ0daSDk6U3FUWmNma2xrQFB2fnRofWBpa2f/2wBDARITExkWGTEbGzFnRTpFZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2f/wAARCAA5ACADASIAAhEBAxEB/8QAGQAAAwEBAQAAAAAAAAAAAAAAAgMEBQAB/8QAKhAAAgICAQIFBAIDAAAAAAAAAQIDEQAEIRIxEzJBUWEFInGBFBWx0eH/xAAYAQADAQEAAAAAAAAAAAAAAAAAAwUCAf/EACERAAICAQQCAwAAAAAAAAAAAAECAAMEERIhQVFxIjEy/9oADAMBAAIRAxEAPwAI0s9wB+cekX2seOx5PYYccYUWR+cESmQmiFjU3ye4rvj8q4Ih8yJhVG64DruLjQSQ2QesGjxWAyGPkrY+cAbv8V2Dt4qNyvTx++crJSaEMvHoaPY4Y1oZAD9zWbUabjoPj1O2SEjr374p5j0WqJKl8X/jC25R4sQKgrVkHFDUKxl9mVYhLyOmy35FZNyG3WHWUcOsJSNO4vaCSo06qkcakWoFMb7d/TC+mtRkgYggjqHPrjW1GaJV1qmiFFWU837nJEi8HZAohW4UnjnGY7AOOYZabqiDLd5U6o2YcNXFnt6jOefW2URJmMTqALUWK9qy/e6P62ErKkZVgaPr/wAxEH0OR38bYk6SzHy/Pz7Ym4DefcbRuNS+hJ5I4oFQ9dIwNMndh/vImJ2d20iKKBZsUTlWzqGTYVJOqPmkR0Kgi880Ink3n+1itEhgeB6UTnaAocGGQG2N5jgYZ+kyWWA+0+gOXaGxJDK/jSWpAAprzFXKU8v7yo+Oj/qRkyrKRoh4mtubAkiZopXuqCg0BmZrbL6kTxKvShFk3fPxgP5P3kzeUfnMpi1qdRGHOusUqe5//9k=", "images/island_rabbit_wide.jpg": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDABELDA8MChEPDg8TEhEUGSobGRcXGTMkJh4qPDU/Pjs1OjlDS2BRQ0daSDk6U3FUWmNma2xrQFB2fnRofWBpa2f/2wBDARITExkWGTEbGzFnRTpFZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2f/wAARCAAbADADASIAAhEBAxEB/8QAGQAAAwEBAQAAAAAAAAAAAAAAAwQFAgYB/8QAKRAAAgEDAgUDBQEAAAAAAAAAAQIDAAQREiEFEyIxQRRRYTIzQnGRwf/EABgBAAMBAQAAAAAAAAAAAAAAAAIDBAEF/8QAJhEAAQQCAAUEAwAAAAAAAAAAAQACAwQRIRITIjFRBTJCcZHR8P/aAAwDAQACEQMRAD8AuvxqGQ9MTOewYjGKEb0cvJt4kVfyY0O0t1MRkcAKgzn2pWe49biKQLFGowAD9zz57U2ewyHpaMlceMTWOonA+v78pmHisJkIJiXT8H901LxuMLoXUcjwpqTAgMpijh5LqD0lM5/ZrTB7ccy4XOD0MmN/fNQG2+TWlfHWMZ2SixcQT1DJKiu0mGXBxv7Z/lUbW+g1hFtH5jbYHUcVztzpcaxIrHV+IxvTNtzjZoz5BH0t5+KsqP4m8t3dIuO5bxIzGPH6T1ndrHCTuwx9I80C0tbe5fp5h6N17shzjY/r4qfZyN6Zm1HUAMGqtq5BVhgE9yBWywiZxI0QlR2DTHCRkFAuTPDlYIzNAMJpXJx/uayhMJxHFK5bbQT0iqL3EoBw5pN5pNzqOSaQ2gXe4opfUWfFu1h+GzSx6WEcKk5O/nz8mtNGUhWCHXKV7BRk/wAry2Yy3aI5JVjuM4roYraG3VTFGqllGTjc7e9UshbXOt5QBzrWzoDx3yv/2Q==", "images/island_bear_bg.jpg": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDABELDA8MChEPDg8TEhEUGSobGRcXGTMkJh4qPDU/Pjs1OjlDS2BRQ0daSDk6U3FUWmNma2xrQFB2fnRofWBpa2f/2wBDARITExkWGTEbGzFnRTpFZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2f/wAARCAA5ACADASIAAhEBAxEB/8QAGQABAQEBAQEAAAAAAAAAAAAABQQGAwIB/8QALRAAAgEDAgQEBQUAAAAAAAAAAQIDAAQREiEFEzEyQVFhcRQiI4GRNEKh4fH/xAAYAQADAQEAAAAAAAAAAAAAAAABAgMEAP/EACIRAAICAgEDBQAAAAAAAAAAAAECAAMRIRIEMTIiQXGR4f/aAAwDAQACEQMRAD8AyqRE+W3hSfDuFJKdd0XjiOdJx3Gu/CYYhIHkV9YIEZGyg+ZNW8Sv44zgMpmAGTr1B/bAq1l4V+GJm2YVdcMUxs1sNYQ4Zg1HNFjqMU1LeQmIMjMZMZYtsqn0HjUbKJ49fVh3GqV2BziISQd9opBBcXFv8LGcKc528KmFoi5SKPnFW0sRsfz517suJRXQCT+OAQAQT7YpS6sY14c5t4yyrsVjO9ZrCCWZf2NWSGCt7/Uz8xE6sZFCDVvlsn+hXW1gKxag6shGBgY/NU8H+teMmjL5Ifmjrnz9dqt4m0dmhXC5xnBOAKpSw8mg6j0twED4aADqUYHMwvmd/wDa0E149vahIUOScsurc+pobg/L+HVpMNhuh9+tJ3C6ljkgLaZQfncYA9M1nt8dS64DjMhtLloL9pp0K53AJ/cOhOPLNR8RlkZ2dt98qNWpfv61ZLaTEuI1Zl1a84z4Y/mo+Wws5C3Z2lcZ3xQTDr8TnAD5nm0KzKdJw2kAADrim7dxc2KxteETR9pY4A+1Znh/dH7GusXcfYUba9ZB7xlIxgiMottFrikEnMY4Zlb5T+KMvjHGWihf6YPQ9WPrXyT9Inu1QSdn2ogkqCYgUDc//9k=", "images/island_bear_wide.jpg": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDABELDA8MChEPDg8TEhEUGSobGRcXGTMkJh4qPDU/Pjs1OjlDS2BRQ0daSDk6U3FUWmNma2xrQFB2fnRofWBpa2f/2wBDARITExkWGTEbGzFnRTpFZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2f/wAARCAAbADADASIAAhEBAxEB/8QAGQAAAwEBAQAAAAAAAAAAAAAABAUGAAMC/8QAKhAAAgEEAQMCBQUAAAAAAAAAAQIDAAQRIRITMUEiUQUjYXGRMlKx4fD/xAAXAQADAQAAAAAAAAAAAAAAAAACAwQB/8QAHBEAAgIDAQEAAAAAAAAAAAAAAQIAEQMSIUEi/9oADAMBAAIRAxEAPwCdsbeJpWWRSwAGx2A8mquO3FvHHCiJF1G06/uA8/cVOfD0aWCYoBtiSSfanK5uCkSNKckYCoTj6n6UrIlmzADVyD3sTzTvAhk6X63Z1wSe3t2oFelbRyEIJCMKCwBAz9/OqaPcv10RFLHlh3DZH2FAXkWLtBGspYNyKsMg4PvQowQgLCC7g2IJLbq9wqluDNgAEZrXMUcA4E83UbxjQpvJdCe0VIiAyjbnv/VJ72A8ORLlc5y3knuaq3Kn5kyAsez3ZZA+WeKhfXvz5NOLS6E9xDHxIWDZJ1z/AB/FTfw52V48HGSc/ii7e7njlPCQrrxSciEU4lAIK6mOri5tFYqvNELaMa7Gfcf40HdwKpYLPCMHkvzMHHcmuNtdzG9SQvl2zliBk7o+9jSeOTqqG4gEHGxQpi36D32LOU46XyLLBTLLJHG2RwOd4BPjvXO+mbo9LHpUH1Y2TWupXt2dYTwAIGhS+d2wd0y+Cbr2zP/Z", "images/island_dino_bg.jpg": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDABELDA8MChEPDg8TEhEUGSobGRcXGTMkJh4qPDU/Pjs1OjlDS2BRQ0daSDk6U3FUWmNma2xrQFB2fnRofWBpa2f/2wBDARITExkWGTEbGzFnRTpFZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2f/wAARCAA5ACADASIAAhEBAxEB/8QAGgAAAgMBAQAAAAAAAAAAAAAABAUAAQYCA//EACoQAAIBAwMDAwMFAAAAAAAAAAECAwAEERIhMQVBcSIygRNRwUJSYaHw/8QAGQEAAgMBAAAAAAAAAAAAAAAAAQIAAwUE/8QAIxEAAQQCAQMFAAAAAAAAAAAAAQACAxESISITMUEUUWFxof/aAAwDAQACEQMRAD8A1AUyqokUbcEV3I0VvCWfAxwKVxdQnVCzEEjsSBVdQmFxMukuAcEEDbI5+a558ozjaSGRkm6R1neQ3cAyVEmooR+4/cV1JbB2yCq1nbWY2vUY0DNIA/ryPd8f3Ta5v2IUxSAhwWXvmmhLidFSZzGi3DSRWRuLy5Th0B9Rz2/FFNJJI7xxw+hCQNO+N+5qW0UFrZTlZm1MMenjwar6yCNYUyrru5zkMPzVMtUK3aWAA6HhDTMkbrFES8pGc/ivGG5ltHdGyCDgxkUwmFnEiTMQJFAwOW24H3pZcZeZpJNWptttj4pWOI7KyVrS1VbNlhA+Qj8kHcnt/v5ph06CN53RlDYGVYGonSpi31LdFdM5UE7iiEknScRSRMi8EqmdsUsgIdSLA0AH9Q1zayQAoQja8YkP6d+aCvcriGRlzEpwwPuPemcjFXaD6MsyZyuoHI8UvngEWvXDhzwHzmg27pNJzHymPS+phY1XnO9GXHVpMaUUaO7c58CspZ+1aY2/t+K1Ok2YnIbWfm6AZMOvbwnKdW0QprV8Btyoxt4oTqfUUkhJwNt/mgz7B5oDqHsHij6dkPId0BO+c0419L//2Q==", "images/island_dino_wide.jpg": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDABELDA8MChEPDg8TEhEUGSobGRcXGTMkJh4qPDU/Pjs1OjlDS2BRQ0daSDk6U3FUWmNma2xrQFB2fnRofWBpa2f/2wBDARITExkWGTEbGzFnRTpFZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2f/wAARCAAbADADASIAAhEBAxEB/8QAGQAAAwEBAQAAAAAAAAAAAAAAAgMFBAYA/8QAKhAAAgICAQMDAgcBAAAAAAAAAQIDEQAEEgUhMSJBURMyFSNhcYGR0fD/xAAWAQEBAQAAAAAAAAAAAAAAAAAEAwH/xAAhEQEAAgICAgIDAAAAAAAAAAABAgMAEQQhEiIxQWFxsf/aAAwDAQACEQMRAD8As/iuu6hCrOPb0+MZHvQg+mNh/IGTOnLA/Z+RH6Zj2IJDvfSaZXU9wU8AearNvYVdawNVttrsQ/udPHuwuQSw7/JF4O11WKJHjhYNIPe/ArznOQQzc6jQmx6eZuyMZsTlRIpSmPYr4uhgJTJdGOrJncu8uanUk2dQSP8AfyKmvesB+oQQk/llCfcreQ2TiiSJOI2KcuPE23/DNUiMNGNp2AkYWV81i6CDLwcNdbZD3PjD6fLAYGVhXMUG+MTrdKV5G5bLMQTZqr/vI2jNIqKQ3esrwTOUUlie2VlUXSVdOH85caPqCYXUNaXpfAQk/SY9iCSb+MaZHkCrLDK4YWF4XX71nl251ShIaxQ2JQCwcgnJHB3vb3mvPOkP3jZtFWBM0ixsw+0pyIHwT/mZXkWKMa5VgFumuwPisGeaR3PJicxPIzD1MTia+KQR33kpXtgiGvr8Z//Z", "images/island_fox_bg.jpg": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDABELDA8MChEPDg8TEhEUGSobGRcXGTMkJh4qPDU/Pjs1OjlDS2BRQ0daSDk6U3FUWmNma2xrQFB2fnRofWBpa2f/2wBDARITExkWGTEbGzFnRTpFZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2f/wAARCAA5ACADASIAAhEBAxEB/8QAGgAAAgMBAQAAAAAAAAAAAAAABAUBAgMGAP/EACoQAAIBAwQBAwIHAAAAAAAAAAECAwAEERIhMUFRBRMicbEjMkKBkcHR/8QAGAEAAwEBAAAAAAAAAAAAAAAAAQIDAAX/xAAfEQACAgIDAAMAAAAAAAAAAAABAgADESESEzEiQVH/2gAMAwEAAhEDEQA/AOmaJnjVXAI5BHVY3JgtITLKNgN1XuqW9/rIxGAPJJpXcTNfzST6dKbADGoHG3XdSsL16JxErNdp/Y6tZbe8jBjXBxsDWiQe2racZPLGlFhO0YUltZDYxxtt/lM7m7QrqCahjJGSDU62dzxBjv117M529u9TNbwvqGrZhsfpVbPT7YjOoHOQVbc0NaWwkZAXUM5+OaYTrHYuiIGMjbawv2rWBnwv2ZOtQi5EmymuLO7RZEUgkhSeW+tXa6EFxL7g/D40jnzmrK8MbxyORIAfjncsR9qia9tr2dvcjTManZNwR/ZpQQK96MJUk5xqK5C1jOYmJ5wdtiPNFp6lIXkSSMOAQB4YHnejZvT7e8ZZxKInO2DjBraO1tLFB8kLFc5IyP5rPhQQ67lKwr/JT7ApZYBaFZIQmT2CcDusEezIZVRk8dmns1hHe2q6mKg+RgjqkU3osiyvHGwYgjUQ3FLW4GYbE5CQlwkqLkAOvBr0k8uzIFBDcZz+9AJ1Wv6K7D0q+zOYlz16HkbyeoyiWEZ1rpw5z35oKG4ks5ZMS5jfvOSfFCj8tVfigtCA5EHc5XiTP//Z", "images/island_fox_wide.jpg": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDABELDA8MChEPDg8TEhEUGSobGRcXGTMkJh4qPDU/Pjs1OjlDS2BRQ0daSDk6U3FUWmNma2xrQFB2fnRofWBpa2f/2wBDARITExkWGTEbGzFnRTpFZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2f/wAARCAAbADADASIAAhEBAxEB/8QAGQAAAwEBAQAAAAAAAAAAAAAAAgMFBAYB/8QAKRAAAgEDAgYCAQUAAAAAAAAAAQIDAAQREiEFEyIxMlFBYRVxgZGx0f/EABYBAQEBAAAAAAAAAAAAAAAAAAQDAv/EAB8RAAIDAAICAwAAAAAAAAAAAAECAAMRBBIhMUFhsf/aAAwDAQACEQMRAD8As/lLd1CEM4+OntTY76EeMbD9wKmcOSFh15IPqsc8DG/5T3EZUjIKnYD1itX9KvGQFV1lp0ED9nTR3kLkEkfyKDiF8yAJbPjAyXG+D6qFJA0cZhQyEdwwbvWO7mmLKDHywqnKnO/65oLNpz1GoSBrGdTb8QjubKOZvJwQwHvOKU/EIISegoT8lc1AjiMMEbLPy20ltOD1fP8AVbZEYWMbTkCRhkr3pVHRm6GHvtsQdx6jLCSHkMjAdYwD6pNpwqOWZg9zqIOScEat9jvU61kYbBjiqCSOwwWJGKVbxw57bhg6r2oHXARC4nA9iicpy0Rbt5ZPqj1aymq3lIYZC6S2Pr6ryG4lihCI5CjsKAXEoBYOQTR14jZhMs/NQkFQYyawVgTNIsbMPEpqwPRP+VleRYYxblGAXPVnI+sfVDcSuzHUxNYnkZhuxNWr4oQhgfMk15tBUgZ8fU//2Q==", "images/archipelago_5islands_wide.jpg": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDABELDA8MChEPDg8TEhEUGSobGRcXGTMkJh4qPDU/Pjs1OjlDS2BRQ0daSDk6U3FUWmNma2xrQFB2fnRofWBpa2f/2wBDARITExkWGTEbGzFnRTpFZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2f/wAARCAAbADADASIAAhEBAxEB/8QAFwABAQEBAAAAAAAAAAAAAAAABAMFAf/EACgQAAICAgEDAwMFAAAAAAAAAAECAxEABCESMUEFImETMlFCUmKx0f/EABcBAQEBAQAAAAAAAAAAAAAAAAMCBAX/xAAkEQACAgEDAgcAAAAAAAAAAAABAgADEQQSIRNBFCIxUYGhwf/aAAwDAQACEQMRAD8A3B6hsbKGQOIkBrqK3eTfckX2jYL35C0MFHMPpgRIERP1N3N8ZaNFc0MeqsAeY8+04t+qcEbRwe87Lvyxj7woP7jkZ99oyOuR2YmgoHnCbsEsgieRVVjwQ19gf6zqMdqQiJUaRB7r4DD4yDcTkKOZorqAIa1uPqXjE+6jFdlQq/mv8zN9R1JNdmDoWRQLLCuT4GI15Hj3AIYyqLy1+DiPUNiXZiKOUP8AKuRi1s74bER7K6GNZOZzXQzwnoAogCxySb7c+MVAqozJEC5auzdvkfnMLXlcKAGIxQlcrZY2e5yPD7n3qcQLLQi9NlyInZJjBjkkJbqsoR7T8fOUgkh+mJUiRGdaNd8DJtzuAGkJrjnDmR7+45VGnas5c5haiwXDCDb+/E1piXXg4V54o4iCDZFBhzRyEGxKgJVyDktiZ5aDtYHYZoKk8doFKBeT6z//2Q==", "images/archipelago_5islands_bg.jpg": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDABELDA8MChEPDg8TEhEUGSobGRcXGTMkJh4qPDU/Pjs1OjlDS2BRQ0daSDk6U3FUWmNma2xrQFB2fnRofWBpa2f/2wBDARITExkWGTEbGzFnRTpFZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2f/wAARCAA5ACADASIAAhEBAxEB/8QAGQAAAgMBAAAAAAAAAAAAAAAAAwQBAgUA/8QAJxAAAgIBAwQBBAMAAAAAAAAAAQIDEQAEEiETMUFRIgVhgZEjMkP/xAAYAQADAQEAAAAAAAAAAAAAAAADBAUCAf/EACQRAAICAQIFBQAAAAAAAAAAAAECAAMRBBIhMWFx8AUyQVHR/9oADAMBAAIRAxEAPwDKGmZ+AD98Zb6fBHpup/qGJofIAcVx5zR0LRojBlBDCiDjLaeAqTDKyk8UUBAx+0tnAEl0X14O84mCNJT2pHPNDivxlmjods1+jHG0jmtxrca7eOMVk6U6kRAbl/sL5zQcAhfmDsZjlx7fvvOkV4VG2gD3PkYXQSPskaQjYPvyOawXQ3/UZDJRQLY3HjFJOAzpIFI7KpssfZye1pFpaEroV6AG7+fseHTaSRTMVY8Eexf3wC7Y9VGsDE80exH7x9I0fTqXjUkgWCvnBSSLGn8aKt+hm10pFgO6dPqCtWU2dOktBICW3KLZdpJHcYWLQaeRwFjUE8X6wcZRZkQi2PJBPBGXWaQSFlQbbsAXY5wr3VByhHHtFVovasOrcM8szolctJGHcAcBiLH5xeK2lMTMrqQSCvg+sddI5g3WZ1Zju+NV+sWITTyswIIqga5xSmvUi0MeUctt0ppKJ4ZOneMyb3YjiqGNiXTQ6YqlPIb+TeB6zJj7ZLZQfTVucmIpqLaxtUxl9SCPm+5veLTSK/nAN3yMOqhRgQe3cxY8zP/Z", "images/stage_trace_desk.jpg": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDABELDA8MChEPDg8TEhEUGSobGRcXGTMkJh4qPDU/Pjs1OjlDS2BRQ0daSDk6U3FUWmNma2xrQFB2fnRofWBpa2f/2wBDARITExkWGTEbGzFnRTpFZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2f/wAARCAAbADADASIAAhEBAxEB/8QAGAAAAwEBAAAAAAAAAAAAAAAAAgMEAQX/xAAfEAACAgICAwEAAAAAAAAAAAAAAgEDESExYRNBUSL/xAAWAQEBAQAAAAAAAAAAAAAAAAAAAQT/xAAVEQEBAAAAAAAAAAAAAAAAAAAAEf/aAAwDAQACEQMRAD8A7NKpPOCla0x6EVrieClYzBgrUzxp0C9a+sDcAtEgTMq53ECLkSJ1gosj9cCLFKGLcuOBtd5BOglmfpFdDzdAtd0TxM/THmcFQb3b4EvYuAXnQiwD/9k="};
 window.VOICE_MANIFEST = {"数一数，盘子里一共有几颗红彤彤的大草莓呢？伸出小手指点一点，选出正确的数字吧！": "v_474a2fe9bb1a", "数一数，盘子里一共有几颗大草莓？": "v_5dea14004b10", "伸出小食指，我们一颗一颗点一点：一颗、两颗、三颗……盘子里一共有几颗呢？": "v_5f90ac9b3cae", "答对啦！盘子里正好是3颗甜甜的大草莓！": "v_ef1d7c7e153e", "圆圆脸蛋羊角辫，张大嘴巴，发什么音呢？看看哪个字母长得像小女孩张大嘴巴！": "v_6e7176346704", "张大嘴巴发什么音？选出对应的拼音字母吧！": "v_f362cd80a4a9", "仔细看图上的小女孩，圆圆脸蛋扎着羊角辫，张大嘴巴发出的音是a哦！": "v_5f4378133faf", "太棒啦！张大嘴巴aaa！": "v_9e92134d1514", "仔细看小火车上花朵的颜色规律：红花、黄花、红花，问号车厢应该放什么花呢？": "v_93239b769cf2", "观察小火车上的花朵规律：红花、黄花、红花，下一朵是什么花？": "v_edcd64c6b439", "仔细看小火车的花朵颜色：一朵红花、一朵金黄色花、又是一朵红花……那下一朵轮到什么花呢？": "v_6d682ce04484", "观察得真仔细！规律就是红花、黄花、红花、黄花！": "v_d09f6cfed713", "门前大桥下，游过一群鸭。小朋友，数一数池塘里有几只小鸭子呀？": "v_ff789b1999f1", "池塘里有几只可爱的小黄鸭？": "v_1dc6ac3e6933", "小鸭子排排游，伸出手指点一点：一只、两只、三只、四只！一共几只呢？": "v_919bbfcde19d", "真棒！一二三四，正好是4只可爱的小黄鸭！": "v_0dafe74776ab", "兔妈妈想吃5根胡萝卜，小朋友，帮小兔数一数，哪一组正好有5根大胡萝卜呢？": "v_fc7b0f069589", "兔妈妈说要吃5根胡萝卜，数数看哪一组正好是5根？": "v_19b15aa99c81", "兔妈妈要吃5根胡萝卜，伸出小手指数数每组的胡萝卜，哪一组正好是5根呢？": "v_fdd5c48bc833", "太厉害啦！一二三四五，正好是5根大胡萝卜，小兔子吃饱饱啦！": "v_1d52d9752340", "左边盘子里是红苹果，右边盘子里是香蕉。小朋友比一比，哪边的水果更多呢？": "v_0bbc3e85816d", "哪一种水果的数量更多一些？": "v_6d4b9da6447c", "看两个盘子：左边有5个红苹果，右边只有3根香蕉，5个比3根更多哦！": "v_b21b25627acb", "答对了！5个苹果比3根香蕉数量更多！": "v_61f518ce1145", "嘟嘟嘟！小火车站到了。车厢排着2、3，后面紧跟着的好邻居数字是谁呢？": "v_116ca605de0b", "小火车的车厢排排坐：3的前面是2，3的后面是谁呢？": "v_cb1ddade2b21", "数数排排队：1、2、3……接下来紧接着该数几呢？": "v_714e7dc381b6", "回答正确！2、3、4是排在一起的好邻居！": "v_54d3aa3338ac", "小猴子有5个彩色气球。左手拿着2个气球，那么右手拿着几个呢？": "v_b46982f5538c", "小猴子手里一共拿了5个气球。左手拿了2个，右手拿了几个？": "v_56958a6e14e1", "一共有5个气球，左手拿走2个，伸出5根手指收回去2根，还剩几根呢？": "v_c233ab9b0015", "太聪明了！5可以分成2和3，右手拿着3个！": "v_669792f9ca96", "盘子里原本有5个香甜的大桃子。小猴肚子饿吃了2个，盘子里还剩下几个呢？": "v_e145265ff2ef", "盘子里原本有5个大桃子，小猴吃掉了2个，盘子里还剩下几个？": "v_dc4da2267029", "数一数盘子里还没被吃掉的红桃子：一个、两个、三个！还剩几个呢？": "v_144df382e695", "算得真准确！5个吃掉2个，盘子里还剩3个！": "v_183bea5b3fd2", "小猪存钱罐要存满10枚金币。数一数现在有7枚，还差几枚正好凑成10呢？": "v_9654470f75b3", "存钱罐要装满10枚金币。现在里面已经有7枚，还要放几枚才满？": "v_6b8493f992a7", "目标是10枚，已有7枚，接着7往后数：8、9、10……伸出手指看差几个？": "v_1c36ec74be01", "太棒啦！7和3做朋友凑成10，这是小学凑十法的基础哦！": "v_5c89d89d6a5b", "看神奇的小天平：左边是5块积木，右边是3块加一个问号箱。问号箱放几块，两边才能一样平？": "v_27a7fed81c10", "天平左边放了5块积木，右边放了3块和一个问号箱。问号箱放几块，两边天平才能平衡？": "v_20850e67ac85", "要让两边一样平，右边已经有了3块，还要再加几块才能变成5块呢？3加几等于5？": "v_41107dac55a5", "天平平衡啦！3加2等于5，你已经学会简单的代数思维了！": "v_7c00bf005096", "小汽车开在大马路上，平平整整。一声平平，mā——！选出对应的一声声调符号吧！": "v_ee3714b6028b", "嘀嘀！声调小汽车在平坦的大马路上飞奔，平平稳稳！这是第几声？": "v_6f39d39d8b8d", "伸出小食指平平画一条横线：一声平平高又平，就像小车走平路！选上面有一横的mā！": "v_dea198f20176", "mā": "v_ca189c258ed3", "太棒啦！一声平平走平路，mā妈妈的妈！": "v_57c2e4f79ae7", "小汽车要爬山啦！加油门，突突突由下往上冲！二声就像爬陡坡，选出二声符号吧！": "v_63ab77bfa094", "小汽车开始加足马力爬陡坡啦！从山脚往山顶冲！这是第几声？": "v_2e1d112d4864", "小手指由左下向右上划一条斜线：二声向上扬，白白牙齿的yá！": "v_c8e1073e038d", "yá": "v_3038f8441e85", "好厉害！加足马力爬上山坡，二声向上扬，小牙齿的牙！": "v_8de86f7e43ad", "看小汽车，先下坡、又拐个弯向上开！像个小山谷摇篮，选出三声拐弯符号吧！": "v_93eea8d97437", "小汽车冲进低低的山谷，又拐个弯开上小山丘！下坡又上坡，这是第几声？": "v_afd3c6dfcf56", "点点头再仰起头：下坡又上坡拐个弯，选小山谷形状的三声mǎ（小马奔跑）！": "v_91adc3c4561a", "mǎ": "v_fd027368b966", "聪明极了！三声拐弯像个小山谷，奔跑的小马mǎ！": "v_d2b6510673d6", "从小山顶嗖的一下冲到底！四声从最高处往下降，选出四声冲坡符号！": "v_644295794e74", "小汽车从山顶呼啸冲下来，速度飞快像滑滑梯！这是第几声？": "v_2be006e6bbd8", "小手从高处用力往下一滑：四声从上往下滑，大象的大dà！": "v_454773b47733", "dà": "v_fa83b69820de", "答对啦！小汽车飞快冲下坡，四声从高往下降，高大的大dà！": "v_b2171c7b30b6", "太阳公公出来啦，公鸡喔喔喔啼叫。嘴巴圆圆，对应哪个拼音字母呢？": "v_0672efc3da5c", "大公鸡清早啼叫，喔喔喔！嘴巴拢圆发什么音？": "v_6f9a1e61b51c", "大公鸡早晨啼叫：喔喔喔，嘴巴拢得圆圆的，选字母o吧！": "v_facf5879503a", "真棒！圆圆嘴巴ooo，公鸡打鸣喔喔啼！": "v_226a623359df", "听广播，右下半圆，天线一竖在左边。伸出左手竖起大拇指，这就是字母b哦！": "v_bee01b0dc83c", "一台小收音机，天线立在左边，大肚子圆圆在右下方！这是哪个字母？": "v_5f6d2d097648", "像一台小收音机拉出天线在左边，圆肚子在右边下方，是听广播的b！": "v_5367bdb12419", "眼睛真亮！收音机天线在左，右下半圆bbb，再也不会和d搞混啦！": "v_34d5770ca05e", "哒哒哒！小马蹄印在左边下方，立柱在右边。伸出右手竖起大拇指，这就是字母d哦！": "v_826c37ab028d", "小马飞快奔跑，马蹄印圆圆在左下，马腿立柱在右边！这是哪个字母？": "v_260fa4ca86af", "马蹄踏踏响，半圆在左下边，右手竖大拇指就是d！": "v_89fcec5ac8cf", "太棒啦！左下半圆ddd，小马奔跑哒哒哒！": "v_b52fae049321", "看小红旗迎风飘展，右上半圆ppp！找一找哪一个是小红旗字母p呢？": "v_e62dc01ee44e", "爬到山顶插上一面小红旗！旗杆一竖在左，红旗半圆在右上！哪一个是p？": "v_79ab57ac1c43", "旗杆竖在左边，红旗飘在右上边，右上半圆ppp！": "v_522acc66e2d3", "真棒！右上半圆ppp，山顶红旗飘呀飘！": "v_6b763c64aaec", "前音轻短后音重，两音相碰猛一碰！声母波碰到啊，快速拼读出来怎么念？": "v_01cda2f78e34", "声母小熊b坐在滑梯顶，韵母小鸭ǎ站在滑梯底，呼哧滑下来碰在一起怎么读？": "v_15b6b029841a", "波碰上啊，小兔子拔萝卜的拔！b-ǎ➔bǎ！": "v_b66da1b176bc", "太厉害啦！声母波和韵母啊碰在一起，就是拔萝卜的bǎ！": "v_eeb643064c8b", "声母d碰到韵母à，从滑滑梯上滑下来相碰，直呼出来读什么？": "v_6f15862d815e", "声母得d碰到四声à，快速连读直呼，变出了什么词？": "v_c801b41bb3c2", "得碰上啊，四声向下冲，高高大大、大象的dà！": "v_59d6652521cf", "直呼拼读成功！d-à-dà，大象的大！拼音城堡通关啦！": "v_389bd4e522f9", "小花猫在自己的左耳朵戴了一朵红花去照镜子。镜子里的小猫红花是在你的左手边还是右手边呢？": "v_c7ceda4458f7", "小猫在它的【左耳】戴了一朵红花。它照镜子时，镜子里的小猫红花在它的哪一侧？": "v_0d5df0d984f9", "就像你跟好朋友面对面做游戏，你举左手，朋友正对你的是右手边！所以视觉在右手边哦！": "v_286738b0014b", "太震撼了！右脑空间想象力满分！镜子里像面对面招手一样，左右是相反的！": "v_05aa5881102b", "仔细看立体积木：上面有一块悬空的积木，它的正下方必须有一块积木垫着才不会掉下来对不对？那底下藏了几块呢？": "v_02d2a2b890da", "小熊搭了一个2层城堡：上层有1块积木，下层看得到2块。上层积木底下一定藏了几块积木才不会掉下来？": "v_d3e7696e7af1", "上面的积木不能漂浮在空中，它的正下方一定有一块看不见的积木稳稳托着它！": "v_e512d6a76e34", "空间透视感真强！没有底下的那1块支撑，上面的积木就会掉下来啦！": "v_4cba63a472ad", "动脑筋想一想：1只小猴子正好等于2只小松鼠的重量。如果来了2只小猴子，需要几只小松鼠才能平呢？": "v_f91b78c1f008", "跷跷板上：1只小猴子的重量＝2只小松鼠。那么2只小猴子的重量，可以换成几只小松鼠？": "v_9a3e7245b1e1", "1只小猴换2只松鼠，那2只小猴就是两组松鼠，2加2等于几只呢？": "v_0dd27ab68c99", "天才小神童！1只换2只，2只就是2+2=4只！这就是等量代换思维！": "v_e56b19f91296", "森林排排坐规则：四个动物好朋友各坐一个，不能重复。数一数小猫小狗小熊都到了，问号处是谁还没来？": "v_61485c3dd864", "一排4个座位，必须坐着【小猫、小狗、小兔、小熊】各一只且不重复。现在坐了【🐱、🐶、❓、🐻】，问号是谁？": "v_05a61c17113a", "名单里有小猫、小狗、小兔、小熊，看看车厢里，谁还没有上车呢？": "v_271f708f2d63", "名侦探！用排除法一眼找到了还没上车的小兔子！": "v_a9ccfc46f2cf", "注意听清指令哦！文字写的是蓝，但画笔颜色是鲜红色。请问：画笔用的颜料是什么颜色？": "v_5dcfef37699a", "屏幕上写了一个汉字蓝，但是这个字是用【鲜红色】的画笔写的。请回答：这个字是用什么颜色的画笔画出来的？": "v_0c8fdea6efad", "别看汉字念什么，用你的眼睛观察文字真实的颜色，是红色的还是蓝色的？": "v_12dc4007131d", "哇塞！没有被文字干扰，左右脑协同抗干扰能力太棒啦！": "v_94088ed90509", "仔细看图，三滴晶莹的小水珠变成了偏旁三点水。带三点水的汉字，大多和什么有关系呢？": "v_d697d9b1ef61", "天上下雨溅起三滴小水珠！这个偏旁叫三点水氵，它通常和什么有关？": "v_aa80ee6b3f7a", "小水滴、大海、池塘、洗手洗澡都有水，所以三点水大多和水与液体有关系哦！": "v_48e84e4ebb57", "回答完全正确！三点水代表水，江、河、湖、海、洗澡都有它！": "v_1079ce9d824a", "伸出小手拍皮球！提手旁是由小手演变来的，带提手旁的字，大多代表什么呢？": "v_7d3201933a5d", "伸出我们灵活的小手！一竖勾加一提变成了提手旁扌。它通常代表什么？": "v_ce8677b27176", "拍手、打球、提东西、拔萝卜，都是小手做出的动作，所以提手旁代表手部动作！": "v_d6375d350468", "太聪明啦！小手拍拍、提手旁扌，所有用手的动作都要靠它！": "v_721c47cca310", "看大自然里的大树，有树根、树干和树枝，变成了木字旁。带木字旁的汉字和什么有关？": "v_b8e077e2da4d", "一棵参天大树，有树干也有两旁舒展的枝丫！木字旁通常代表什么？": "v_068c959d82d3", "大树、小树、木头做的桌子椅子，都离不开木头，所以木字旁代表树木与木材！": "v_c8da99f067a2", "真棒！大树挺立就是木，森林、果树、木桥都带木字旁！": "v_5dc8fdd98974", "小朋友用嘴巴唱歌、吃香甜的水果。口字旁和身体的哪个器官有关呢？": "v_493e4bfd029d", "圆圆小嘴巴张开，演变成了方方正正的口字！口字旁通常和什么有关？": "v_06c838856739", "吃苹果、喝牛奶、大声唱歌，都要用嘴巴（口），所以口字旁代表嘴巴和说话声音！": "v_23a0398394ea", "对啦！口字旁四四方方像嘴巴，吃东西、唱歌都有它！": "v_6b6338326d5b", "春天到，大地冒出绿油油的小草。草字头像两棵并排的小嫩芽，带草字头的汉字和什么有关？": "v_4f76175fb73f", "春天泥土里冒出两株绿绿的小嫩芽！它演变成了草字头艹，代表什么？": "v_991bbd21a67b", "小草、小花、胡萝卜的叶子、餐桌上的青菜，都是植物花草，所以带草字头！": "v_40137ad4820a", "太棒啦！草字头像两根绿嫩芽，鲜花的花、青草的草都戴着它！": "v_750af4f300d3", "汉字就像积木一样神奇！左边拼上三点水，右边拼上一个也，合体变出了水池的什么字？": "v_148e8494f341", "把三点水氵水滴积木，和也字积木咔嗒拼在一起，会变出哪一个神奇汉字？": "v_5bfef88d2d65", "三点水氵代表水，水池里装满了水，氵加上也，就是池塘水池的池！": "v_d13e03ad19b3", "拼装成功！三点水加上也，变成了清清池塘的池！": "v_47a6ddd64147", "小手积木出动！扌加上一个丁，咔嗒拼装合体，变出了打球、拍打的哪个字？": "v_b695f96cd01b", "用提手旁扌小手积木，加上丁字积木拼在一起，变成了拍打的什么字？": "v_6b8b7f297362", "左边有一只小手扌，右边是小丁丁，合在一起就是打球、拍打的打！": "v_2e49c611d473", "合体成功！提手旁扌加上丁，就是打羽毛球的打！": "v_13f26ab0d716", "独木不成林！一棵大树旁边又种了一棵大树，两棵木拼装在一起，变成了什么字？": "v_9d9b6029da1c", "一棵大树是木，两棵大树手拉手并排站在一起（木+木），变成了什么字？": "v_83f1566429b6", "两棵大树手拉手，就是一大片小树林，双木并排就是树林的林！": "v_1e5e3a9f4f0c", "太棒啦！两棵大树并排站，木加木变成树林的林！": "v_027632e17880", "看化字头上戴小花帽！草字头在上面，化字在下面，拼装变出了什么字？": "v_a99230b3cef3", "在化字的头顶上戴上一顶草字头艹绿色小帽子，拼成了盛开的什么字？": "v_9bc61213fa64", "上面是两根小草艹，下面是化，合体就是公园里美丽盛开的花朵的花！": "v_178eb74de8ca", "拼装成功！草字头加上化，变成了香香美丽的花朵！": "v_a12c83337900", "火眼金睛大侦探！游泳两个字都是在清凉的水里进行，仔细看它们左边藏着哪个偏旁？": "v_97c06def3be5", "夏天小朋友去水上乐园【游泳】。仔细看游和泳，它们的左边都藏着什么偏旁？": "v_52176679f7bc", "游泳要跳进清清凉凉的水里，看它们左边都有三滴小水珠，是三点水氵哦！": "v_4faa1f260ac3", "大侦探破案啦！游泳都在水里，所以游和泳都带着三点水氵！": "v_5b38f450ec38", "拔萝卜，拔萝卜，哎哟哎哟拔不动！拔萝卜要用小手用力，拔字藏着哪个偏旁？": "v_3fa86b5e7f97", "小兔子用两只小手紧紧抓住大萝卜，用力【拔】！拔字左边藏着哪个偏旁？": "v_cb06ff7eb382", "拔胡萝卜必须用两只小手握紧使劲提，所以拔字有提手旁扌！": "v_0597042e18f1", "太棒了！用小手拔萝卜、拍皮球，都有提手旁扌！": "v_0d703de8906e", "绿树成荫，大树上有茂密的树叶。观察树字的最左边，藏着哪个偏旁？": "v_e22dd066f558", "森林里有很多高耸入云的参天大【树】！树字的左半边藏着什么偏旁？": "v_5511eeaa09dd", "大树本身就是木头植物，看树字左边正好是一个木字，是木字旁！": "v_4442bd8169c7", "大功告成！大树、杨树、桃树都是木字旁，识字乐园全部大通关！": "v_33c0b8c45e05", "看图片，顽皮的小花猫现在是在箱子的里面，还是外面呢？": "v_a6c6687ab170", "小猫躲在纸箱的什么位置？（在箱子里面、上面还是下面？）": "v_cd66c4bcac44", "看纸箱被小猫占领啦，小猫缩在纸箱的里面哦！": "v_efb65d85ada5", "回答正确！小猫正舒服地躺在箱子里面呢！": "v_a244721cc1ba", "四个好朋友聚在一起，小朋友找一找，哪一个不能吃，不是水果呢？": "v_7317ebd4e58d", "下面四个物品里，哪一个不是吃的水果？": "v_898802dd09fd", "苹果、香蕉、葡萄都是香甜的水果，哪一个是开在马路上的玩具车呢？": "v_58786812cb29", "眼睛真亮！小汽车是玩具不是水果，太棒啦！": "v_9f0ab42da3ff", "森林小超市开张啦！小熊拿了2块钱的面包，又拿了1块钱的棒棒糖。小收银员，算算一共几块钱？": "v_5efd69e88c1b", "小熊买了一个2元的面包和一个1元的棒棒糖，一共需要付几元钱？": "v_dd6e2d09bb81", "买面包要2个金币，买棒棒糖要1个金币，伸出手指加一加，2加1等于几？": "v_ddf11a95f93c", "恭喜小收银员结账成功！2元加1元等于3元，小熊非常感谢你！": "v_95f55759ea99", "十秒准备！小宇航员，倒计时5、4、3、2，接下来数字该数几准备点火啦？": "v_1e1f2b90eba5", "太空火箭发射倒计时：5、4、3、2，下一个数字喊几？": "v_f77d93f89e8f", "倒计时数字越来越小：5、4、3、2……数到1就喊发射点火！": "v_66f9c16956f0", "轰！点火成功！小火箭飞向宇宙啦！": "v_65088b98e3cc", "数一数，盘子里一共有几个香甜草莓？": "v_b6130dd4e3e8", "伸出小食指点一点，盘子里一共有几个香甜草莓呢？点一下数一下，选出正确数字！": "v_9658f354d708", "太聪明啦！认真数一数，正好是1个香甜草莓！": "v_2a48c245b373", "太聪明啦！认真数一数，正好是2个香甜草莓！": "v_1554731465b2", "太聪明啦！认真数一数，正好是3个香甜草莓！": "v_cfb5169229ed", "太聪明啦！认真数一数，正好是4个香甜草莓！": "v_13b64c1f250a", "太聪明啦！认真数一数，正好是5个香甜草莓！": "v_8698193a5007", "数一数，盘子里一共有几个红红苹果？": "v_5d1f159ab9cb", "伸出小食指点一点，盘子里一共有几个红红苹果呢？点一下数一下，选出正确数字！": "v_7582b2985204", "太聪明啦！认真数一数，正好是1个红红苹果！": "v_dffc668f8966", "太聪明啦！认真数一数，正好是2个红红苹果！": "v_e06b99ce9adb", "太聪明啦！认真数一数，正好是3个红红苹果！": "v_37c8e1afd750", "太聪明啦！认真数一数，正好是4个红红苹果！": "v_8f64f6ee53ed", "太聪明啦！认真数一数，正好是5个红红苹果！": "v_e7f54ecbdf30", "数一数，盘子里一共有几个金黄香蕉？": "v_aa567ff83845", "伸出小食指点一点，盘子里一共有几个金黄香蕉呢？点一下数一下，选出正确数字！": "v_c0f0cce98d9a", "太聪明啦！认真数一数，正好是1个金黄香蕉！": "v_79e9dd9047df", "太聪明啦！认真数一数，正好是2个金黄香蕉！": "v_7235b545563e", "太聪明啦！认真数一数，正好是3个金黄香蕉！": "v_8524e7c7b1f1", "太聪明啦！认真数一数，正好是4个金黄香蕉！": "v_58e5d89cbacb", "太聪明啦！认真数一数，正好是5个金黄香蕉！": "v_f974579158e7", "数一数，盘子里一共有几个可爱小鸭？": "v_1af76f202995", "伸出小食指点一点，盘子里一共有几个可爱小鸭呢？点一下数一下，选出正确数字！": "v_5245f76034fd", "太聪明啦！认真数一数，正好是1个可爱小鸭！": "v_d91c7a29e13b", "太聪明啦！认真数一数，正好是2个可爱小鸭！": "v_8ad36e6a4a63", "太聪明啦！认真数一数，正好是3个可爱小鸭！": "v_02738e496ff9", "太聪明啦！认真数一数，正好是4个可爱小鸭！": "v_b65b73051b10", "太聪明啦！认真数一数，正好是5个可爱小鸭！": "v_e73249d11602", "数一数，盘子里一共有几个机灵小兔？": "v_9d8db4b55149", "伸出小食指点一点，盘子里一共有几个机灵小兔呢？点一下数一下，选出正确数字！": "v_4fd875c76e35", "太聪明啦！认真数一数，正好是1个机灵小兔！": "v_01d48f1e83b3", "太聪明啦！认真数一数，正好是2个机灵小兔！": "v_423ea2995872", "太聪明啦！认真数一数，正好是3个机灵小兔！": "v_3a69a2efc06f", "太聪明啦！认真数一数，正好是4个机灵小兔！": "v_87885cf4afca", "太聪明啦！认真数一数，正好是5个机灵小兔！": "v_0bd784fa9961", "数一数，盘子里一共有几个脆嫩胡萝卜？": "v_ecdbd7df9d6e", "伸出小食指点一点，盘子里一共有几个脆嫩胡萝卜呢？点一下数一下，选出正确数字！": "v_8764986f5c2e", "太聪明啦！认真数一数，正好是1个脆嫩胡萝卜！": "v_f9f9e8523987", "太聪明啦！认真数一数，正好是2个脆嫩胡萝卜！": "v_2ac8c7596052", "太聪明啦！认真数一数，正好是3个脆嫩胡萝卜！": "v_6c06ba554a09", "太聪明啦！认真数一数，正好是4个脆嫩胡萝卜！": "v_a3c846806199", "太聪明啦！认真数一数，正好是5个脆嫩胡萝卜！": "v_e0c165579068", "数一数，盘子里一共有几个紫晶葡萄？": "v_e02aaac0cb11", "伸出小食指点一点，盘子里一共有几个紫晶葡萄呢？点一下数一下，选出正确数字！": "v_aa84aa999398", "太聪明啦！认真数一数，正好是1个紫晶葡萄！": "v_2efea0b9f4b2", "太聪明啦！认真数一数，正好是2个紫晶葡萄！": "v_cde4cf3be27a", "太聪明啦！认真数一数，正好是3个紫晶葡萄！": "v_3c91d2a67316", "太聪明啦！认真数一数，正好是4个紫晶葡萄！": "v_12cd4eb28e1b", "太聪明啦！认真数一数，正好是5个紫晶葡萄！": "v_939307bc6df5", "数一数，盘子里一共有几个七彩棒棒糖？": "v_f84d420ca4fc", "伸出小食指点一点，盘子里一共有几个七彩棒棒糖呢？点一下数一下，选出正确数字！": "v_981f707f2ead", "太聪明啦！认真数一数，正好是1个七彩棒棒糖！": "v_d234b01d2ddb", "太聪明啦！认真数一数，正好是2个七彩棒棒糖！": "v_4ddf24bcfccb", "太聪明啦！认真数一数，正好是3个七彩棒棒糖！": "v_bc47cf607619", "太聪明啦！认真数一数，正好是4个七彩棒棒糖！": "v_f403b2424dc3", "太聪明啦！认真数一数，正好是5个七彩棒棒糖！": "v_eb006467cc12", "数一数，盘子里一共有几个彩色气球？": "v_18da87a729cd", "伸出小食指点一点，盘子里一共有几个彩色气球呢？点一下数一下，选出正确数字！": "v_13375b94aac8", "太聪明啦！认真数一数，正好是1个彩色气球！": "v_f933aedd2a2b", "太聪明啦！认真数一数，正好是2个彩色气球！": "v_21ad95939fe7", "太聪明啦！认真数一数，正好是3个彩色气球！": "v_89f531a161c5", "太聪明啦！认真数一数，正好是4个彩色气球！": "v_a1ea01224abe", "太聪明啦！认真数一数，正好是5个彩色气球！": "v_3bfd877c4f49", "数一数，盘子里一共有几个闪烁金星？": "v_f0e9b710623a", "伸出小食指点一点，盘子里一共有几个闪烁金星呢？点一下数一下，选出正确数字！": "v_bdc23eff52e1", "太聪明啦！认真数一数，正好是1个闪烁金星！": "v_240b78f0385b", "太聪明啦！认真数一数，正好是2个闪烁金星！": "v_d564604b2dea", "太聪明啦！认真数一数，正好是3个闪烁金星！": "v_40ab5a2d3c32", "太聪明啦！认真数一数，正好是4个闪烁金星！": "v_0ed6561f2d6d", "太聪明啦！认真数一数，正好是5个闪烁金星！": "v_683acdb221f5", "数一数，盘子里一共有几个活泼小鱼？": "v_c1684c8c34eb", "伸出小食指点一点，盘子里一共有几个活泼小鱼呢？点一下数一下，选出正确数字！": "v_2822ce1e3e24", "太聪明啦！认真数一数，正好是1个活泼小鱼！": "v_2b1f75234dfe", "太聪明啦！认真数一数，正好是2个活泼小鱼！": "v_fb33c770afc6", "太聪明啦！认真数一数，正好是3个活泼小鱼！": "v_565d5933264a", "太聪明啦！认真数一数，正好是4个活泼小鱼！": "v_e6fe2441fdc1", "太聪明啦！认真数一数，正好是5个活泼小鱼！": "v_9635d55a6bab", "数一数，盘子里一共有几个香喷喷面包？": "v_bcde91106e64", "伸出小食指点一点，盘子里一共有几个香喷喷面包呢？点一下数一下，选出正确数字！": "v_ca3639417c3a", "太聪明啦！认真数一数，正好是1个香喷喷面包！": "v_a1173749c70f", "太聪明啦！认真数一数，正好是2个香喷喷面包！": "v_5abe3a731c09", "太聪明啦！认真数一数，正好是3个香喷喷面包！": "v_1f9cd8765d63", "太聪明啦！认真数一数，正好是4个香喷喷面包！": "v_62361082f268", "太聪明啦！认真数一数，正好是5个香喷喷面包！": "v_5763aa18cd3b", "数一数，盘子里一共有几个红樱桃？": "v_5b4e9bfba594", "伸出小食指点一点，盘子里一共有几个红樱桃呢？点一下数一下，选出正确数字！": "v_012bd7de79aa", "太聪明啦！认真数一数，正好是1个红樱桃！": "v_6040f8599372", "太聪明啦！认真数一数，正好是2个红樱桃！": "v_65b38ae6d84b", "太聪明啦！认真数一数，正好是3个红樱桃！": "v_4285ed40feb5", "太聪明啦！认真数一数，正好是4个红樱桃！": "v_f7977243d0ed", "太聪明啦！认真数一数，正好是5个红樱桃！": "v_acd3951081c3", "数一数，盘子里一共有几个大西瓜？": "v_81af9fb0be13", "伸出小食指点一点，盘子里一共有几个大西瓜呢？点一下数一下，选出正确数字！": "v_918b0deb69b5", "太聪明啦！认真数一数，正好是1个大西瓜！": "v_ee7bf0768b2e", "太聪明啦！认真数一数，正好是2个大西瓜！": "v_6e7814866fa7", "太聪明啦！认真数一数，正好是3个大西瓜！": "v_5d58dd6527c5", "太聪明啦！认真数一数，正好是4个大西瓜！": "v_872b26f28590", "太聪明啦！认真数一数，正好是5个大西瓜！": "v_55fbab82e1af", "数一数，盘子里一共有几个花朵小蘑菇？": "v_87f15b728e85", "伸出小食指点一点，盘子里一共有几个花朵小蘑菇呢？点一下数一下，选出正确数字！": "v_c7ba32454e3c", "太聪明啦！认真数一数，正好是1个花朵小蘑菇！": "v_5850ec4b0b9b", "太聪明啦！认真数一数，正好是2个花朵小蘑菇！": "v_ccd3065bf3a2", "太聪明啦！认真数一数，正好是3个花朵小蘑菇！": "v_1935f8902f4b", "太聪明啦！认真数一数，正好是4个花朵小蘑菇！": "v_251d242e9f51", "太聪明啦！认真数一数，正好是5个花朵小蘑菇！": "v_763214918250", "伸出小手指按顺序数一数：一个、两个……看看数到几正好数完？": "v_c2102afd97fe", "把氵积木，和也字积木拼在一起，会变成哪个汉字？": "v_fed83ca0b12e", "汉字就像拼乐高积木一样有趣！左边是三点水，右边拼上一个也，咔嗒合体变出了什么字？": "v_fd4e3945b73a", "三点水代表水与液体，右边加上也，就是水池的池！": "v_2794894f1129", "拼装合体成功！三点水加一个也，变出了水池的池！": "v_300cc5881aaa", "把氵积木，和工字积木拼在一起，会变成哪个汉字？": "v_6851c48568d5", "汉字就像拼乐高积木一样有趣！左边是三点水，右边拼上一个工，咔嗒合体变出了什么字？": "v_11c04b9f31e1", "三点水代表水与液体，右边加上工，就是江河的江！": "v_46081562c35e", "拼装合体成功！三点水加一个工，变出了江河的江！": "v_18c7f2552640", "把氵积木，和可字积木拼在一起，会变成哪个汉字？": "v_35cd679b3303", "汉字就像拼乐高积木一样有趣！左边是三点水，右边拼上一个可，咔嗒合体变出了什么字？": "v_a42c8819c3de", "三点水代表水与液体，右边加上可，就是河流的河！": "v_20d135bd53f6", "拼装合体成功！三点水加一个可，变出了河流的河！": "v_25cda7ac9435", "把氵积木，和每字积木拼在一起，会变成哪个汉字？": "v_3c3aae02c626", "汉字就像拼乐高积木一样有趣！左边是三点水，右边拼上一个每，咔嗒合体变出了什么字？": "v_be278f95b620", "三点水代表水与液体，右边加上每，就是大海的海！": "v_1b1799ea38b4", "拼装合体成功！三点水加一个每，变出了大海的海！": "v_a98a9c4056a8", "把氵积木，和皮字积木拼在一起，会变成哪个汉字？": "v_6aa350c768f8", "汉字就像拼乐高积木一样有趣！左边是三点水，右边拼上一个皮，咔嗒合体变出了什么字？": "v_ef689c4c1910", "三点水代表水与液体，右边加上皮，就是水波的波！": "v_f0817a515eee", "拼装合体成功！三点水加一个皮，变出了水波的波！": "v_7b471a59be37", "把氵积木，和水字积木拼在一起，会变成哪个汉字？": "v_992e1753c227", "汉字就像拼乐高积木一样有趣！左边是三点水，右边拼上一个水，咔嗒合体变出了什么字？": "v_d5c011500788", "三点水代表水与液体，右边加上水，就是水大的淼！": "v_058d1822fa5d", "拼装合体成功！三点水加一个水，变出了水大的淼！": "v_a3cdaeb77af1", "把扌积木，和丁字积木拼在一起，会变成哪个汉字？": "v_2abfc0bf610e", "汉字就像拼乐高积木一样有趣！左边是提手旁，右边拼上一个丁，咔嗒合体变出了什么字？": "v_d285621b6c26", "提手旁代表小手与手部动作，右边加上丁，就是打球的打！": "v_4da55f890225", "拼装合体成功！提手旁加一个丁，变出了打球的打！": "v_fe0524340ac2", "把扌积木，和白字积木拼在一起，会变成哪个汉字？": "v_e16761aa8d9a", "汉字就像拼乐高积木一样有趣！左边是提手旁，右边拼上一个白，咔嗒合体变出了什么字？": "v_5be287d6e478", "提手旁代表小手与手部动作，右边加上白，就是拍手的拍！": "v_44f2157e7edf", "拼装合体成功！提手旁加一个白，变出了拍手的拍！": "v_44e2aa9efdd2", "把扌积木，和友字积木拼在一起，会变成哪个汉字？": "v_325cdda761ac", "汉字就像拼乐高积木一样有趣！左边是提手旁，右边拼上一个友，咔嗒合体变出了什么字？": "v_a1334500f1ab", "提手旁代表小手与手部动作，右边加上友，就是拔萝卜的拔！": "v_a3265da382cc", "拼装合体成功！提手旁加一个友，变出了拔萝卜的拔！": "v_0a253d92b7cd", "把扌积木，和是字积木拼在一起，会变成哪个汉字？": "v_2b0acc8f6f49", "汉字就像拼乐高积木一样有趣！左边是提手旁，右边拼上一个是，咔嗒合体变出了什么字？": "v_5bb8c00226b1", "提手旁代表小手与手部动作，右边加上是，就是提水桶的提！": "v_d187f12e316f", "拼装合体成功！提手旁加一个是，变出了提水桶的提！": "v_a10e89eae0a4", "把扌积木，和立字积木拼在一起，会变成哪个汉字？": "v_f187fa8e0961", "汉字就像拼乐高积木一样有趣！左边是提手旁，右边拼上一个立，咔嗒合体变出了什么字？": "v_3d9089dd481a", "提手旁代表小手与手部动作，右边加上立，就是拉小手的拉！": "v_95a3155acd8f", "拼装合体成功！提手旁加一个立，变出了拉小手的拉！": "v_52a454d6792a", "把扌积木，和隹字积木拼在一起，会变成哪个汉字？": "v_00819c8e67c5", "汉字就像拼乐高积木一样有趣！左边是提手旁，右边拼上一个隹，咔嗒合体变出了什么字？": "v_baf7f2cc4418", "提手旁代表小手与手部动作，右边加上隹，就是推小车的推！": "v_fc294725d584", "拼装合体成功！提手旁加一个隹，变出了推小车的推！": "v_9e8e0682afe4", "把木积木，和木字积木拼在一起，会变成哪个汉字？": "v_9cc925859113", "汉字就像拼乐高积木一样有趣！左边是木字旁，右边拼上一个木，咔嗒合体变出了什么字？": "v_36196697010d", "木字旁代表树木与木材制品，右边加上木，就是树林的林！": "v_dd6778df3c36", "拼装合体成功！木字旁加一个木，变出了树林的林！": "v_d8b0b0169e0f", "把木积木，和兆字积木拼在一起，会变成哪个汉字？": "v_7b0257ebbac8", "汉字就像拼乐高积木一样有趣！左边是木字旁，右边拼上一个兆，咔嗒合体变出了什么字？": "v_7f01f1b67d5e", "木字旁代表树木与木材制品，右边加上兆，就是桃树的桃！": "v_1752c32e5c1c", "拼装合体成功！木字旁加一个兆，变出了桃树的桃！": "v_4e999aa58ed6", "把木积木，和乔字积木拼在一起，会变成哪个汉字？": "v_8c1f2985ac4a", "汉字就像拼乐高积木一样有趣！左边是木字旁，右边拼上一个乔，咔嗒合体变出了什么字？": "v_c1797fb2d047", "木字旁代表树木与木材制品，右边加上乔，就是木桥的桥！": "v_80257c23cd4c", "拼装合体成功！木字旁加一个乔，变出了木桥的桥！": "v_14be774127b9", "把木积木，和寸字积木拼在一起，会变成哪个汉字？": "v_530c4d35867e", "汉字就像拼乐高积木一样有趣！左边是木字旁，右边拼上一个寸，咔嗒合体变出了什么字？": "v_ff99d9edf73f", "木字旁代表树木与木材制品，右边加上寸，就是山村的村！": "v_00086f294dff", "拼装合体成功！木字旁加一个寸，变出了山村的村！": "v_9ec4dd342003", "把木积木，和子字积木拼在一起，会变成哪个汉字？": "v_669fbf0c3ff3", "汉字就像拼乐高积木一样有趣！左边是木字旁，右边拼上一个子，咔嗒合体变出了什么字？": "v_26e260459d50", "木字旁代表树木与木材制品，右边加上子，就是李子树的李！": "v_94fdb292c03d", "拼装合体成功！木字旁加一个子，变出了李子树的李！": "v_55d45671e343", "把艹积木，和化字积木拼在一起，会变成哪个汉字？": "v_42a4a66a6981", "汉字就像拼乐高积木一样有趣！左边是草字头，右边拼上一个化，咔嗒合体变出了什么字？": "v_7e61e6afdd01", "草字头代表花草与植物，右边加上化，就是鲜花的花！": "v_174f11d40600", "拼装合体成功！草字头加一个化，变出了鲜花的花！": "v_bc58cb542d53", "把艹积木，和早字积木拼在一起，会变成哪个汉字？": "v_dd73f4c58375", "汉字就像拼乐高积木一样有趣！左边是草字头，右边拼上一个早，咔嗒合体变出了什么字？": "v_abb0e7be9106", "草字头代表花草与植物，右边加上早，就是青草的草！": "v_105027eced58", "拼装合体成功！草字头加一个早，变出了青草的草！": "v_23c50d1eaed4", "把艹积木，和采字积木拼在一起，会变成哪个汉字？": "v_557fee311300", "汉字就像拼乐高积木一样有趣！左边是草字头，右边拼上一个采，咔嗒合体变出了什么字？": "v_f65633b90333", "草字头代表花草与植物，右边加上采，就是蔬菜的菜！": "v_c3bdd3cc0071", "拼装合体成功！草字头加一个采，变出了蔬菜的菜！": "v_343336fcd8ff", "把艹积木，和田字积木拼在一起，会变成哪个汉字？": "v_9d55dfad1d19", "汉字就像拼乐高积木一样有趣！左边是草字头，右边拼上一个田，咔嗒合体变出了什么字？": "v_bfac4f394894", "草字头代表花草与植物，右边加上田，就是禾苗的苗！": "v_f8b59746e076", "拼装合体成功！草字头加一个田，变出了禾苗的苗！": "v_85ca94e78ed1", "把艹积木，和余字积木拼在一起，会变成哪个汉字？": "v_0502666d8721", "汉字就像拼乐高积木一样有趣！左边是草字头，右边拼上一个余，咔嗒合体变出了什么字？": "v_788fbd565163", "草字头代表花草与植物，右边加上余，就是茶叶的茶！": "v_1baff00fa1dd", "拼装合体成功！草字头加一个余，变出了茶叶的茶！": "v_f82cf4c5a47a", "把口积木，和乞字积木拼在一起，会变成哪个汉字？": "v_8e9f39734b61", "汉字就像拼乐高积木一样有趣！左边是口字旁，右边拼上一个乞，咔嗒合体变出了什么字？": "v_721bb3dc80b8", "口字旁代表嘴巴与吃喝发声，右边加上乞，就是吃东西的吃！": "v_4148564fb604", "拼装合体成功！口字旁加一个乞，变出了吃东西的吃！": "v_3b2017af1d96", "把口积木，和渴字积木拼在一起，会变成哪个汉字？": "v_2cb73d927a47", "汉字就像拼乐高积木一样有趣！左边是口字旁，右边拼上一个渴，咔嗒合体变出了什么字？": "v_1969c820edd9", "口字旁代表嘴巴与吃喝发声，右边加上渴，就是喝牛奶的喝！": "v_b950fbc75e99", "拼装合体成功！口字旁加一个渴，变出了喝牛奶的喝！": "v_e1849bad3de5", "把口积木，和昌字积木拼在一起，会变成哪个汉字？": "v_1dbd9fb558ab", "汉字就像拼乐高积木一样有趣！左边是口字旁，右边拼上一个昌，咔嗒合体变出了什么字？": "v_907ba05deb99", "口字旁代表嘴巴与吃喝发声，右边加上昌，就是唱歌的唱！": "v_3d5ae4bee7e3", "拼装合体成功！口字旁加一个昌，变出了唱歌的唱！": "v_6ae4fdc1625d", "把口积木，和欠字积木拼在一起，会变成哪个汉字？": "v_73c63cefd567", "汉字就像拼乐高积木一样有趣！左边是口字旁，右边拼上一个欠，咔嗒合体变出了什么字？": "v_bd7f6c33bf29", "口字旁代表嘴巴与吃喝发声，右边加上欠，就是吹泡泡的吹！": "v_4f6bb38f6baa", "拼装合体成功！口字旁加一个欠，变出了吹泡泡的吹！": "v_b4a283c313a8", "把口积木，和巴字积木拼在一起，会变成哪个汉字？": "v_da04ef74a395", "汉字就像拼乐高积木一样有趣！左边是口字旁，右边拼上一个巴，咔嗒合体变出了什么字？": "v_f98ab75e15b7", "口字旁代表嘴巴与吃喝发声，右边加上巴，就是好听的吧！": "v_05d6d1f57fed", "拼装合体成功！口字旁加一个巴，变出了好听的吧！": "v_e5ae082ca384", "小汽车正在开【一声平平走平路(ˉ)】！这是第几声？": "v_95e0528776fb", "滴滴！声调小汽车在坡道上奔跑，看一看路况：一声平平走平路(ˉ)，选出对应的声调符号吧！": "v_dd463d9c7096", "小汽车正在开【二声加足马力爬陡坡(ˊ)】！这是第几声？": "v_61296b1f8bf9", "滴滴！声调小汽车在坡道上奔跑，看一看路况：二声加足马力爬陡坡(ˊ)，选出对应的声调符号吧！": "v_2b5b050eef05", "小汽车正在开【三声下坡又上坡拐个弯(ˇ)】！这是第几声？": "v_123b8fb9ff85", "滴滴！声调小汽车在坡道上奔跑，看一看路况：三声下坡又上坡拐个弯(ˇ)，选出对应的声调符号吧！": "v_d9849a86f587", "小汽车正在开【四声呼啸冲下山坡(ˋ)】！这是第几声？": "v_45d64d3bc361", "滴滴！声调小汽车在坡道上奔跑，看一看路况：四声呼啸冲下山坡(ˋ)，选出对应的声调符号吧！": "v_ef5779d84674", "看小汽车的坡道路线：平路是一声、往上爬是二声、拐弯是三声、往下冲是四声哦！": "v_2bd116da36c3", "太棒啦！小汽车按照声调跑道前进，这是1声mā（妈妈）！": "v_7e331868d2a2", "má": "v_c962d6942853", "太棒啦！小汽车按照声调跑道前进，这是2声má（小麻雀）！": "v_4859a13883a9", "太棒啦！小汽车按照声调跑道前进，这是3声mǎ（奔跑小马）！": "v_28b8f454deb3", "mà": "v_9aa531470fce", "太棒啦！小汽车按照声调跑道前进，这是4声mà（大声斥责）！": "v_ce4382cfbbd9", "dā": "v_c49cc7535e01", "太棒啦！小汽车按照声调跑道前进，这是1声dā（搭积木）！": "v_81466b34e298", "dá": "v_b3ce4c45d6bd", "太棒啦！小汽车按照声调跑道前进，这是2声dá（回答答对）！": "v_663e38bbbf8d", "dǎ": "v_4f76adc8590a", "太棒啦！小汽车按照声调跑道前进，这是3声dǎ（打羽毛球）！": "v_2f96296981b3", "太棒啦！小汽车按照声调跑道前进，这是4声dà（高高大大）！": "v_50adf5ba15a6", "bā": "v_3b52cd47c585", "太棒啦！小汽车按照声调跑道前进，这是1声bā（八个气球）！": "v_7cabc1908056", "bá": "v_1362a7508bae", "太棒啦！小汽车按照声调跑道前进，这是2声bá（拔大萝卜）！": "v_2547f7ab964b", "bǎ": "v_79806a19ee85", "太棒啦！小汽车按照声调跑道前进，这是3声bǎ（一把小伞）！": "v_eac517d00e5b", "bà": "v_b918ac4e533a", "太棒啦！小汽车按照声调跑道前进，这是4声bà（亲爱爸爸）！": "v_35c4cf2a459d", "yī": "v_6c36e38fb015", "太棒啦！小汽车按照声调跑道前进，这是1声yī（数字第一）！": "v_7eeb60504de5", "yí": "v_50b68b72d468", "太棒啦！小汽车按照声调跑道前进，这是2声yí（阿姨好）！": "v_a4942be8eec5", "yǐ": "v_283b16198c85", "太棒啦！小汽车按照声调跑道前进，这是3声yǐ（一把椅子）！": "v_d3d9cc745cc3", "yì": "v_a4664d16a6e2", "太棒啦！小汽车按照声调跑道前进，这是4声yì（一心一意）！": "v_4d1a482082a9", "小朋友，今天你已经成功打卡啦！明天继续加油哦！": "v_22191f667e0c", "哇！太棒啦！今日打卡成功，获得闪亮大金星和连续打卡徽章！": "v_baa7308d621c", "小朋友，把上面的3个小任务都完成，宝箱就会打开哦！": "v_3787ae68f8a6", "远洋水手报告：前方海面发现神秘微光，新大陆正等待解锁！": "v_c6a155f9b1da", "小朋友，要先把前面的小关卡攻克，才能挑战这里哦！": "v_adb29c337c72", "没关系，再仔细听听题目哦～": "v_78543dbfaac2", "庄园保卫战开始！答对3道复习题，发射魔法光波击退大嘴怪！": "v_99b14c352dcb", "嘀嘀": "v_9f2492f225b6", "没关系，差一点点就对啦！": "v_d96f112ebf45", "仔细观察上面的图案，再试一试别的答案哦！": "v_862f54ab454b", "喵呜~": "v_e6acf9316c79", "哔哔！": "v_b32dc0afb0b6", "喵呜~太厉害啦！聪聪小猫为你竖起大拇指！👍": "v_cc1d08af2f09", "哇塞！一眼就找到正确答案，你真是一个观察小天才！": "v_27660d1101a9", "太棒啦！小猫为你欢呼跳舞，送你一颗闪亮大金星！⭐": "v_8a2d2e6af84f", "哔哔！太聪明啦！你的小脑袋转得比小机器人还快！⚡": "v_4010530c6c25", "恭喜通关！小机器人为你点赞发射满满爱心！💖": "v_5c5ecf42670c", "太神啦！你又解开了一道大挑战，简直是智慧小明星！🌟": "v_9da6f25e0193", "听清题目，选出正确答案哦！": "v_c5c073280540", "第1关挑战：仔细听题目，选出正确答案吧！": "v_c6dc713c7dc8", "第1关探险挑战：听清题目再选择哦！": "v_09bbdc7f9b83", "第2关挑战：仔细听题目，选出正确答案吧！": "v_b036f6b356be", "第2关探险挑战：听清题目再选择哦！": "v_4db7f24192e9", "第3关挑战：仔细听题目，选出正确答案吧！": "v_6a1276f1a0d5", "第3关探险挑战：听清题目再选择哦！": "v_4b042006fcbe", "第4关挑战：仔细听题目，选出正确答案吧！": "v_a2ec882b03d9", "第4关探险挑战：听清题目再选择哦！": "v_2b873546d86b", "第5关挑战：仔细听题目，选出正确答案吧！": "v_093e0c0a09a1", "第5关探险挑战：听清题目再选择哦！": "v_e323e7f3584f", "第6关挑战：仔细听题目，选出正确答案吧！": "v_8abbce172a35", "第6关探险挑战：听清题目再选择哦！": "v_029e3949e766", "第7关挑战：仔细听题目，选出正确答案吧！": "v_da4d644ba5ae", "第7关探险挑战：听清题目再选择哦！": "v_870d66177415", "第8关挑战：仔细听题目，选出正确答案吧！": "v_25585bee6c6c", "第8关探险挑战：听清题目再选择哦！": "v_67c4ab9981d8", "第9关挑战：仔细听题目，选出正确答案吧！": "v_7675eb3651fa", "第9关探险挑战：听清题目再选择哦！": "v_4fd1678e5f9c", "第10关挑战：仔细听题目，选出正确答案吧！": "v_dba85cd4bb5a", "第10关探险挑战：听清题目再选择哦！": "v_3fda5e03034a", "太棒啦！恭喜小朋友全部通关，成功解救【水灵猫咪】！海面上架起了通往下一座海岛的跨海大桥！": "v_1234fce77b6f", "太不可思议啦！恭喜小朋友全部通关，成功解救【水灵猫咪】！五座神兽海岛全部探险成功，你是最棒的海岛大探险家！": "v_cd90af4b40cd", "太棒啦！恭喜小朋友全部通关，成功解救【机灵萌兔】！海面上架起了通往下一座海岛的跨海大桥！": "v_5146a4cabc75", "太不可思议啦！恭喜小朋友全部通关，成功解救【机灵萌兔】！五座神兽海岛全部探险成功，你是最棒的海岛大探险家！": "v_117cedf5a50a", "太棒啦！恭喜小朋友全部通关，成功解救【聪聪小熊】！海面上架起了通往下一座海岛的跨海大桥！": "v_a96f7977585a", "太不可思议啦！恭喜小朋友全部通关，成功解救【聪聪小熊】！五座神兽海岛全部探险成功，你是最棒的海岛大探险家！": "v_2d9adbb04bfb", "太棒啦！恭喜小朋友全部通关，成功解救【憨憨小龙】！海面上架起了通往下一座海岛的跨海大桥！": "v_afd970d018d2", "太不可思议啦！恭喜小朋友全部通关，成功解救【憨憨小龙】！五座神兽海岛全部探险成功，你是最棒的海岛大探险家！": "v_dffa801b259f", "太棒啦！恭喜小朋友全部通关，成功解救【星际小狐】！海面上架起了通往下一座海岛的跨海大桥！": "v_c030a241a706", "太不可思议啦！恭喜小朋友全部通关，成功解救【星际小狐】！五座神兽海岛全部探险成功，你是最棒的海岛大探险家！": "v_b6faccf3a256", "太棒啦！恭喜小朋友全部通关，成功解救【暴龙宝宝】！海面上架起了通往下一座海岛的跨海大桥！": "v_aa57dda00232", "太不可思议啦！恭喜小朋友全部通关，成功解救【暴龙宝宝】！五座神兽海岛全部探险成功，你是最棒的海岛大探险家！": "v_e91908fe3258", "太棒啦！恭喜小朋友全部通关，成功解救【狐狸舰长】！海面上架起了通往下一座海岛的跨海大桥！": "v_0bf430d4b5f9", "太不可思议啦！恭喜小朋友全部通关，成功解救【狐狸舰长】！五座神兽海岛全部探险成功，你是最棒的海岛大探险家！": "v_5ecdb7a2fc4c", "坡": "v_17f4f2d9fe55", "声母得碰到韵母啊，从滑滑梯上滑下来相碰，直呼出来读什么？": "v_bc50d09fb2b4", "得碰上啊，四声向下冲，高高大大、大象的大！": "v_4d7f23145e48", "太棒啦！小汽车按照声调跑道前进，这是3声椅（一把椅子）！": "v_b43fb1aa48b6", "昂": "v_99e781766adc", "鹅": "v_b301be8a79dd", "佛": "v_20c37a06f23b", "5": "v_e4da3b7fbbce", "哥": "v_d8a297a6e40e", "移": "v_072fddcb17ce", "呀": "v_4bdddbd287d5", "八": "v_edf1acd5c657", "木": "v_e0a5e08af3c1", "太棒啦！小汽车按照声调跑道前进，这是3声把（一把小伞）！": "v_19979ea2e48e", "1": "v_c4ca4238a0b9", "也": "v_61faca1caedf", "科": "v_5e0fade5e9c3", "勒": "v_bfd30b6174e3", "摸": "v_919ec9c31fb0", "骂": "v_aefa6b4338a7", "太棒啦！小汽车按照声调跑道前进，这是2声移（阿姨好）！": "v_0f2ad1c0c71b", "亚": "v_5778b09dab3f", "真棒！圆圆嘴巴喔喔喔，公鸡打鸣喔喔啼！": "v_1f84a58126b5", "聪明极了！三声拐弯像个小山谷，奔跑的小马马！": "v_23015df8e6f5", "瓜": "v_cfec36ed99d2", "基": "v_4d3610a64539", "口字旁": "v_6511f3c85bea", "单人旁": "v_eaf5e40d1e95", "太棒啦！小汽车按照声调跑道前进，这是4声意（一心一意）！": "v_70e1136a9c4f", "看小红旗迎风飘展，右上半圆坡坡坡！找一找哪一个是小红旗字母坡呢？": "v_c64d42edf0c8", "太棒啦！张大嘴巴啊啊啊！": "v_4db917544482", "椅": "v_732515816d36", "答": "v_416f5354782e", "直呼拼读成功！得，啊，大，大象的大！拼音城堡通关啦！": "v_ae788b63215b", "讷": "v_8aec90362a09", "乌": "v_23fd0a1ddfa8", "太棒啦！小汽车按照声调跑道前进，这是4声大（高高大大）！": "v_f8ba0f46c52e", "点点头再仰起头：下坡又上坡拐个弯，选小山谷形状的三声马（小马奔跑）！": "v_95151b4a7dd4", "声母小熊波坐在滑梯顶，韵母小鸭啊站在滑梯底，呼哧滑下来碰在一起怎么读？": "v_62ea9b99b818", "3": "v_eccbc87e4b5c", "太棒啦！小汽车按照声调跑道前进，这是1声妈（妈妈）！": "v_694a9696c734", "波": "v_63e4479b69be", "丁": "v_b03a723b48d0", "爬到山顶插上一面小红旗！旗杆一竖在左，红旗半圆在右上！哪一个是坡？": "v_668d65e73098", "太棒啦！小汽车按照声调跑道前进，这是4声爸（亲爱爸爸）！": "v_c04b02a191f8", "太棒啦！左下半圆得得得，小马奔跑哒哒哒！": "v_854b640754a3", "仔细看图上的小女孩，圆圆脸蛋扎着羊角辫，张大嘴巴发出的音是啊哦！": "v_9d123c5a5c0f", "迂": "v_1a06b0493d34", "啊": "v_04c16ff7b157", "小手从高处用力往下一滑：四声从上往下滑，大象的大大！": "v_8baade827e7a", "欺": "v_25e586b4d12b", "把": "v_a37a9be784a4", "马蹄踏踏响，半圆在左下边，右手竖大拇指就是得！": "v_c0c88deed34c", "妈": "v_11148107cdfb", "日字旁": "v_e3478d45b06e", "小汽车开在大马路上，平平整整。一声平平，妈——！选出对应的一声声调符号吧！": "v_6506e579052b", "喝": "v_57df27116d40", "女字旁": "v_7d739fce832c", "哒哒哒！小马蹄印在左边下方，立柱在右边。伸出右手竖起大拇指，这就是字母得哦！": "v_9231fca588f8", "答对啦！小汽车飞快冲下坡，四声从高往下降，高大的大大！": "v_60c8a5c53bfb", "爸": "v_ab10119e3665", "太棒啦！小汽车按照声调跑道前进，这是2声答（回答答对）！": "v_108cb578e6a2", "特": "v_24507b7ad429", "提手旁": "v_d4d25cdfde3b", "衣": "v_0cd16de4acda", "太厉害啦！声母波和韵母啊碰在一起，就是拔萝卜的把！": "v_aa81e70b77f9", "化": "v_d5b2b9099baf", "希": "v_ca182a2ad0b5", "小手指由左下向右上划一条斜线：二声向上扬，白白牙齿的牙！": "v_06aadcb1dd81", "化化字积木": "v_5419d40e89c6", "大公鸡早晨啼叫：喔喔喔，嘴巴拢得圆圆的，选字母喔吧！": "v_1955cdbe610a", "旗杆竖在左边，红旗飘在右上边，右上半圆坡坡坡！": "v_2ec355a6a4a2", "听广播，右下半圆，天线一竖在左边。伸出左手竖起大拇指，这就是字母波哦！": "v_dff79149af48", "打": "v_0e1ceeea4671", "声母得碰到四声啊，快速连读直呼，变出了什么词？": "v_6a3dca9453c4", "马": "v_4e2572e0c729", "眼睛真亮！收音机天线在左，右下半圆波波波，再也不会和得搞混啦！": "v_f13c21172d24", "三点水": "v_a4245b8a02df", "2": "v_c81e728d9d4c", "得": "v_49f12aa61d89", "太棒啦！一声平平走平路，妈妈妈的妈！": "v_24959bacea50", "像一台小收音机拉出天线在左边，圆肚子在右边下方，是听广播的波！": "v_7f39de50e271", "雅": "v_5070603b4647", "真棒！右上半圆坡坡坡，山顶红旗飘呀飘！": "v_54ab59ef2090", "波碰上啊，小兔子拔萝卜的拔！波，啊，把！": "v_78e9cc3029f0", "4": "v_a87ff679a2f3", "草字头嫩草小帽": "v_bc8b8f525b70", "牙": "v_d582052b07a4", "太棒啦！小汽车按照声调跑道前进，这是1声八（八个气球）！": "v_f8592abc403e", "搭": "v_cf73aacca8ca", "太棒啦！小汽车按照声调跑道前进，这是1声衣（数字第一）！": "v_e07b78a2418f", "大": "v_ab18e30c0dc4", "太棒啦！小汽车按照声调跑道前进，这是3声打（打羽毛球）！": "v_aa9ef399add8", "拔": "v_0136d618174d", "伸出小食指平平画一条横线：一声平平高又平，就像小车走平路！选上面有一横的妈！": "v_e14d32474d21", "木字旁": "v_f496828f5cc8", "草字头": "v_bd296ca659eb", "太棒啦！小汽车按照声调跑道前进，这是1声搭（搭积木）！": "v_2602417581a6", "太棒啦！小汽车按照声调跑道前进，这是4声骂（大声斥责）！": "v_ce9b12af5862", "太棒啦！小汽车按照声调跑道前进，这是2声麻（小麻雀）！": "v_83f218349c11", "太棒啦！小汽车按照声调跑道前进，这是2声拔（拔大萝卜）！": "v_30e7273a1a3e", "麻": "v_4430d7daa79f", "意": "v_ace41f4057a3", "喔": "v_39b413579e66", "太棒啦！小汽车按照声调跑道前进，这是3声马（奔跑小马）！": "v_983a3fdbf7ed", "日": "v_3edddd85ac2c", "看，红彤彤的太阳照亮了天空！圆圆的太阳慢慢变成了汉字，日！": "v_e7a795e815a5", "太棒啦！你成功掌握了太阳的日！": "v_40a62be8a7ec", "圆圆太阳挂天上，一竖横折里面藏。": "v_489b215ce3c5", "快戳破写着【日】的彩虹泡泡！": "v_6b0f00dbbcb7", "伸出小手指，跟着发光的小星星写一写，日！": "v_f57ecc2fee2a", "快找出，日！": "v_fb4ccda1fd81", "日出，太阳从东方升起": "v_aa4487702b92", "生日，祝你生日快乐": "v_f5861b4b82d5", "月": "v_e42b99d59954", "夜晚来了，弯弯的月亮挂在星空上，它变成了汉字，月！": "v_436d33a6f316", "好厉害！弯弯的月亮，月字拿下啦！": "v_eae6a0c2468d", "弯弯月亮像小船，夜空里面轻轻晃。": "v_a768e5fe8872", "小动物举牌冒头啦！拍中举着【月】字的小动物！": "v_b1519258c87d", "伸出小手指，跟着发光的小星星写一写，月！": "v_282f8ac56535", "快找出，月！": "v_a96e06fa1d64", "月亮，弯弯的月亮": "v_c410ed1a6d06", "月饼，香甜的月饼": "v_d5f3a41b2063", "水": "v_eab619fba24a", "哗啦啦，清清的小河水一直向前流，变成了汉字，水！": "v_eeb430bc4710", "真棒！哗啦啦的小水滴，水字记牢啦！": "v_ee719f0e668d", "中间一条长长河，两边水花蹦蹦跳。": "v_9ccbeb19ebd6", "小怪兽口渴啦！把写着【水】的卡片拖进它的嘴巴！": "v_dfb73be01909", "伸出小手指，跟着发光的小星星写一写，水！": "v_e59f5fce49be", "快找出，水！": "v_554102b6e58a", "水果，香甜的水果": "v_d58d44ba381f", "喝水，多喝温开水": "v_1ed9c6b7df8a", "火": "v_df3bbd5232a0", "呼呼，温暖的火苗在木柴上跳动，变成了汉字，火！": "v_c29ed4672fae", "太聪明啦！暖暖的火苗，火字学会啦！": "v_bcae5e94bd32", "红红火苗往上跳，一点一撇真热闹。": "v_45cdd411ec47", "翻开魔法卡片，找出【字】和【图】的一对好朋友！": "v_8accc20867bf", "伸出小手指，跟着发光的小星星写一写，火！": "v_7f8ec08f06d4", "快找出，火！": "v_d0249f0e1126", "火山，喷发的大火山": "v_98c588320a13", "火车，呜呜呜开火车": "v_09727a5a8a46", "火焰": "v_7bd210cdadd3", "水滴": "v_af8df3f564db", "太阳": "v_d32b766612e5", "山": "v_86fa9c82d812", "看远处高高的三座山峰，中间最高两边矮，这就是汉字，山！": "v_4cae950d965b", "耶！三座高高峰峰连在一起，山字通关！": "v_f5341d43d8fb", "三座山峰排排站，中间最高耸云端。": "v_b5d675c46ba3", "在美丽的大山风景里，找出藏起来的3个【山】字！": "v_1ca978a3332f", "伸出小手指，跟着发光的小星星写一写，山！": "v_cd1d168ae379", "快找出，山！": "v_b14fcdae73aa", "大山，巍峨的大山": "v_5412b950e03b", "山羊，爱爬山的山羊": "v_a3df2965eada", "一棵大树有树干、树枝和树根，它变成了汉字，木！": "v_215bcfe1e69e", "棒棒哒！挺拔的大树木字记牢啦！": "v_ab5800b54248", "一横树枝向外伸，一竖树干挺得直。": "v_7112438a4520", "戳破写着【木】字的绿色泡泡！": "v_7c6f3fed65ed", "伸出小手指，跟着发光的小星星写一写，木！": "v_3cc8a6704ad9", "快找出，木！": "v_f679af9fbb3d", "木头，结实的木头": "v_ea74c17da1e7", "树木，绿油油的树木": "v_d56af737b0fc", "云": "v_a45fb6bbf291", "软绵绵的白云在蓝天上轻轻飘，变成了汉字，云！": "v_5d940724a862", "太厉害啦！软绵绵的白云，云字学会啦！": "v_90db83599af2", "两横天上飘白云，下面卷起小尾巴。": "v_60e79a6c3e4f", "拍中举着【云】字牌子的小动物！": "v_81a4b29dff8c", "伸出小手指，跟着发光的小星星写一写，云！": "v_fc5e8ba98ce1", "快找出，云！": "v_b134825b2e9e", "白云，软软的白云": "v_7b76508ab92e", "乌云，黑黑的乌云": "v_fc903def8be4", "雨": "v_95433763b346", "乌云飘来，滴答滴答落下小雨点，这就是汉字，雨！": "v_12b7f715649f", "好棒呀！小雨点噼里啪啦，雨字拿下啦！": "v_532ca1cb35fb", "顶上一横是天幕，框里四个小雨点。": "v_bde9fa900b6f", "小青蛙最爱雨天！把【雨】字卡片喂给小青蛙！": "v_cc17cd48bdd1", "伸出小手指，跟着发光的小星星写一写，雨！": "v_9b2743a2c765", "快找出，雨！": "v_45702b1bd325", "雨伞，彩色的小雨伞": "v_3601cac4eda7", "下雨，滴答滴答下雨啦": "v_134a79dcaa32", "石": "v_87cc016a0893", "山崖下面有一块硬邦邦的大石头，变成了汉字，石！": "v_f15db21e1a57", "闪闪发光！硬邦邦的石字掌握啦！": "v_fff888aa0282", "悬崖下面滚石块，方方正正真结实。": "v_0b0595d60405", "翻牌找一找【石、雨、云】和它们的图片好朋友！": "v_3d9003db07b2", "伸出小手指，跟着发光的小星星写一写，石！": "v_58861064d844", "快找出，石！": "v_1aa52de21b82", "石头，硬硬的石头": "v_cfc3b9ca39f7", "宝石，闪闪发光的宝石": "v_f510103a6e0a", "石头": "v_452d1576b0e0", "下雨": "v_060e263e4b22", "白云": "v_5fc6e45d2c54", "土": "v_06da773f5816", "大地上的泥土里长出绿绿的小嫩芽，这就是汉字，土！": "v_e30b0355d4c8", "棒极啦！泥土孕育新生命，土字学会啦！": "v_5b305ef0c0a9", "上面短横下面长，中间竖立像嫩芽。": "v_817f5e0e27e7", "在花园泥土里找出藏起来的3个【土】字！": "v_16fc8f104a2e", "伸出小手指，跟着发光的小星星写一写，土！": "v_33c3d525de50", "快找出，土！": "v_3d2db1c02f14", "泥土，松软的泥土": "v_d5539d0e1174", "土地，神奇的大地": "v_bd2b428e18a8", "明": "v_e647d10f148d", "终极大挑战！太阳【日】和月亮【月】手拉手拼在一起，变成了明亮的，明！": "v_f6a00c71e866", "哇塞！水灵猫咪获救啦，还解锁了第1本有声绘本！": "v_48c11d9f39c5", "左边太阳亮晶晶，右边月亮放光芒，日月合体真明亮！": "v_63b688b79458", "把【日】和【月】拖进魔法合体框，拼出【明】字救出猫咪！": "v_203696824068", "伸出小手指，跟着发光的小星星写一写，明！": "v_161f11da7025", "快找出，明！": "v_7aa6647cce2b", "明亮，亮晶晶的灯光": "v_0a070cd44372", "明天，美好的明天": "v_f8046249dcee", "鸟": "v_cdd7ce48a936", "叽叽喳喳，可爱的小鸟拍着翅膀飞起来啦！这就是汉字，鸟！": "v_ec51cf87eec8", "太棒啦！会唱歌的小鸟字记住啦！": "v_36b531069aa9", "小鸟点点黑眼睛，长长尾巴停树梢。": "v_9126b8c22023", "戳破写着【鸟】字的蓝天泡泡！": "v_79f5230f0eb2", "伸出小手指，跟着发光的小星星写一写，鸟！": "v_d9c3cd3eb488", "快找出，鸟！": "v_89c7a7141597", "小鸟，会唱歌的小鸟": "v_ad2c33b8fe1f", "飞鸟，飞向蓝天的鸟": "v_b96b1027fd4a", "鱼": "v_0857fa4e346f", "小鱼儿摇着尾巴在水里游来游去，变成了汉字，鱼！": "v_1ba7d6261087", "游得真欢！小鱼的鱼字学会啦！": "v_933e4ea1000d", "尖尖鱼头带鳞片，下面一横是大尾。": "v_c5e26a6fb2c7", "快拍中举着【鱼】字牌的小动物！": "v_713cea0f7ad3", "伸出小手指，跟着发光的小星星写一写，鱼！": "v_793f2d20d3f4", "快找出，鱼！": "v_a9eedf539c3a", "小鱼，五彩斑斓的小鱼": "v_b1825ead52fa", "金鱼，吐泡泡的小金鱼": "v_79e4df2c01aa", "哒哒哒，帅气的小骏马在草原上奔跑，这就是汉字，马！": "v_1fc6fb2fbf13", "真棒！飞奔的小骏马，马字拿下啦！": "v_cfcca5922d64", "昂起马头向前跑，一横长长是马背。": "v_637304e8d4e0", "小马饿啦！把写着【马】字的卡片拖给它！": "v_d47ed57803c4", "伸出小手指，跟着发光的小星星写一写，马！": "v_b5d1765c55c7", "快找出，马！": "v_f68207c106d4", "小马，飞快奔跑的小马": "v_e046241223ac", "木马，游乐园旋转木马": "v_9b4c6c5760ab", "牛": "v_a933ef6a9bf8", "哞——！顶着一对大角的小黄牛走过来啦，这就是汉字，牛！": "v_97a2600d4d7b", "牛气冲天！小牛的牛字记牢啦！": "v_b3b1e725bc7e", "两只弯弯大牛角，中间一竖真有力。": "v_febd3b3655f3", "翻牌找出【牛、马、鱼】的动物好朋友！": "v_711481fc5f4c", "伸出小手指，跟着发光的小星星写一写，牛！": "v_d73c5aa75681", "快找出，牛！": "v_15e937b35dba", "牛奶，香浓营养的牛奶": "v_0dbc9404390d", "水牛，爱泡水的大水牛": "v_a02427ccfbc2", "小牛": "v_fc5ae9ce578f", "小马": "v_9e672cf92d12", "小鱼": "v_ab6dcda178ff", "羊": "v_a136f339af8c", "咩咩咩，毛茸茸的小绵羊微笑着跑过来，这就是汉字，羊！": "v_b2b3ccc1342b", "哇塞！咩咩小绵羊，羊字学会啦！": "v_98d5979c8a54", "两只羊角往上翘，三道横线像羊毛。": "v_d0bb5efb8b16", "在青青草地里找出3个【羊】字！": "v_4b1b8f72e56a", "伸出小手指，跟着发光的小星星写一写，羊！": "v_735f1c21a43d", "快找出，羊！": "v_b61425e99f93", "小羊，软绵绵的小羊": "v_bff5dbef507c", "山羊，白胡子的山羊": "v_5a9c39122ff0", "虫": "v_aed372359cb1", "看树叶上有一只圆滚滚的小毛虫正在爬呀爬，这就是汉字，虫！": "v_9d7b43e9bd6a", "太有趣啦！爬爬小毛虫字记住啦！": "v_a4f9cfcf4e78", "圆圆虫头扁扁身，下面拖条小尾巴。": "v_dd1fbd08de98", "戳破写着【虫】字的绿叶泡泡！": "v_ed555aeb6fe1", "伸出小手指，跟着发光的小星星写一写，虫！": "v_b279fee5f9bf", "快找出，虫！": "v_bb735920ded9", "小虫，爱吃树叶的小虫": "v_24dbc15bd369", "萤火虫，会发光的小虫": "v_dccbf4fe1d69", "花": "v_22dbba75b9b0", "春天到，草字头戴在【化】字头顶，开出了香喷喷的，花！": "v_14f6a4d47ae4", "真漂亮！上下结构的花字拼装成功！": "v_1604c3bbc5cd", "化字头顶戴绿帽，草字头下开鲜花。": "v_e189a89c5be4", "把【艹】戴在【化】字头顶，拼出盛开的【花】！": "v_4db8e4857058", "伸出小手指，跟着发光的小星星写一写，花！": "v_2363b7f4e3d3", "快找出，花！": "v_607d4534ee5d", "鲜花，五颜六色的鲜花": "v_005f54c90dd2", "花朵，美丽盛开的花朵": "v_ea13e8c09b99", "草": "v_7d3cfe8c4ecb", "早晨太阳升起，草字头戴在【早】字头顶，冒出绿油油的，草！": "v_2db5f2b845d8", "太棒啦！绿油油的草字学会啦！": "v_440bf61acb60", "草字头下是早字，太阳升起草发芽。": "v_0363669791f2", "在草地上拍中举着【草】字的小动物！": "v_a20c90130faa", "伸出小手指，跟着发光的小星星写一写，草！": "v_508bec3eef46", "快找出，草！": "v_70939a30e924", "青草，绿油油的青草": "v_325e45283bc4", "草莓，酸酸甜甜的大草莓": "v_f15a071e5d41", "果": "v_2bbb3b39928f", "大树【木】上面结出了红彤彤的大苹果，这就是汉字，果！": "v_86644bd7d616", "甜滋滋！水果的果字记牢啦！": "v_714bda9928cf", "大树上面结圆果，日字坐在木字顶。": "v_f1f5aac4c825", "翻开卡牌，配对【花、草、果】！": "v_72287a8d0d54", "伸出小手指，跟着发光的小星星写一写，果！": "v_e6ac0bb14548", "快找出，果！": "v_7dc24085ff1a", "苹果，脆甜的大苹果": "v_b3c9ce118305", "果汁，好喝的橙子果汁": "v_3c4896832a0a", "鲜花": "v_772b3c990e2b", "青草": "v_b146fc1a1531", "苹果": "v_e6803e21b9c6", "藤蔓底下挂着一个又圆又甜的大西瓜，这就是汉字，瓜！": "v_895b7dcce11f", "太甜啦！大西瓜的瓜字学会啦！": "v_bcc179241cff", "绿绿藤蔓绕两边，中间挂着大甜瓜。": "v_4d754614aa82", "在蔬果园里找出藏起来的3个【瓜】字！": "v_f91cac4fd220", "伸出小手指，跟着发光的小星星写一写，瓜！": "v_3adc0887b572", "快找出，瓜！": "v_6bdfd7d1f33c", "西瓜，冰凉解渴的大西瓜": "v_483f505cb705", "南瓜，黄澄澄的大南瓜": "v_2e6faeebc12f", "池": "v_da6a42d24ad2", "终极大挑战！左边三点水【氵】和右边【也】咔嗒拼在一起，变成了清清小水池的，池！": "v_bfc5bebdd652", "太棒啦！机灵萌兔获救，还解锁了第2本有声绘本！": "v_ae9f32ab4e5e", "三点水加也，水池里面鸭子游。": "v_c80339832610", "把【氵】和【也】拖进合体框，拼出【池】字救出萌兔！": "v_31a1081d60e1", "伸出小手指，跟着发光的小星星写一写，池！": "v_7abcc382869c", "快找出，池！": "v_7146ef6e3800", "水池，清清的小水池": "v_cd1a12143d72", "池塘，小鸭子游的池塘": "v_f81d483c1871", "人": "v_465afe3c1185", "两笔互相靠在一起站得稳稳的，这就是汉字，人！": "v_944d37d321a1", "一撇一捺，顶天立地的人字学会啦！": "v_6d53dd1a0c3a", "一撇一捺相互撑，顶天立地好小朋友。": "v_c5fb1453e146", "戳破写着【人】字的彩虹泡泡！": "v_766927fdb8b6", "伸出小手指，跟着发光的小星星写一写，人！": "v_555dc4772f52", "快找出，人！": "v_36d8d07d5eda", "大人，爸爸妈妈是大人": "v_03ccca04e8a2", "好人，乐于助人的好人": "v_b1fd3fbd8732", "口": "v_c9417574314d", "张开圆圆的小嘴巴唱歌吃东西，它变成了方方正正的汉字，口！": "v_ef2afc3307c3", "真可爱！小嘴巴口字掌握啦！": "v_429f9c8f7950", "四四方方像嘴巴，吃饭唱歌都靠它。": "v_660fd5c6bdc9", "拍中举着【口】字牌的小动物！": "v_fa7f165a2626", "伸出小手指，跟着发光的小星星写一写，口！": "v_cb52a3f31374", "快找出，口！": "v_5f9392977d92", "口袋，装满宝贝的口袋": "v_f99e35ed486e", "出口，安全出口": "v_44b287a2bfa9", "目": "v_4064560fbd2f", "亮晶晶的大眼睛竖起来，变成了汉字，目！目就是眼睛！": "v_e06ffdc3939b", "火眼金睛！目和日分得清清楚楚！": "v_b5408002c01a", "两横隔开黑眼珠，比日多出一道横。": "v_3df06dc7d8a4", "注意区分【目】和【日】！把两横的【目】拖进小怪兽嘴里！": "v_ec76fafe266c", "伸出小手指，跟着发光的小星星写一写，目！": "v_eedae15c03cb", "快找出，目！": "v_dce1cdaaefa2", "目光，亮晶晶的目光": "v_baf590e6676c", "题目，有趣的益智题目": "v_e2fa35af09d9", "耳": "v_78e4f46b19a7", "竖起小耳朵仔细听，风儿吹过树叶沙沙响！这就是汉字，耳！": "v_4e18a5ec9d1a", "真棒！小耳朵耳字记住啦！": "v_532960828e9c", "外框弯弯像耳廓，里面听声真灵敏。": "v_2f023cc09ef2", "翻牌配对【耳、目、口】三个好朋友！": "v_0f3a376cb02b", "伸出小手指，跟着发光的小星星写一写，耳！": "v_2c4e51c29deb", "快找出，耳！": "v_acf3074d6311", "耳朵，灵敏的小耳朵": "v_b1504fc3b606", "耳机，听音乐的小耳机": "v_3b2a42bbae67", "耳朵": "v_62507462c9a2", "眼睛": "v_946f5c8c6903", "嘴巴": "v_8c69df4cf1bb", "手": "v_3c7d183f1b71", "伸出你的小手掌拍一拍！五根手指变成了汉字，手！": "v_c16da6d8c162", "击掌庆祝！小手的手字学会啦！": "v_88c17730e8de", "五根手指张开来，画画拍球全靠它。": "v_310212401ab9", "在魔法森林里找出3个【手】字！": "v_675414e3216e", "伸出小手指，跟着发光的小星星写一写，手！": "v_fde241cdcb79", "快找出，手！": "v_ae5d36e7ffdb", "小手，灵巧干净的小手": "v_6b0a932ff2a8", "拍手，开心地拍拍手": "v_bb32d5ae4380", "足": "v_fbb4674dab3f", "伸出有力的小脚丫踢足球！脚丫变成了汉字，足！": "v_0ab11241133e", "进球啦！小脚丫足字拿下啦！": "v_b7e669f0c488", "口字头下踩地板，踢球跑步真带劲。": "v_3eddbc195fbc", "戳破写着【足】字的运动泡泡！": "v_69200779d6df", "伸出小手指，跟着发光的小星星写一写，足！": "v_6dca09e79b43", "快找出，足！": "v_b4b5ffb8cd13", "足球，快乐踢足球": "v_7bea016e3d17", "手足，像好兄弟一样": "v_cef68e9d76a6", "小朋友张开双臂喊好大呀，这就是汉字，大！": "v_adc6392c04de", "好大好棒！大字学会啦！": "v_7964807092f3", "人字伸开长手臂，好像大象真威风。": "v_21976aaf0f91", "拍中举着【大】字牌的小动物！": "v_6ea76f821417", "伸出小手指，跟着发光的小星星写一写，大！": "v_d862cf0274a4", "快找出，大！": "v_619d574bfcc1", "大象，鼻子长长的大象": "v_53f4a4e23c10", "大家，大家一起玩": "v_846d936b4b71", "小": "v_391b8fa9c747", "大大和大象做朋友，小小和小蚂蚁做朋友，这就是汉字，小！": "v_d8e3fb13e5d6", "大和小这对反义词你全学会啦！": "v_907917db30fd", "一竖钩加两边点，像只小巧玲珑雀。": "v_51fd0b63e55b", "翻牌配对【大、小、足】！": "v_8f439e289a25", "伸出小手指，跟着发光的小星星写一写，小！": "v_a6efd0b16984", "快找出，小！": "v_0e59251f2bee", "小草，嫩绿的小草": "v_04093a8caef6", "小心，走路要小心": "v_98a989ac567e", "大象": "v_e33d101cae2f", "蚂蚁": "v_c575e7766c5e", "足球": "v_ed05233ac827", "看": "v_9302446f9b75", "把【手】搭在眼睛【目】的上面遮太阳往远处瞧，合体变成了，看！": "v_cac36b3c18a7", "观察力满分！手目合体看字通关！": "v_4366449bc136", "把手搭在眼睛上，眺望远方看一看。": "v_a75b42ae4930", "把【手】放在【目】上面，拼出【看】字！": "v_8aabbb5a5897", "伸出小手指，跟着发光的小星星写一写，看！": "v_f77e3f63b757", "快找出，看！": "v_3d4e1f1c271e", "看书，专心看绘本": "v_be327948b9db", "看见，看见彩虹啦": "v_ebd6e3e10f92", "左边小手提手旁【扌】，右边【丁】字积木，合体变成了拍打的，打！": "v_b712aebd2658", "动作真帅！提手旁的打字学会啦！": "v_9bc5496ce5d6", "提手旁加丁字旁，拍球打鼓用双手。": "v_66c931df36d6", "在运动场里找出3个【打】字！": "v_faa3ae5fd3a9", "伸出小手指，跟着发光的小星星写一写，打！": "v_4f2cf7a3d56d", "快找出，打！": "v_e26a42ed914c", "打球，快乐打羽毛球": "v_a51bc35cacd4", "打电话，给奶奶打电话": "v_05aa6e1d802b", "林": "v_70c4b42ab0e3", "终极大挑战！左边一棵【木】，右边一棵【木】，双木并排变成茂密的树，林！": "v_491c666f4304", "耶！聪聪小熊得救啦，还解锁了第3本有声绘本！": "v_ad062a4ae645", "一棵大树叫做木，两棵大树手拉手成树林。": "v_2407193344bd", "把两棵【木】拖进合体框，变出【林】字救出小熊！": "v_ab2eafee0ee9", "伸出小手指，跟着发光的小星星写一写，林！": "v_17d1563215b5", "快找出，林！": "v_5d7284295b54", "树林，绿意盎然的树林": "v_14bc05dab125", "林子，小鸟住的林子": "v_fbcb50a9a1c6", "圆圆脸蛋羊角辫，张大嘴巴，发的音就是，啊！": "v_ed2178f4aa71", "发音太标准啦！张大嘴巴，啊！": "v_da3a0fbda3d7", "圆圆脸蛋羊角辫，张大嘴巴啊——啊——啊。": "v_51983ced66d0", "快戳破写着单韵母【a】的泡泡！": "v_3d43855d4eb7", "伸出小手指，跟着发光的小星星写一写，a！": "v_360c92288634", "快找出，a！": "v_21dd27e5bf5c", "阿姨，微笑的阿姨": "v_bc5bb14f5681", "啊哈，开心大笑啊哈": "v_66f8ccd2da6f", "大公鸡清早啼叫，嘴巴拢得圆圆的，发的音就是，喔！": "v_bc0aaccc9e0c", "圆圆嘴巴真标准！喔！": "v_379d6523d838", "太阳出来公鸡叫，嘴巴圆圆喔——喔——喔。": "v_7dd65fdc1b40", "拍中举着【o】字牌的小动物！": "v_d085c776f001", "伸出小手指，跟着发光的小星星写一写，o！": "v_af0faa994a7d", "快找出，o！": "v_1589bb967bda", "喔喔啼，大公鸡喔喔啼": "v_0edb1ca5c1db", "圆形，像圆圈一样的形状": "v_eee70f71dda3", "白鹅浮绿水，水中倒影像字母，嘴巴扁扁微笑，发的音就是，鹅！": "v_8dbc1c10977a", "三个单韵母全拿下！太厉害啦！": "v_d9ece4e02706", "清清池塘一只鹅，水中倒影扁扁嘴。": "v_63520f95ec03", "翻牌配对【a、o、e】三个单韵母！": "v_4a0cca2da9d3", "伸出小手指，跟着发光的小星星写一写，e！": "v_2b9c07c54f6a", "快找出，e！": "v_dbff893e31c3", "白鹅，美丽的白鹅": "v_2b9ae0c3af2c", "饿了，小肚子饿了": "v_92c5fabdcfa7", "张嘴": "v_ee17634dfd0d", "圆嘴": "v_d27c1e717694", "白鹅": "v_711be642d8ed", "嘀嘀！小汽车开上平坦大马路，一声平平，妈——！": "v_ef06516f1530", "开得真稳！一声平平，妈妈的妈！": "v_b24cbb5d64cd", "一声平平高又平，小车平路飞奔跑。": "v_802825f7110e", "按住油门开过平平大马路，冲向终点旗！": "v_e5d8e9ef2f38", "伸出小手指，跟着发光的小星星写一写，妈！": "v_a82075c52cf4", "快找出，妈！": "v_89fd40d18c45", "妈妈，最爱的妈妈": "v_3c4d4702a312", "一声平平高又平": "v_14f6d45d307c", "加油门！小汽车由山脚向山顶爬陡坡，二声向上扬，牙！": "v_77799dfe894d", "爬上山顶啦！二声向上扬，牙齿的牙！": "v_483cdecfae1d", "二声加足马力冲，从低到高向上扬。": "v_9e258b7f6420", "二声向上爬陡坡！快戳破写着二声【牙】的泡泡！": "v_24ee5f9bec45", "伸出小手指，跟着发光的小星星写一写，牙！": "v_00497ff973bd", "快找出，牙！": "v_f359980408c1", "牙齿，白白净净的小牙齿": "v_aad0a8505137", "二声向上爬陡坡": "v_bd99a4503e6c", "看小汽车冲进小山谷，又拐个弯爬上去，三声拐弯，马！": "v_4ffe7963bbea", "拐弯漂移满分！三声拐个弯，小马的马！": "v_de5356ed9909", "三声下坡又上坡，像个摇篮拐个弯。": "v_42676111fdde", "按住油门滑进山谷再拐上来，听三声变化！": "v_cf9da1697358", "小马，哒哒奔跑的小马": "v_575fa2728ca4", "三声下坡又上坡": "v_83e5b09c1055", "嗖的一下从山顶冲到底！四声干脆利落往下降，大！": "v_77713c812571", "四声车神诞生啦！高高大大的大！": "v_fb5ec638966f", "四声从高往下滑，速度飞快像滑梯。": "v_2a18912ec3d1", "翻牌把【四声拼音】和它们的【坡道箭头】配成一对！": "v_5fca63210d65", "大象，高高大大的大象": "v_4f4ade2ff337", "四声俯冲下山坡": "v_8087ec353164", "一声平": "v_9980fc8924df", "二声扬": "v_3d6297a3c28e", "四声降": "v_d35ec76a6c3c", "小收音机天线在左边，圆肚子在右下方，就是听广播的，波！伸出左手竖大拇指！": "v_085053eaf535", "眼力超群！再也不会把b和得搞混啦！": "v_ebc794b89ea8", "右下半圆波波波，左下半圆得得得。": "v_0bcc6473f7a9", "分辨清楚b和d！找出3个右下半圆的【b】！": "v_b281decb7d34", "伸出小手指，跟着发光的小星星写一写，b！": "v_fb1b9bf1aaa0", "快找出，b！": "v_8f2addf47ea7", "右下半圆，波波波": "v_83731b4ed9d1", "左下半圆，得得得": "v_b52e33aabe80", "山顶插小红旗，旗杆一竖在左，半圆红旗飘在右上，就是字母，坡！": "v_cb332ebd9bdc", "太赞啦！b/d/p/q四胞胎全部识别大师！": "v_d41a8749944e", "右上半圆坡坡坡，左上半圆欺欺欺。": "v_c92104d620ba", "拍中举着小红旗【p】字的小动物！别拍错q哦！": "v_37fd808824ff", "伸出小手指，跟着发光的小星星写一写，p！": "v_622f32f19f6e", "快找出，p！": "v_56684f621f53", "右上半圆，坡坡坡": "v_596f3d91b260", "左上半圆，欺欺欺": "v_1c433424430d", "声母波和韵母啊从滑滑梯上相碰，快速连读，拔萝卜的，把！": "v_1be184a7dc54", "直呼拼读成功！波，啊，把！": "v_0e12b545a472", "前音轻短后音重，两音相碰猛一碰！": "v_bf87a2c59bfb", "b和啊猛一碰读什么？戳破写着【把】的泡泡！": "v_28946638ce87", "伸出小手指，跟着发光的小星星写一写，把！": "v_bfaddb9e3ef2", "快找出，把！": "v_569e755f7eeb", "拔萝卜，小兔子拔萝卜": "v_7896220b7edc", "一把伞，彩虹小雨伞": "v_718ff7427bb6", "恐龙岛总决赛！声母得和四声啊猛一碰，变成高高大大的，大！救出憨憨小龙！": "v_5f39959fbd85", "太厉害啦！憨憨小龙获救，解锁第4本有声绘本！": "v_64ce600b107c", "声母得碰四声啊，呼啸直呼大象大！": "v_19212ddfe5bb", "把【d】和【啊】拖在一起猛一碰，拼出【大】救出小龙！": "v_bbfa5f2397a2", "伸出小手指，跟着发光的小星星写一写，d！": "v_ad1a912020fc", "快找出，d！": "v_5497c98921b0", "大恐龙，可爱的憨憨小龙": "v_3ddbe80ffc01", "大大象，力气好大呀": "v_ce4d022b354e", "数一数盘子里的红草莓，一共正好有3颗！我们来喂小怪兽吃草莓吧！": "v_49a8d6f701a0", "数得太准确啦！正好3颗草莓！": "v_d0701d2a7305", "伸出手指点一点，一颗两颗三颗整。": "v_6f978705a4c5", "星际小狐想吃正好3颗草莓！把3颗草莓拖进它的碗里！": "v_7e7a28a2a01e", "伸出小手指，跟着发光的小星星写一写，3！": "v_6a54201ceb37", "快找出，3！": "v_215ec84c4eb3", "一二三，正好三颗草莓": "v_7cc15f5ac372", "一二三，三只可爱小黄鸭": "v_b04b4539067a", "欢迎来到数字星系！数字5就像一只可爱的小钩子，伸出一整只小手就是5！": "v_20a0f22509f1", "棒棒哒！数字5记牢啦！": "v_7a6f39366e77", "1像铅笔细又长，2像小鸭水上漂，5像秤钩真好玩。": "v_4e62640f8942", "快戳破写着数字【5】的星空泡泡！": "v_8c7a1c0822b5", "伸出小手指，跟着发光的小星星写一写，5！": "v_23d9bd50e516", "快找出，5！": "v_3401846e3407", "一二三四五，五颗亮星星": "v_04c5705d0214", "一只小手有五根手指": "v_da075e701573", "红苹果有5个，香蕉有3根，比一比哪边水果更多呢？": "v_68908b724a85", "数感真棒！比多少一眼看穿！": "v_652508e83669", "一一对齐比一比，谁多谁少一眼明。": "v_73ef916d124d", "翻牌把【数字】和对应的【数量】配成一对！": "v_3244d09ed083", "伸出小手指，跟着发光的小星星写一写，4！": "v_5afd7722d23e", "快找出，4！": "v_e00a360390cf", "五个苹果比三根香蕉多": "v_f843dd799b31", "四根香脆胡萝卜": "v_0350a9c468d0", "2个": "v_7e8705d3e965", "3根": "v_0ae011ae2f06", "4颗": "v_a6cfc60cd198", "嘟嘟嘟！数字小火车来啦，2和4的中间坐着哪个好邻居数字？": "v_d34398c1f761", "好邻居数字配对成功！": "v_f35cc460a419", "好邻居排排坐，二三四紧挨着。": "v_3040bfc3e161", "【2、？、4】谁应该坐在中间？拍中举着【3】的小动物！": "v_57a61dcf5771", "伸出小手指，跟着发光的小星星写一写，2！": "v_a2672d9ffa1f", "快找出，2！": "v_1b0a5b431914", "二和三是好邻居": "v_1d9736ef900f", "三和四也是好邻居": "v_ae764ed44041", "看火车规律：红花、黄花、红花，问号车厢应该放什么花？": "v_31c0f3dcc41a", "火眼金睛！规律小火车顺利开动！": "v_afb8eae8b277", "红黄红黄有规律，下一节车厢一眼猜！": "v_f6d76df1d26d", "规律是红花、黄花、红花！把【🌼黄花】拖进下一节车厢！": "v_0ea7eaa5c4c2", "伸出小手指，跟着发光的小星星写一写，1！": "v_4b4c84f2abe0", "快找出，1！": "v_867318c9db99", "一红一黄交替排": "v_ce8a0e54bbe1", "小侦探最爱找规律": "v_3e824288c371", "一共有5个彩色气球，左手拿着2个，右手拿着几个呢？": "v_6ce17ba000a8", "太聪明啦！5的分解轻松拿下！": "v_8e01253ff72a", "五个气球分两手，左手2个右手3个。": "v_d65ddfd17635", "5分成2和几？在星空里找出3个答案【3】！": "v_4a77c2528b75", "五可以分成二和三": "v_d8135840556e", "五也可以分成一和四": "v_e1f5e503dacc", "盘子里有5个香甜大桃子，小猴吃掉了2个，还剩下几个呢？": "v_8c7e2dc67cc0", "减法思维棒棒哒！5减2等于3！": "v_29d5ab4e9663", "5个大桃吃掉2个，数数还剩几个桃？": "v_a37cee60f4e4", "5减2等于几？戳破写着答案【3】的泡泡！": "v_fbf31cba8c17", "五个吃掉两个还剩三个": "v_dbbaf3b85440", "吃掉东西就是减法": "v_c24a18a98f03", "小猪存钱罐要存满10枚金币，现在已有7枚，快拖进3枚凑成10！": "v_e9cabe0c9f4b", "凑十法启蒙成功！你已经学会小学绝招啦！": "v_5d4ed66be415", "七三手拉手凑成十，存钱罐里叮当响！": "v_c1d394d2bef7", "存钱罐已有7枚金币，还差几枚凑满10枚？拍中【3】！": "v_c232cbfdeec9", "七和三做朋友凑成十": "v_76445f81e1ca", "一九一九好朋友，三七真亲密": "v_6e3759b79542", "快看倾斜的天平！左边5块积木，右边只有3块，拖积木放上右盘让它平衡！": "v_a1a498c78577", "天平稳稳平衡啦！小小科学家太棒啦！": "v_7d4a329f26d0", "左边5块右边3块，放几块才能一样平？": "v_b59050ebcf48", "把积木拖到右边秤盘，让倾斜的天平稳稳变平！": "v_1beef9978201", "右边放两块，两边一样重": "v_b557457f07f2", "这是神奇的等式魔法": "v_3196c949c369", "动动小脑筋！1只小猴和2只松鼠一样重，那2只小猴等于几只松鼠呢？": "v_291abc8960b8", "天才小神童！等量代换思维满分！": "v_99638c86eda3", "一只小猴换两只松鼠，两只小猴换几只？": "v_7e0852421603", "2只小猴等于几只松鼠？拍中举着【4】的小动物！": "v_fe2cf90f6c56", "一只小猴等于两只小松鼠": "v_ff8d9f776c6e", "两加二等于四只小松鼠": "v_d90908018c58", "红": "v_d088e65280dd", "五岛终极大挑战！注意看下面这个蓝字是用什么颜色画笔画出来的？找出真正的画笔颜色！": "v_3e13ebea5f95", "太不可思议啦！星际小狐获救，五座海岛全部大通关！": "v_1d3a221b9e4c", "不看字面看颜色，火眼金睛赢皇冠！": "v_18b9959ce3c7", "这个大字写着蓝，但颜色是红的！快点击3个真正的【红色🔴】圆球救出小狐！": "v_773763d4a108", "伸出小手指，跟着发光的小星星写一写，红！": "v_0fa266b20833", "快找出，红！": "v_5c6c8009a798", "左右脑一起配合超级聪明": "v_46498df495d5", "五座神兽海岛全部征服": "v_f2ab76b15edf", "日出东方，暖暖的阳光洒在山上和云上。": "v_9fe81201e841", "天上下起小雨，清清的水绕着大石头和树木流淌。": "v_37883a69575d", "夜里弯弯的月亮升起，我们在土地上点起暖暖的火。": "v_f25f8418c886", "日加月就是明亮！水灵猫咪开心啦！": "v_4291fc0971c2", "天上飞着小鸟，水里游着小鱼，草地跑着小马。": "v_d4853da50c2d", "牛和羊在吃嫩嫩的草，小虫在叶子上爬。": "v_2c10a032d6af", "花园开满鲜花，树上结满香果，地上滚着大西瓜。": "v_cce608fce56e", "大家跳进清凉的水池玩水，机灵萌兔真高兴！": "v_2a2c890c8abd", "人有亮亮的目，灵灵的耳，还有会笑的小口。": "v_5de5a7ce1903", "拍拍小手，迈开小足，我们一起去森林探险！": "v_dc7a48273c38", "大象真大，蚂蚁真小，用手搭眼往远看！": "v_32ad4ad6e24f", "一起打球欢笑在茂密的树林里，小熊送来大蜜罐！": "v_6f4677756f9d", "小恐龙喊声调：张嘴啊，圆嘴喔，微笑鹅！": "v_1963f6fe8c96", "一声平妈，二声爬牙，三声拐马，四声冲大！": "v_a35472a349fa", "认清路标：波像收音机，得像马蹄，坡是红旗！": "v_b6e20da3b61b", "两音猛一碰！把和大冲过终点，恐龙冠军诞生！": "v_f13060f7f2ae", "小狐狸数星星：一、二、三、四、五！": "v_c5ee001fb442", "小火车开过银河，好邻居数字排得整整齐齐！": "v_3c0516bd0a35", "五分成二和三，七和三凑成十，天平两边一样平！": "v_8b77452291ba", "恭喜你征服全部五座神兽海岛！你是最闪亮的小探险家！": "v_38d5a22bf494", "嗨！点发光的小帆船，一起登岛学汉字玩游戏吧！": "v_c9970ec8cdc2", "每通关一座海岛，就能解锁一本有声小绘本哦！": "v_485d07bdd6dc", "点下面的【萌宠装扮】，可以把星星换成彩虹和城堡！": "v_476a288a2724", "去打败【怪兽复习】，能拿到稀有特级进化大餐！": "v_74f4ede08563", "小眼睛该休息啦！看看远方的绿树，喝一口温水再回来玩吧！": "v_140bfd9030a2", "声音已经打开啦！": "v_1a12e568244b", "先玩一玩小游戏，再去写字哦！": "v_6538bdca600f", "通关前面的海岛，或者请家长打开自由探索模式就能登岛啦！": "v_10258fb1453b", "先攻克前面的小关卡，就能挑战这里啦！": "v_02c0f7e8bbba", "通关对应的海岛，就能解锁这本有声绘本啦！": "v_0c3048a0d226", "通关本岛所有小关卡，就能解锁这本有声绘本啦！": "v_04cc45fb2299", "恭喜你读完整本绘本，获得五颗闪亮大星星！": "v_4137e10b3cc4", "去海岛闯关完成这节课，就能收集这张闪卡啦！": "v_5688f562acba", "先去海岛救出这位萌宠伙伴吧！": "v_d94c8b4e8cd8", "哇！开启今日大宝箱，获得星星和特级大餐！": "v_888529eff7b2", "怪兽复习战开始！看清题目发射魔法炮弹！": "v_cc8cd059085e", "太棒啦！大嘴怪被打跑啦，送你一份特级进化大餐！": "v_d0e43004b4c2", "没关系，再仔细找找哦！": "v_75c633110ab4", "今天已经领过宝箱啦，明天再来哦！": "v_03d4b682b5ee"};
 window.VOICE_B64_MAP = null;
 </script>
@@ -11052,57 +11246,52 @@ window.soundEngine = new SoundEngine();
   function renderInteractiveSceneSvg(lesson) {
     const id = (lesson && lesson.id) || '';
     const scenes = {
-      // ===== 岛1：自然象形（11课手绘精绘） =====
+      // ===== 岛1：自然象形（11课手绘精绘，透底融合无边框） =====
       hz_ri: `
-        <rect class="sc-sky-bright" width="360" height="220" fill="#334155"/>
         <g class="sc-sun-rise">
-          <circle cx="180" cy="148" r="56" fill="#fef08a" opacity="0.35"/>
-          <g stroke="#fb923c" stroke-width="5" stroke-linecap="round">
-            <line x1="180" y1="78" x2="180" y2="90"/><line x1="180" y1="206" x2="180" y2="216"/>
-            <line x1="112" y1="148" x2="124" y2="148"/><line x1="236" y1="148" x2="248" y2="148"/>
-            <line x1="132" y1="100" x2="140" y2="108"/><line x1="220" y1="108" x2="228" y2="100"/>
+          <circle cx="180" cy="142" r="64" fill="#fef08a" opacity="0.38"/>
+          <g stroke="#fb923c" stroke-width="5.5" stroke-linecap="round">
+            <line x1="180" y1="68" x2="180" y2="82"/><line x1="180" y1="202" x2="180" y2="212"/>
+            <line x1="108" y1="142" x2="122" y2="142"/><line x1="238" y1="142" x2="252" y2="142"/>
+            <line x1="128" y1="92" x2="138" y2="102"/><line x1="222" y1="102" x2="232" y2="92"/>
           </g>
-          <circle cx="180" cy="148" r="36" fill="#facc15" stroke="#f59e0b" stroke-width="4"/>
-          <circle cx="168" cy="144" r="4" fill="#92400e"/><circle cx="192" cy="144" r="4" fill="#92400e"/>
-          <path d="M168 158 Q180 168 192 158" fill="none" stroke="#92400e" stroke-width="3.5" stroke-linecap="round"/>
+          <circle cx="180" cy="142" r="38" fill="#facc15" stroke="#f59e0b" stroke-width="4"/>
+          <circle cx="167" cy="138" r="4.2" fill="#92400e"/><circle cx="193" cy="138" r="4.2" fill="#92400e"/>
+          <path d="M167 153 Q180 164 193 153" fill="none" stroke="#92400e" stroke-width="3.5" stroke-linecap="round"/>
         </g>
-        <path d="M0 175 L82 118 L156 175 Z" fill="#15803d"/>
-        <path d="M196 175 L280 110 L360 175 Z" fill="#16a34a"/>
-        <path d="M0 166 Q180 148 360 166 L360 220 L0 220 Z" fill="#22c55e"/>
-        <circle class="sc-badge-pop d2" cx="62" cy="186" r="6" fill="#f472b6"/><circle class="sc-badge-pop d3" cx="298" cy="186" r="6" fill="#fde047"/>`,
+        <path d="M44 186 L108 122 L168 186 Z" fill="#15803d" stroke="#166534" stroke-width="2" stroke-linejoin="round"/>
+        <path d="M192 186 L264 114 L322 186 Z" fill="#16a34a" stroke="#15803d" stroke-width="2" stroke-linejoin="round"/>
+        <ellipse cx="180" cy="188" rx="154" ry="22" fill="#22c55e" stroke="#ffffff" stroke-width="3" stroke-opacity="0.75"/>
+        <circle class="sc-badge-pop d2" cx="78" cy="186" r="6" fill="#f472b6"/><circle class="sc-badge-pop d3" cx="282" cy="186" r="6" fill="#fde047"/>`,
 
       hz_yue: `
-        <rect width="360" height="220" fill="#0f172a"/>
-        <circle class="sc-star-pop d1" cx="56" cy="48" r="5" fill="#fef08a"/>
-        <text class="sc-star-pop d2" x="88" y="88" font-size="20">⭐</text>
-        <text class="sc-star-pop d3" x="148" y="38" font-size="16">✨</text>
-        <text class="sc-star-pop d4" x="266" y="64" font-size="24">⭐</text>
-        <text class="sc-star-pop d5" x="304" y="122" font-size="18">✨</text>
-        <text class="sc-star-pop d2" x="44" y="138" font-size="16">🌟</text>
+        <circle class="sc-star-pop d1" cx="56" cy="54" r="6" fill="#fef08a"/>
+        <text class="sc-star-pop d2" x="88" y="92" font-size="22">⭐</text>
+        <text class="sc-star-pop d3" x="148" y="42" font-size="18">✨</text>
+        <text class="sc-star-pop d4" x="262" y="68" font-size="26">⭐</text>
+        <text class="sc-star-pop d5" x="298" y="128" font-size="20">✨</text>
+        <text class="sc-star-pop d2" x="48" y="142" font-size="18">🌟</text>
         <g class="sc-moon-rock">
-          <path d="M214 52 C142 52 128 148 214 166 C162 152 162 72 214 52 Z" fill="#fde047" stroke="#facc15" stroke-width="3"/>
-          <circle cx="176" cy="108" r="3.5" fill="#92400e"/>
-          <path d="M172 119 Q180 125 186 118" fill="none" stroke="#92400e" stroke-width="2.5" stroke-linecap="round"/>
+          <circle cx="180" cy="112" r="74" fill="#fef08a" opacity="0.16"/>
+          <path d="M214 50 C138 50 122 152 214 170 C158 156 158 70 214 50 Z" fill="#fde047" stroke="#f59e0b" stroke-width="3.5" stroke-linejoin="round"/>
+          <circle cx="175" cy="110" r="3.8" fill="#92400e"/>
+          <path d="M170 121 Q179 128 186 120" fill="none" stroke="#92400e" stroke-width="2.6" stroke-linecap="round"/>
         </g>
-        <path d="M0 192 Q90 176 180 192 T360 192 L360 220 L0 220 Z" fill="#1e3a8a"/>
-        <path d="M0 202 Q90 190 180 202 T360 202 L360 220 L0 220 Z" fill="#2563eb" opacity="0.55"/>`,
+        <ellipse cx="180" cy="192" rx="146" ry="18" fill="#38bdf8" opacity="0.45"/>
+        <path d="M74 192 Q126 180 180 192 T286 192" fill="none" stroke="#fef9c3" stroke-width="3" stroke-linecap="round" opacity="0.7"/>`,
 
-      // 核心精绘：【水】—— 清晰可见的蓝色小水壶 + 3株待浇水小花苞 -> 倾倒水滴 + 3朵笑脸鲜花盛开！
+      // 核心精绘：【水】—— 无外框透底融合！蓝色小水壶 + 椭圆草地花坛 3 株待浇水小花苞 -> 倾倒水滴 + 3 朵笑脸鲜花盛开！
       hz_shui: `
-        <rect width="360" height="220" fill="#bae6fd"/>
-        <ellipse cx="78" cy="40" rx="34" ry="14" fill="#ffffff" opacity="0.88"/>
-        <ellipse cx="98" cy="36" rx="22" ry="14" fill="#ffffff" opacity="0.88"/>
-        <ellipse cx="294" cy="48" rx="36" ry="13" fill="#ffffff" opacity="0.82"/>
         <!-- 绽放后出现的迷你小彩虹 -->
-        <g class="sc-rainbow-arc" fill="none" stroke-width="6" stroke-linecap="round">
-          <path d="M175 162 A72 72 0 0 1 319 162" stroke="#f472b6" opacity="0.7"/>
-          <path d="M183 162 A64 64 0 0 1 311 162" stroke="#facc15" opacity="0.75"/>
-          <path d="M191 162 A56 56 0 0 1 303 162" stroke="#38bdf8" opacity="0.75"/>
+        <g class="sc-rainbow-arc" fill="none" stroke-width="7" stroke-linecap="round">
+          <path d="M168 164 A78 78 0 0 1 324 164" stroke="#f472b6" opacity="0.82"/>
+          <path d="M177 164 A69 69 0 0 1 315 164" stroke="#facc15" opacity="0.88"/>
+          <path d="M186 164 A60 60 0 0 1 306 164" stroke="#38bdf8" opacity="0.88"/>
         </g>
-        <!-- 草坪与泥土 -->
-        <path d="M0 162 Q120 144 240 158 T360 154 L360 220 L0 220 Z" fill="#4ade80"/>
-        <ellipse cx="236" cy="182" rx="92" ry="15" fill="#92400e" opacity="0.28"/>
-        <path d="M0 184 Q180 168 360 188 L360 220 L0 220 Z" fill="#22c55e"/>
+        <!-- 圆润透底浮空小草地花坛（彻底去掉矩形天空与方框！） -->
+        <ellipse cx="236" cy="188" rx="108" ry="20" fill="#15803d" opacity="0.22"/>
+        <ellipse cx="236" cy="182" rx="102" ry="18" fill="#4ade80" stroke="#ffffff" stroke-width="3" stroke-opacity="0.85"/>
+        <ellipse cx="236" cy="182" rx="76" ry="11" fill="#a16207" opacity="0.32"/>
         <!-- 3 株小花（含茎叶 + 含苞待放 -> 盛开笑脸鲜花） -->
         <g>
           <path d="M184 184 Q180 158 184 134" stroke="#15803d" stroke-width="5.5" fill="none" stroke-linecap="round"/>
@@ -11147,7 +11336,7 @@ window.soundEngine = new SoundEngine();
           </g>
         </g>
         <!-- 下落的亮蓝水滴（激活后从水壶喷嘴浇到3株小花上） -->
-        <g fill="#0ea5e9">
+        <g fill="#0ea5e9" stroke="#ffffff" stroke-width="1">
           <path class="sc-water-drop d1" d="M168 78 C163 87 163 92 168 92 C173 92 173 87 168 78 Z"/>
           <path class="sc-water-drop d2" d="M186 72 C180 82 180 88 186 88 C192 88 192 82 186 72 Z"/>
           <path class="sc-water-drop d3" d="M204 78 C199 87 199 92 204 92 C209 92 209 87 204 78 Z"/>
@@ -11157,41 +11346,34 @@ window.soundEngine = new SoundEngine();
         </g>
         <!-- 清晰可爱的蓝色小水壶 -->
         <g class="sc-can">
-          <!-- 把手 -->
           <path d="M56 58 C24 54 22 104 58 100" fill="none" stroke="#0284c7" stroke-width="9" stroke-linecap="round"/>
-          <!-- 喷嘴与莲蓬头 -->
           <path d="M116 88 L156 64 L162 76 L118 104 Z" fill="#38bdf8" stroke="#0284c7" stroke-width="3" stroke-linejoin="round"/>
           <ellipse cx="161" cy="70" rx="6" ry="12" fill="#0ea5e9" stroke="#0369a1" stroke-width="2.5" transform="rotate(-30 161 70)"/>
-          <!-- 壶身 -->
           <rect x="52" y="56" width="70" height="58" rx="18" fill="#38bdf8" stroke="#0284c7" stroke-width="4"/>
           <ellipse cx="87" cy="56" rx="28" ry="8" fill="#7dd3fc" stroke="#0284c7" stroke-width="3"/>
-          <!-- 壶身白色水滴图案与微笑 -->
           <ellipse cx="70" cy="76" rx="6" ry="10" fill="#e0f2fe" opacity="0.7" transform="rotate(-18 70 76)"/>
           <circle cx="80" cy="84" r="3" fill="#0c4a6e"/><circle cx="98" cy="84" r="3" fill="#0c4a6e"/>
           <path d="M84 93 Q89 98 95 93" fill="none" stroke="#0c4a6e" stroke-width="2.5" stroke-linecap="round"/>
         </g>
-        <!-- 闪亮小星星 -->
         <text class="sc-star-pop d2" x="150" y="106" font-size="18">✨</text>
         <text class="sc-star-pop d3" x="256" y="76" font-size="20">✨</text>
         <text class="sc-star-pop d4" x="316" y="114" font-size="18">💫</text>`,
 
       hz_huo: `
-        <rect width="360" height="220" fill="#1e1b4b"/>
-        <text x="58" y="56" font-size="18">⭐</text><text x="292" y="48" font-size="22">✨</text><text x="122" y="38" font-size="16">⭐</text>
-        <path d="M0 176 Q180 156 360 176 L360 220 L0 220 Z" fill="#3f2e21"/>
-        <circle class="sc-glow" cx="180" cy="138" r="76" fill="#fb923c" opacity="0.45"/>
-        <!-- 交叉原木柴堆 -->
+        <ellipse cx="180" cy="186" rx="112" ry="20" fill="#451a03" opacity="0.45"/>
+        <circle class="sc-glow" cx="180" cy="134" r="84" fill="#fb923c" opacity="0.42"/>
         <rect x="116" y="156" width="128" height="20" rx="10" fill="#78350f" stroke="#451a03" stroke-width="3" transform="rotate(-14 180 166)"/>
         <rect x="116" y="156" width="128" height="20" rx="10" fill="#92400e" stroke="#451a03" stroke-width="3" transform="rotate(14 180 166)"/>
-        <circle cx="132" cy="180" r="10" fill="#78350f"/><circle cx="180" cy="186" r="11" fill="#57534e"/><circle cx="228" cy="180" r="10" fill="#78350f"/>
-        <!-- 篝火双层火焰 -->
+        <circle cx="132" cy="180" r="11" fill="#78716c" stroke="#44403c" stroke-width="2"/>
+        <circle cx="180" cy="187" r="12" fill="#57534e" stroke="#292524" stroke-width="2"/>
+        <circle cx="228" cy="180" r="11" fill="#78716c" stroke="#44403c" stroke-width="2"/>
         <g class="sc-flame">
-          <path d="M180 42 Q226 98 220 144 A42 42 0 0 1 140 144 Q134 104 158 78 Q158 106 180 42 Z" fill="#f97316" stroke="#c2410c" stroke-width="3"/>
-          <path d="M180 82 Q204 114 200 146 A22 22 0 0 1 160 146 Q158 118 180 82 Z" fill="#facc15"/>
+          <path d="M180 38 Q228 96 222 144 A42 42 0 0 1 138 144 Q132 102 158 76 Q158 104 180 38 Z" fill="#f97316" stroke="#c2410c" stroke-width="3"/>
+          <path d="M180 80 Q206 114 202 146 A22 22 0 0 1 158 146 Q156 118 180 80 Z" fill="#facc15"/>
           <ellipse cx="180" cy="144" rx="12" ry="14" fill="#fef9c3"/>
         </g>
-        <text class="sc-star-pop d1" x="118" y="88" font-size="20">✨</text>
-        <text class="sc-star-pop d3" x="228" y="82" font-size="22">🔥</text>`,
+        <text class="sc-star-pop d1" x="112" y="84" font-size="22">✨</text>
+        <text class="sc-star-pop d3" x="228" y="80" font-size="24">🔥</text>`,
 
       hz_shan: `
         <rect width="360" height="220" fill="#bae6fd"/>
@@ -11603,13 +11785,87 @@ window.soundEngine = new SoundEngine();
     };
 
     const fallbackIcon = (lesson && lesson.sceneAction && lesson.sceneAction.icon) || '✨';
-    const inner = scenes[id] || `
-      <rect width="360" height="220" fill="#e0f2fe"/>
-      <path d="M0 174 Q180 156 360 174 L360 220 L0 220 Z" fill="#4ade80"/>
-      <g class="sc-hop"><text x="180" y="132" text-anchor="middle" font-size="80">${fallbackIcon}</text></g>
+    let inner = scenes[id] || `
+      <ellipse cx="180" cy="182" rx="112" ry="18" fill="#4ade80" opacity="0.65"/>
+      <g class="sc-hop"><text x="180" y="132" text-anchor="middle" font-size="88">${fallbackIcon}</text></g>
       <text class="sc-star-pop d1" x="94" y="72" font-size="24">✨</text>
       <text class="sc-star-pop d2" x="248" y="72" font-size="24">⭐</text>`;
-    return `<svg viewBox="0 0 360 220" class="hg-live-scene-svg" xmlns="http://www.w3.org/2000/svg">${inner}</svg>`;
+
+    // 统一剥离任何残留的外层全幅不透明矩形天空与平直贴边底条，改为柔和有机透底承托
+    inner = inner.replace(/<rect\s+(?:class="[^"]*"\s+)?width="360"\s+height="220"[^>]*\/>/gi, '');
+    inner = inner.replace(/<rect\s+y="(\d+)"\s+width="360"\s+height="\d+"\s+fill="([^"]+)"\s*\/>/gi,
+      (_, y, fill) => `<ellipse cx="180" cy="${Math.min(200, Number(y) + 34)}" rx="152" ry="26" fill="${fill}" opacity="0.88" stroke="#ffffff" stroke-width="2.5" stroke-opacity="0.65"/>`
+    );
+    inner = inner.replace(/<path\s+d="M0\s+\d+\s+Q[^"]*L360\s+220\s+L0\s+220\s+Z"\s+fill="([^"]+)"([^>]*)\/>/gi,
+      (_, fill) => `<ellipse cx="180" cy="188" rx="154" ry="22" fill="${fill}" opacity="0.86" stroke="#ffffff" stroke-width="3" stroke-opacity="0.72"/>`
+    );
+    // 给大号白云/云羊去死板，强化柔和光晕；同时保持 mt_boss_5 内部画板框 intact
+    if (id === 'hz_yun') {
+      inner = inner.replace(/<ellipse cx="180" cy="188" rx="154" ry="22"[^>]*\/>/gi, '');
+    }
+    if (id === 'hz_fish') {
+      inner = inner.replace(/<path d="M0 44 Q90 28 180 44 T360 44 L360 220 L0 220 Z"[^>]*\/>/gi,
+        '<ellipse cx="180" cy="128" rx="158" ry="82" fill="#0ea5e9" opacity="0.32" stroke="#e0f2fe" stroke-width="3" stroke-dasharray="10 8"/>'
+      );
+    }
+    if (id === 'py_e') {
+      inner = inner.replace(/<ellipse cx="180" cy="160" rx="152" ry="26"[^>]*\/>/gi,
+        '<ellipse cx="180" cy="168" rx="146" ry="34" fill="#38bdf8" opacity="0.78" stroke="#ffffff" stroke-width="3"/>'
+      );
+    }
+
+    return `<svg viewBox="0 0 360 220" class="hg-live-scene-svg hg-hero-svg" xmlns="http://www.w3.org/2000/svg">${inner}</svg>`;
+  }
+
+  // 根据课程返回全屏舞台氛围类型（配合点击动画实现晨曦变亮、篝火暖亮、雨后放晴）
+  function getLessonAtmosphere(lesson) {
+    const id = (lesson && lesson.id) || '';
+    if (id === 'hz_ri' || id === 'py_o') return 'dawn';
+    if (id === 'hz_yue' || id === 'hz_huo') return 'night';
+    if (id === 'hz_yu') return 'rain';
+    if (id === 'hz_fish') return 'underwater';
+    return 'default';
+  }
+
+  // 步骤 3 暖木书案宽屏左右边缘文房小摆件（纯装饰，绝不遮挡书写区）
+  function renderDeskCornerPropsSvg() {
+    return {
+      left: `<svg viewBox="0 0 180 280" class="hg-desk-prop-svg" xmlns="http://www.w3.org/2000/svg">
+        <!-- 笔架/笔筒 -->
+        <ellipse cx="78" cy="212" rx="46" ry="14" fill="rgba(120,53,15,0.25)"/>
+        <g transform="rotate(-14 66 130)">
+          <rect x="61" y="54" width="10" height="92" rx="5" fill="#92400e"/>
+          <path d="M61 56 Q66 28 71 56 Z" fill="#1e293b"/>
+        </g>
+        <g transform="rotate(8 86 126)">
+          <rect x="81" y="42" width="11" height="106" rx="5.5" fill="#b45309"/>
+          <path d="M81 44 Q86.5 18 92 44 Z" fill="#fef3c7" stroke="#d97706" stroke-width="1.5"/>
+        </g>
+        <rect x="44" y="128" width="68" height="82" rx="14" fill="#d97706" stroke="#92400e" stroke-width="3.5"/>
+        <ellipse cx="78" cy="128" rx="34" ry="10" fill="#78350f"/>
+        <ellipse cx="78" cy="168" rx="22" ry="10" fill="#f59e0b" opacity="0.45"/>
+        <!-- 小青瓷砚台 -->
+        <ellipse cx="122" cy="242" rx="42" ry="20" fill="#5eead4" stroke="#0f766e" stroke-width="3"/>
+        <ellipse cx="122" cy="240" rx="28" ry="12" fill="#1e293b" opacity="0.82"/>
+        <ellipse cx="114" cy="236" rx="8" ry="3" fill="#94a3b8" opacity="0.45"/>
+      </svg>`,
+      right: `<svg viewBox="0 0 180 280" class="hg-desk-prop-svg" xmlns="http://www.w3.org/2000/svg">
+        <!-- 暖光星星小吊饰 -->
+        <text x="98" y="64" font-size="34" opacity="0.88">✨</text>
+        <text x="58" y="102" font-size="22" opacity="0.78">🌟</text>
+        <!-- 陶土迷你多肉盆栽 -->
+        <ellipse cx="102" cy="240" rx="48" ry="14" fill="rgba(120,53,15,0.22)"/>
+        <path d="M64 176 H140 L130 234 H74 Z" fill="#ea580c" stroke="#9a3412" stroke-width="3" stroke-linejoin="round"/>
+        <rect x="58" y="164" width="88" height="18" rx="8" fill="#fb923c" stroke="#9a3412" stroke-width="3"/>
+        <g>
+          <ellipse cx="102" cy="144" rx="18" ry="26" fill="#22c55e" stroke="#15803d" stroke-width="2.5"/>
+          <ellipse cx="78" cy="152" rx="16" ry="22" fill="#4ade80" stroke="#15803d" stroke-width="2.5" transform="rotate(-32 78 152)"/>
+          <ellipse cx="126" cy="152" rx="16" ry="22" fill="#4ade80" stroke="#15803d" stroke-width="2.5" transform="rotate(32 126 152)"/>
+          <ellipse cx="102" cy="156" rx="14" ry="16" fill="#86efac" stroke="#15803d" stroke-width="2"/>
+          <circle cx="102" cy="134" r="6" fill="#fde047"/>
+        </g>
+      </svg>`
+    };
   }
 
   // =================== 7. 洪恩绘本风原创萌系矢量小怪兽（喂食宠 & 大嘴怪） ===================
@@ -11692,7 +11948,9 @@ window.soundEngine = new SoundEngine();
     renderBookSceneSvg,
     renderStageScenerySvg,
     renderInteractiveSceneSvg,
-    renderCuteMonsterSvg
+    renderCuteMonsterSvg,
+    getLessonAtmosphere,
+    renderDeskCornerPropsSvg
   };
 
   if (typeof module !== 'undefined' && module.exports) {
@@ -15380,15 +15638,114 @@ window.syncManager = new SyncManager();
       if (old) old.remove();
     },
 
+    resolveStageBgInfo(stepName) {
+      const islandId = (this.island && this.island.id) || 'island_1';
+      if (stepName === 'trace') {
+        const b64 = root.STAGE_TRACE_DESK_B64;
+        return {
+          mode: 'desk',
+          jpg: 'images/stage_trace_desk.jpg',
+          webp: 'images/stage_trace_desk.webp',
+          b64: (b64 && String(b64).startsWith('data:image')) ? b64 : '',
+          lqip: (root.MAP_LQIP_MAP && root.MAP_LQIP_MAP['images/stage_trace_desk.jpg']) || ''
+        };
+      }
+      const mapTable = {
+        island_1: ['ISLAND_WATER_WIDE_B64', 'images/island_water_wide.jpg'],
+        island_2: ['ISLAND_RABBIT_WIDE_B64', 'images/island_rabbit_wide.jpg'],
+        island_3: ['ISLAND_BEAR_WIDE_B64', 'images/island_bear_wide.jpg'],
+        island_4: ['ISLAND_DINO_WIDE_B64', 'images/island_dino_wide.jpg'],
+        island_5: ['ISLAND_FOX_WIDE_B64', 'images/island_fox_wide.jpg']
+      };
+      const pair = mapTable[islandId] || mapTable.island_1;
+      const b64 = root[pair[0]];
+      return {
+        mode: 'island',
+        jpg: pair[1],
+        webp: pair[1].replace(/\.jpg$/i, '.webp'),
+        b64: (b64 && String(b64).startsWith('data:image')) ? b64 : '',
+        lqip: (root.MAP_LQIP_MAP && root.MAP_LQIP_MAP[pair[1]]) || ''
+      };
+    },
+
+    updateStageBackdrop(stepName) {
+      if (!this.overlay) return;
+      const layer = this.overlay.querySelector('#hgStageBgLayer');
+      const atmoEl = this.overlay.querySelector('#hgStageAtmo');
+      const propsEl = this.overlay.querySelector('#hgDeskProps');
+      if (!layer) return;
+
+      const PA = root.PictographAssets;
+      const info = this.resolveStageBgInfo(stepName);
+      const isDesk = info.mode === 'desk';
+      this.overlay.dataset.stageMode = isDesk ? 'desk' : 'island';
+
+      if (atmoEl) {
+        const atmo = isDesk ? 'default' : ((PA && PA.getLessonAtmosphere) ? PA.getLessonAtmosphere(this.lesson) : 'default');
+        atmoEl.className = `hg-stage-atmo atmo-${atmo}`;
+      }
+
+      if (propsEl) {
+        propsEl.style.display = isDesk ? 'block' : 'none';
+      }
+
+      if (this._currentBgKey === info.jpg) return;
+      this._currentBgKey = info.jpg;
+
+      if (info.b64) {
+        layer.innerHTML = `<img src="${info.b64}" class="hg-stage-bg-img is-loaded ${isDesk ? 'is-desk-bg' : 'is-island-dof'}" alt="" aria-hidden="true">`;
+        return;
+      }
+
+      const lqipHtml = info.lqip
+        ? `<img src="${info.lqip}" class="hg-stage-bg-lqip ${isDesk ? 'is-desk-bg' : 'is-island-dof'}" alt="" aria-hidden="true">`
+        : '';
+      layer.innerHTML = `
+        ${lqipHtml}
+        <picture class="hg-stage-bg-pic">
+          <source type="image/webp" srcset="${info.webp}">
+          <img src="${info.jpg}" class="hg-stage-bg-img ${isDesk ? 'is-desk-bg' : 'is-island-dof'}" alt="" aria-hidden="true" decoding="async">
+        </picture>
+      `;
+      const hd = layer.querySelector('.hg-stage-bg-img');
+      if (hd) {
+        if (hd.complete && hd.naturalWidth > 0) {
+          hd.classList.add('is-loaded');
+        } else {
+          hd.addEventListener('load', () => hd.classList.add('is-loaded'), { once: true });
+          hd.addEventListener('error', () => {
+            const srcTag = layer.querySelector('source');
+            if (srcTag) srcTag.remove();
+            hd.src = info.jpg;
+          }, { once: true });
+        }
+      }
+    },
+
     renderChrome() {
       if (!this.overlay) return;
       const islandId = (this.island && this.island.id) || 'island_1';
       this.overlay.dataset.island = islandId;
+      this._currentBgKey = '';
       const PA = root.PictographAssets;
-      const scenerySvg = (PA && typeof PA.renderStageScenerySvg === 'function') ? PA.renderStageScenerySvg(islandId) : '';
+      const deskProps = (PA && typeof PA.renderDeskCornerPropsSvg === 'function')
+        ? PA.renderDeskCornerPropsSvg()
+        : { left: '', right: '' };
       const isMastered = !!(root.syncManager && root.syncManager.data && root.syncManager.data.unlockedCards && root.syncManager.data.unlockedCards[this.lesson.id]);
       this.overlay.innerHTML = `
-        <div class="hg-stage-scenery" aria-hidden="true">${scenerySvg}</div>
+        <div class="hg-stage-bg-layer" id="hgStageBgLayer" aria-hidden="true"></div>
+        <div class="hg-stage-spotlight" aria-hidden="true"></div>
+        <div class="hg-stage-atmo" id="hgStageAtmo" aria-hidden="true">
+          <span class="hg-mote hg-mote-1"></span>
+          <span class="hg-mote hg-mote-2"></span>
+          <span class="hg-mote hg-mote-3"></span>
+          <span class="hg-mote hg-mote-4"></span>
+          <span class="hg-mote hg-mote-5"></span>
+        </div>
+        <div class="hg-desk-props" id="hgDeskProps" style="display:none;" aria-hidden="true">
+          <div class="hg-desk-prop-left">${deskProps.left}</div>
+          <div class="hg-desk-prop-right">${deskProps.right}</div>
+        </div>
         <div class="hg-shell">
           <div class="hg-topbar">
             <button class="hg-btn-round" id="hgBtnBack" title="返回海岛">⬅</button>
@@ -15470,6 +15827,7 @@ window.syncManager = new SyncManager();
       this.runCleanups();
       this.step = stepName;
       this.updateStepPills();
+      this.updateStageBackdrop(stepName);
       const body = this.overlay && this.overlay.querySelector('#hgBody');
       if (!body) return;
       body.innerHTML = '';
@@ -15489,7 +15847,7 @@ window.syncManager = new SyncManager();
       }
     },
 
-    // =================== 步骤 1：认一认（洪恩双栏绘本剧场：实景互动 + 动态象形演变） ===================
+    // =================== 步骤 1：认一认（洪恩全屏无框大舞台 + 悬浮字卡徽章 + 底部轻浮层） ===================
     renderRecognizeStep(body) {
       const l = this.lesson;
       const isl = this.island || {};
@@ -15515,6 +15873,7 @@ window.syncManager = new SyncManager();
         brain: '💡 脑力闯关'
       };
       const subjectBadge = subjectLabelMap[l.subject] || '✨ 趣味启蒙';
+      const charKindLabel = l.subject === 'pinyin' ? '拼音' : (l.subject === 'math' ? '数字' : '汉字');
 
       const wordsHtml = (l.words || []).map((w, idx) => `
         <button class="hg-word-card" data-w-idx="${idx}">
@@ -15530,124 +15889,121 @@ window.syncManager = new SyncManager();
       const actEffectText = sa.effectText || '真有趣！';
 
       body.innerHTML = `
-        <div class="hg-rec-theater">
-          <div class="hg-rec-head">
+        <div class="hg-stage-rec" id="hgStageRec">
+          <!-- 顶部轻盈悬浮课程标题 -->
+          <div class="hg-stage-title-bar">
             <span class="hg-rec-subject-pill">${subjectBadge}</span>
-            <h1 class="hg-rec-title">${l.title}</h1>
+            <h1 class="hg-stage-title">${l.title}</h1>
           </div>
 
-          <div class="hg-rec-grid">
-            <!-- 左栏：真实可见、可点击动画的情景互动小剧场 -->
-            <div class="hg-rec-scene-col">
-              <div class="hg-col-tag">🎬 情景互动小剧场</div>
-              <div class="hg-live-scene-box" id="hgLiveSceneBox" role="button" tabindex="0" aria-label="${actPrompt}">
+          <!-- 中央全屏无框超大主角舞台 -->
+          <div class="hg-hero-stage" id="hgHeroStage" data-view="scene">
+            <!-- 浮层 1：透底融合的超大互动主角 -->
+            <div class="hg-hero-layer hg-hero-scene active" data-layer="scene">
+              <div class="hg-live-scene-box hg-hero-actor" id="hgLiveSceneBox" role="button" tabindex="0" aria-label="${actPrompt}">
                 ${liveSceneSvg}
-                <div class="hg-scene-tap-cue" id="hgSceneTapCue">👆 点我互动</div>
+                <div class="hg-scene-tap-cue" id="hgSceneTapCue">👆 点一点主角</div>
               </div>
-              <button class="hg-chip-btn hg-chip-green hg-scene-act-btn" id="hgBtnSceneAct">
+              <div class="hg-scene-toast" id="hgSceneToast" style="display:none;"></div>
+              <button class="hg-chip-btn hg-chip-green hg-scene-act-btn hg-float-action-pill" id="hgBtnSceneAct">
                 ${actIcon} ${actPrompt}
               </button>
-              <div class="hg-scene-toast" id="hgSceneToast" style="display:none;"></div>
             </div>
 
-            <!-- 右栏：动态象形魔法演变 + 萌宠伴读口诀 + 词组闪卡 -->
-            <div class="hg-rec-learn-col">
-              <div class="hg-col-tag">✨ 象形魔法变变变</div>
-              <div class="hg-morph-box-wrap">
-                <div class="hg-morph-stage" id="hgMorphStage" title="点击变身看汉字演变">
-                  <div class="hg-morph-layer active" data-morph="0">
-                    <div class="hg-morph-badge">实物图片</div>
-                    <div class="hg-morph-art">${picSvg}</div>
-                  </div>
-                  <div class="hg-morph-layer" data-morph="1">
-                    <div class="hg-morph-badge hg-badge-amber">象形古字</div>
-                    <div class="hg-morph-art">${ancSvg}</div>
-                  </div>
-                  <div class="hg-morph-layer" data-morph="2">
-                    <div class="hg-morph-badge hg-badge-blue">${l.subject === 'pinyin' ? '标准拼音' : (l.subject === 'math' ? '标准数字' : '标准汉字')}</div>
-                    <div class="hg-tianzige-hero">
-                      <span class="hg-hero-pinyin">${l.pinyin || ''}</span>
-                      <span class="hg-hero-char">${l.displayChar}</span>
-                    </div>
-                  </div>
-                </div>
-                <div class="hg-morph-side-pills" id="hgMorphTabs">
-                  <button class="hg-morph-tab active" data-m-idx="0">📷 实物</button>
-                  <button class="hg-morph-tab" data-m-idx="1">📜 古字</button>
-                  <button class="hg-morph-tab" data-m-idx="2">✍️ ${l.subject === 'pinyin' ? '拼音' : (l.subject === 'math' ? '数字' : '汉字')}</button>
-                  <button class="hg-chip-btn hg-btn-morph-mini" id="hgBtnMorph">✨ 变身</button>
-                </div>
-              </div>
+            <!-- 浮层 2：原地变身象形古字大舞台 -->
+            <div class="hg-hero-layer hg-hero-ancient" data-layer="ancient">
+              <div class="hg-morph-badge hg-badge-amber hg-stage-badge">象形古字</div>
+              <div class="hg-hero-big-art">${ancSvg}</div>
+              <button class="hg-chip-btn hg-btn-morph-next" id="hgBtnAncNext">✨ 再变身看标准${charKindLabel} ➔</button>
+            </div>
 
-              <div class="hg-pet-rhyme-box">
-                <div class="hg-buddy-pet" id="hgBuddyPet" title="${isl.petName || '萌宠小伙伴'}">${petSvg}</div>
-                <div class="hg-rhyme-bar">${l.rhyme || ''}</div>
+            <!-- 浮层 3：原地变身超大立体汉字/拼音/数字大舞台 -->
+            <div class="hg-hero-layer hg-hero-char" data-layer="char">
+              <div class="hg-morph-badge hg-badge-blue hg-stage-badge">标准${charKindLabel}</div>
+              <div class="hg-hero-grand-char-card">
+                <span class="hg-hero-grand-py">${l.pinyin || ''}</span>
+                <span class="hg-hero-grand-ch">${l.displayChar}</span>
               </div>
+              <div class="hg-hero-char-mini-btns">
+                <button class="hg-chip-btn" id="hgBtnCharReplay">🔊 再读一遍</button>
+                <button class="hg-chip-btn hg-chip-green" id="hgBtnBackScene">🎬 回到互动场景</button>
+              </div>
+            </div>
 
-              ${wordsHtml ? `<div class="hg-words-row">${wordsHtml}</div>` : ''}
+            <!-- 右侧悬浮目标大字微章（始终可见，点即可朗读并在情景/古字/大字间切换） -->
+            <div class="hg-float-char-dock" id="hgFloatCharDock">
+              <button class="hg-char-medallion" id="hgCharMedallion" title="点我读字看演变">
+                <span class="hg-med-py">${l.pinyin || ''}</span>
+                <span class="hg-med-ch">${l.displayChar}</span>
+                <span class="hg-med-pic">${picSvg}</span>
+              </button>
+              <div class="hg-dock-switch-pills" id="hgMorphTabs">
+                <button class="hg-morph-tab active" data-view="scene">🎬 情景</button>
+                <button class="hg-morph-tab" data-view="ancient">📜 古字</button>
+                <button class="hg-morph-tab" data-view="char">✍️ ${charKindLabel}</button>
+              </div>
             </div>
           </div>
 
-          <div class="hg-rec-footer">
-            <button class="hg-btn-primary-go hg-pulse" id="hgBtnStartGame">
-              🎮 进入闯关小游戏 ➔
+          <!-- 底部轻通透浮层底座条（萌宠口诀 + 词组闪卡 + 开始玩游戏） -->
+          <div class="hg-stage-bottom-bar">
+            <div class="hg-bottom-pet-group">
+              <div class="hg-buddy-pet" id="hgBuddyPet" title="${isl.petName || '萌宠小伙伴'}">${petSvg}</div>
+              <div class="hg-rhyme-bubble">${l.rhyme || ''}</div>
+            </div>
+            ${wordsHtml ? `<div class="hg-words-row">${wordsHtml}</div>` : ''}
+            <button class="hg-btn-primary-go hg-pulse hg-bottom-go-btn" id="hgBtnStartGame">
+              🎮 开始玩游戏 ➔
             </button>
           </div>
         </div>
       `;
 
-      let morphIdx = 0;
-      let autoTimers = [];
-      const clearAutoMorph = () => {
-        while (autoTimers.length > 0) clearTimeout(autoTimers.pop());
-      };
-
-      const morphStage = body.querySelector('#hgMorphStage');
+      const stageEl = body.querySelector('#hgHeroStage');
       const morphTabs = body.querySelectorAll('.hg-morph-tab');
-      const setMorph = (idx, withSfx = true) => {
-        morphIdx = ((idx % 3) + 3) % 3;
-        morphStage.querySelectorAll('.hg-morph-layer').forEach((layer, i) => {
-          layer.classList.toggle('active', i === morphIdx);
+      const views = ['scene', 'ancient', 'char'];
+      let curView = 'scene';
+
+      const switchView = (targetView, withSfx = true) => {
+        if (!views.includes(targetView)) targetView = 'scene';
+        curView = targetView;
+        stageEl.dataset.view = targetView;
+        stageEl.querySelectorAll('.hg-hero-layer').forEach((layer) => {
+          layer.classList.toggle('active', layer.dataset.layer === targetView);
         });
-        morphTabs.forEach((tab, i) => {
-          tab.classList.toggle('active', i === morphIdx);
+        morphTabs.forEach((tab) => {
+          tab.classList.toggle('active', tab.dataset.view === targetView);
         });
         if (withSfx) {
           playSfx('playMagicTransform');
-          const r = morphStage.getBoundingClientRect();
-          spawnSparkles(morphStage, r.width / 2, r.height / 2, 10);
+          const r = stageEl.getBoundingClientRect();
+          spawnSparkles(stageEl, r.width / 2, r.height * 0.45, 10);
         }
+        if (targetView === 'char') speak(l.displayChar);
       };
 
-      morphStage.addEventListener('click', () => {
-        clearAutoMorph();
-        setMorph(morphIdx + 1, true);
-        if (morphIdx === 2) speak(l.displayChar);
-      });
-      body.querySelector('#hgBtnMorph').addEventListener('click', () => {
-        clearAutoMorph();
-        setMorph(morphIdx + 1, true);
-        if (morphIdx === 2) speak(l.displayChar);
-      });
-      morphTabs.forEach(tab => {
-        tab.addEventListener('click', () => {
-          clearAutoMorph();
-          const targetIdx = Number(tab.dataset.mIdx);
-          setMorph(targetIdx, true);
-          if (targetIdx === 2) speak(l.displayChar);
-        });
+      morphTabs.forEach((tab) => {
+        tab.addEventListener('click', () => switchView(tab.dataset.view, true));
       });
 
-      // 自动演示实物 -> 古字 -> 楷体（用户点击后会取消定时器）
-      autoTimers.push(setTimeout(() => setMorph(1, false), 1400));
-      autoTimers.push(setTimeout(() => setMorph(2, false), 2800));
-      this.registerCleanup(clearAutoMorph);
+      body.querySelector('#hgCharMedallion').addEventListener('click', () => {
+        const nextIdx = (views.indexOf(curView) + 1) % views.length;
+        switchView(views[nextIdx], true);
+        speak(l.displayChar);
+      });
+      body.querySelector('#hgBtnAncNext').addEventListener('click', () => switchView('char', true));
+      body.querySelector('#hgBtnCharReplay').addEventListener('click', () => {
+        playSfx('playClick');
+        speak(l.displayChar);
+      });
+      body.querySelector('#hgBtnBackScene').addEventListener('click', () => switchView('scene', true));
 
-      // 真实情景互动（点击画面或按钮均可触发/无限重播）
+      // 真实透底情景互动（点击主角或底部绿色药丸均可触发/无限重播）
       const sceneBox = body.querySelector('#hgLiveSceneBox');
       const sceneBtn = body.querySelector('#hgBtnSceneAct');
       const toast = body.querySelector('#hgSceneToast');
       const buddyPet = body.querySelector('#hgBuddyPet');
+      const atmoEl = this.overlay && this.overlay.querySelector('#hgStageAtmo');
       let giggleTimer = 0;
       this.registerCleanup(() => { if (giggleTimer) clearTimeout(giggleTimer); });
 
@@ -15662,12 +16018,12 @@ window.syncManager = new SyncManager();
       const effectType = sa.effectType || 'sparkle';
 
       const triggerSceneAction = () => {
-        // 重新触发 CSS 关键帧动画
         sceneBox.classList.remove('is-playing');
         void sceneBox.offsetWidth;
         sceneBox.classList.add('is-playing', 'has-played');
+        // 联动全屏氛围光影（例如：日课升太阳后全屏由晨曦变暖金晴空！）
+        if (atmoEl) atmoEl.classList.add('is-lit');
 
-        // 播放主题音效 + 萌宠欢呼
         if (effectType === 'rain') {
           playSfx('playBubblePop');
           playSfx('playStrokeSparkle', 2);
@@ -15683,23 +16039,20 @@ window.syncManager = new SyncManager();
         if (giggleTimer) clearTimeout(giggleTimer);
         giggleTimer = setTimeout(() => playSfx('playPetGiggle'), 220);
 
-        // 萌宠欢呼弹跳
         if (buddyPet) {
           buddyPet.classList.remove('hg-bounce-once');
           void buddyPet.offsetWidth;
           buddyPet.classList.add('hg-bounce-once');
         }
 
-        // 提示条反馈
         toast.textContent = `🎉 ${actEffectText}`;
-        toast.style.display = 'block';
+        toast.style.display = 'inline-block';
         toast.classList.remove('hg-pop-in');
         void toast.offsetWidth;
         toast.classList.add('hg-pop-in');
 
-        // 在真实画面内爆发主题粒子
         const rect = sceneBox.getBoundingClientRect();
-        spawnSparkles(sceneBox, rect.width * 0.52, rect.height * 0.48, 12, particleMap[effectType] || [actIcon, '✨', '⭐']);
+        spawnSparkles(sceneBox, rect.width * 0.5, rect.height * 0.45, 14, particleMap[effectType] || [actIcon, '✨', '⭐']);
       };
 
       sceneBox.addEventListener('click', triggerSceneAction);
@@ -15711,7 +16064,6 @@ window.syncManager = new SyncManager();
       });
       sceneBtn.addEventListener('click', triggerSceneAction);
 
-      // 词组闪卡点击发声
       body.querySelectorAll('.hg-word-card').forEach(btn => {
         btn.addEventListener('click', () => {
           const w = l.words[Number(btn.dataset.wIdx)];
@@ -16571,17 +16923,19 @@ window.syncManager = new SyncManager();
       const miniPicSvg = PA ? PA.renderPictographSvg(l.displayChar, 'picture') : '';
 
       body.innerHTML = `
-        <div class="hg-trace-theater">
+        <div class="hg-trace-desk-stage">
           <div class="hg-trace-grid">
             <div class="hg-trace-wrap">
               <div class="hg-trace-tip" id="hgTraceTip">伸出小手指，沿着发光轨道描红【${ch}】(${curStroke + 1}/${strokes.length}笔)</div>
-              <div class="hg-canvas-frame">
-                <canvas id="hgTraceCanvas"></canvas>
+              <div class="hg-wood-scroll-frame">
+                <div class="hg-canvas-frame">
+                  <canvas id="hgTraceCanvas"></canvas>
+                </div>
               </div>
               <div class="hg-trace-actions">
-                <button class="hg-chip-btn" id="hgBtnDemoTrace">👁️ 演示笔顺</button>
-                <button class="hg-chip-btn" id="hgBtnResetTrace">🔄 重写</button>
-                <button class="hg-chip-btn hg-chip-green" id="hgBtnSkipTrace">跳过写字 ➔</button>
+                <button class="hg-chip-btn hg-desk-btn" id="hgBtnDemoTrace">👁️ 演示笔顺</button>
+                <button class="hg-chip-btn hg-desk-btn" id="hgBtnResetTrace">🔄 重写</button>
+                <button class="hg-chip-btn hg-chip-green hg-desk-btn" id="hgBtnSkipTrace">跳过写字 ➔</button>
               </div>
             </div>
             <div class="hg-trace-side">
@@ -16602,7 +16956,7 @@ window.syncManager = new SyncManager();
 
       const tipEl = body.querySelector('#hgTraceTip');
       const canvas = body.querySelector('#hgTraceCanvas');
-      const size = Math.min(324, Math.max(250, Math.min(window.innerWidth - 52, window.innerHeight - 280)));
+      const size = Math.min(358, Math.max(256, Math.min(window.innerWidth - 60, window.innerHeight - 255)));
       const dpr = window.devicePixelRatio || 1;
       canvas.style.width = `${size}px`;
       canvas.style.height = `${size}px`;
@@ -18345,6 +18699,7 @@ class StarIslandApp {
       const pair = this.getIslandBgSpec(id, isWide);
       return pair[1].replace(/\.jpg$/i, '.webp');
     });
+    urls.push('images/stage_trace_desk.webp');
 
     const kick = () => {
       urls.forEach((u, idx) => {
