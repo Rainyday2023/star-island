@@ -6,13 +6,13 @@
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
   <meta http-equiv="Pragma" content="no-cache">
   <meta http-equiv="Expires" content="0">
-  <meta name="build-version" content="2026-12-30 16:27:59">
+  <meta name="build-version" content="2026-12-30 17:38:25">
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="theme-color" content="#38bdf8">
-  <title>启蒙星萌岛 v30.0 — 洪恩级沉浸海岛识字乐园</title>
+  <title>启蒙星萌岛 — 沉浸海岛启蒙乐园</title>
   <style>
 /* ==========================================================================
    启蒙星萌岛 - 极致软萌 绘本手账童趣风 (对齐原图插画品质)
@@ -7000,64 +7000,103 @@ html, body {
   }
 }
 
-/* 飘动的氛围云层 */
+/* 柔美半透矢量云影与海面微光闪烁 */
 .hg-ambient-clouds {
   position: fixed;
   inset: 0;
   pointer-events: none;
-  z-index: 2;
+  z-index: 25;
   overflow: hidden;
 }
 
-.hg-cloud {
+.hg-soft-cloud {
   position: absolute;
-  font-size: 46px;
-  opacity: 0.55;
-  animation: hgCloudDrift 28s linear infinite;
+  left: -260px;
+  opacity: 0.34;
+  filter: drop-shadow(0 6px 14px rgba(255, 255, 255, 0.25));
+  animation: hgCloudDrift 42s linear infinite;
 }
 
-.hg-cloud-1 { top: 10%; left: -80px; animation-duration: 34s; }
-.hg-cloud-2 { top: 24%; left: -120px; font-size: 62px; opacity: 0.35; animation-duration: 46s; animation-delay: -15s; }
-.hg-cloud-3 { top: 68%; left: -100px; font-size: 42px; opacity: 0.38; animation-duration: 38s; animation-delay: -8s; }
+.hg-soft-cloud-1 { top: 8%; width: 190px; animation-duration: 46s; animation-delay: -6s; }
+.hg-soft-cloud-2 { top: 20%; width: 240px; opacity: 0.24; animation-duration: 62s; animation-delay: -26s; }
+.hg-soft-cloud-3 { top: 72%; width: 165px; opacity: 0.22; animation-duration: 54s; animation-delay: -18s; }
+
+.hg-sea-glint {
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.95) 0%, rgba(255, 255, 255, 0.35) 38%, rgba(255, 255, 255, 0) 75%);
+  animation: hgGlintTwinkle 4.2s ease-in-out infinite;
+}
+
+.hg-glint-1 { left: 14%; top: 58%; animation-delay: 0s; }
+.hg-glint-2 { left: 32%; top: 82%; width: 18px; height: 18px; animation-delay: -1.4s; }
+.hg-glint-3 { left: 74%; top: 74%; animation-delay: -2.6s; }
+.hg-glint-4 { left: 86%; top: 44%; width: 12px; height: 12px; animation-delay: -3.2s; }
+
+@keyframes hgGlintTwinkle {
+  0%, 100% { transform: scale(0.5); opacity: 0.15; }
+  50% { transform: scale(1.35); opacity: 0.92; }
+}
 
 @keyframes hgCloudDrift {
-  0% { transform: translateX(-10vw); }
-  100% { transform: translateX(120vw); }
+  0% { transform: translateX(-18vw); }
+  100% { transform: translateX(132vw); }
 }
 
-/* 地图视口容器 */
+/* 地图视口容器（全屏零蓝边无缝铺开 + 极端超宽屏柔焦海洋延展） */
 #hgWorldViewport {
   position: relative;
   width: 100vw;
-  min-height: 100dvh;
+  height: 100dvh;
   z-index: 10;
   padding: 0;
+  overflow: hidden;
 }
 
 .hg-archipelago-wrap {
   position: relative;
-  width: 100%;
-  min-height: 100dvh;
+  width: 100vw;
+  height: 100dvh;
   display: flex;
   justify-content: center;
   align-items: center;
-  background: #0284c7;
+  overflow: hidden;
+  background: #0c7bb3;
+}
+
+.hg-map-bleed-bg {
+  position: absolute;
+  inset: -26px;
+  width: calc(100% + 52px);
+  height: calc(100% + 52px);
+  object-fit: cover;
+  filter: blur(24px) saturate(1.12);
+  transform: scale(1.06);
+  z-index: 0;
+  pointer-events: none;
 }
 
 .hg-archipelago-canvas {
   position: relative;
-  width: 100%;
-  max-width: 1440px;
-  aspect-ratio: 16 / 9;
+  flex-shrink: 0;
   overflow: hidden;
-  background: #0ea5e9;
-  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.25);
+  z-index: 2;
+  background: transparent;
+  box-shadow: none;
+}
+
+.hg-archipelago-canvas.is-feathered,
+.hg-island-canvas.is-feathered {
+  -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 5%, #000 95%, transparent 100%);
+  mask-image: linear-gradient(90deg, transparent 0%, #000 5%, #000 95%, transparent 100%);
 }
 
 .hg-archipelago-canvas.is-portrait {
-  max-width: 540px;
-  width: 100vw;
-  height: 100dvh;
+  width: 100vw !important;
+  height: 100dvh !important;
+  max-width: none;
   aspect-ratio: auto;
 }
 
@@ -7311,27 +7350,27 @@ html, body {
 .hg-island-stage {
   position: relative;
   width: 100vw;
-  min-height: 100dvh;
-  background: #0284c7;
+  height: 100dvh;
+  background: #0c7bb3;
   display: flex;
   justify-content: center;
   align-items: center;
+  overflow: hidden;
   z-index: 200;
 }
 
 .hg-island-canvas {
   position: relative;
-  width: 100%;
-  max-width: 1440px;
-  aspect-ratio: 16 / 9;
+  flex-shrink: 0;
   overflow: hidden;
-  background: #0284c7;
+  z-index: 2;
+  background: transparent;
 }
 
 .hg-island-canvas.is-portrait {
-  max-width: 540px;
-  width: 100vw;
-  height: 100dvh;
+  width: 100vw !important;
+  height: 100dvh !important;
+  max-width: none;
   aspect-ratio: auto;
 }
 
@@ -7445,6 +7484,22 @@ html, body {
   .hg-char-node { width: 46px; height: 46px; font-size: 20px; border-width: 3px; }
   .hg-char-node.is-active { width: 54px; height: 54px; font-size: 24px; }
   .hg-char-node.is-boss { width: 58px; height: 58px; }
+}
+
+/* 大屏视觉比例精修（1360px 以上宽屏更舒展大气） */
+@media (min-width: 1360px) {
+  .hg-map-pin-badge { font-size: 15px; padding: 8px 16px; border-width: 3.5px; }
+  .hg-map-pin-sub { font-size: 11px; padding: 2px 10px; }
+  .hg-map-boat { font-size: 36px; }
+  .hg-char-node { width: 64px; height: 64px; font-size: 28px; border-width: 4.5px; }
+  .hg-char-node.is-active { width: 76px; height: 76px; font-size: 34px; }
+  .hg-char-node.is-boss { width: 80px; height: 80px; font-size: 32px; }
+  .hg-node-stars { top: -18px; font-size: 13px; }
+  .hg-node-idx { bottom: -18px; font-size: 11px; padding: 2px 8px; }
+  .hg-mascot-guide-avatar { width: 82px; height: 82px; }
+  .hg-mascot-bubble { max-width: 230px; font-size: 13.5px; padding: 9px 14px; }
+  .hg-bottom-dock { width: min(520px, calc(100vw - 24px)); padding: 9px 12px; gap: 12px; }
+  .hg-dock-label { font-size: 12px; }
 }
 
 @keyframes hgNodePulse {
@@ -9334,11 +9389,21 @@ html, body {
 
   <!-- ================= 全屏沉浸动态海岛大世界 ================= -->
   <div class="hg-world-shell" id="hgWorldShell">
-    <!-- 氛围飘云层 -->
+    <!-- 氛围柔云与海面微光层（纯装饰，不遮挡操作） -->
     <div class="hg-ambient-clouds" aria-hidden="true">
-      <span class="hg-cloud hg-cloud-1">☁️</span>
-      <span class="hg-cloud hg-cloud-2">☁️</span>
-      <span class="hg-cloud hg-cloud-3">☁️</span>
+      <svg class="hg-soft-cloud hg-soft-cloud-1" viewBox="0 0 220 76" xmlns="http://www.w3.org/2000/svg">
+        <path d="M22 66 H196 A24 24 0 0 0 192 20 A34 34 0 0 0 128 14 A30 30 0 0 0 72 22 A24 24 0 0 0 22 66 Z" fill="#ffffff"/>
+      </svg>
+      <svg class="hg-soft-cloud hg-soft-cloud-2" viewBox="0 0 240 82" xmlns="http://www.w3.org/2000/svg">
+        <path d="M24 72 H214 A26 26 0 0 0 208 24 A38 38 0 0 0 138 14 A32 32 0 0 0 78 24 A26 26 0 0 0 24 72 Z" fill="#ffffff"/>
+      </svg>
+      <svg class="hg-soft-cloud hg-soft-cloud-3" viewBox="0 0 190 68" xmlns="http://www.w3.org/2000/svg">
+        <path d="M20 58 H168 A20 20 0 0 0 164 20 A30 30 0 0 0 108 12 A24 24 0 0 0 60 22 A20 20 0 0 0 20 58 Z" fill="#ffffff"/>
+      </svg>
+      <span class="hg-sea-glint hg-glint-1"></span>
+      <span class="hg-sea-glint hg-glint-2"></span>
+      <span class="hg-sea-glint hg-glint-3"></span>
+      <span class="hg-sea-glint hg-glint-4"></span>
     </div>
 
     <!-- 顶部极简悬浮 HUD -->
@@ -9366,8 +9431,7 @@ html, body {
 
     <!-- 顶部中央轻巧标题徽章 -->
     <div class="hg-world-logo" id="hgWorldLogo">
-      <span class="hg-world-logo-main">🏝️ 启蒙星萌岛</span>
-      <span class="hg-world-logo-ver">v30.0 洪恩沉浸版</span>
+      <span class="hg-world-logo-main">🏝️ 启蒙星萌岛 ✨</span>
     </div>
 
     <!-- 核心海岛大地图 / 登岛 11 关视口 -->
@@ -18518,9 +18582,15 @@ class StarIslandApp {
     if (this.btnCloseGuideModal) this.btnCloseGuideModal.addEventListener('click', () => { this.guideModal.style.display = 'none'; });
     if (this.btnGuideConfirm) this.btnGuideConfirm.addEventListener('click', () => { this.guideModal.style.display = 'none'; });
 
-    // 横竖屏变化实时自适应地图
+    // 横竖屏变化实时自适应地图（同一方向直接无闪烁缩放，跨断点再重绘）
     let resizeTimer = null;
     window.addEventListener('resize', () => {
+      const nowWide = window.innerWidth >= 720;
+      const activeCanvas = this.worldViewport && this.worldViewport.querySelector('.hg-archipelago-canvas, .hg-island-canvas');
+      if (activeCanvas && this._lastIsWide === nowWide) {
+        this.fitMapCanvas(activeCanvas, nowWide);
+        return;
+      }
       clearTimeout(resizeTimer);
       resizeTimer = setTimeout(() => {
         if (this.currentLandingIslandId) {
@@ -18528,7 +18598,7 @@ class StarIslandApp {
         } else {
           this.renderWorldMap();
         }
-      }, 180);
+      }, 150);
     });
   }
 
@@ -18717,6 +18787,43 @@ class StarIslandApp {
     }
   }
 
+  // 智能全屏等比画布计算：消除宽屏蓝边，同时锁死原画比例保证所有节点像素级不偏移
+  fitMapCanvas(canvasEl, isWide) {
+    if (!canvasEl) return;
+    if (!isWide) {
+      canvasEl.style.width = '';
+      canvasEl.style.height = '';
+      canvasEl.classList.remove('is-feathered');
+      return;
+    }
+    const R = 1376 / 768; // 5 张原画与五岛大地图的精确原始宽高比
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
+    let w, h;
+    if (vw / vh <= R) {
+      h = vh;
+      w = Math.min(h * R, vw / 0.74);
+      h = w / R;
+    } else {
+      h = Math.min(vw / R, vh / 0.86);
+      w = h * R;
+    }
+    canvasEl.style.width = `${Math.ceil(w)}px`;
+    canvasEl.style.height = `${Math.ceil(h)}px`;
+    const needsFeather = (w < vw - 2) || (h < vh - 2);
+    canvasEl.classList.toggle('is-feathered', needsFeather);
+  }
+
+  // 同源柔焦海洋延展底层（仅极端超宽屏/缩放瞬态露边，彻底告别生硬纯蓝背景）
+  renderBleedBackdrop(b64GlobalName, relativeJpgPath) {
+    const b64Val = window[b64GlobalName];
+    const src = (b64Val && String(b64Val).startsWith('data:image'))
+      ? b64Val
+      : ((window.MAP_LQIP_MAP && window.MAP_LQIP_MAP[relativeJpgPath]) || '');
+    if (!src) return '';
+    return `<img src="${src}" class="hg-map-bleed-bg" alt="" aria-hidden="true">`;
+  }
+
   // =================== 全屏动态五岛大洋航海图 ===================
   renderWorldMap() {
     if (!this.worldViewport) return;
@@ -18729,9 +18836,11 @@ class StarIslandApp {
     const C = window.HongenCurriculum;
     if (!C) return;
     const isWide = window.innerWidth >= 720;
-    const mapLayerHtml = isWide
-      ? this.renderSmartMapLayer('ARCHIPELAGO_5ISLANDS_WIDE_B64', 'images/archipelago_5islands_wide.jpg', '启蒙星萌岛五岛大洋地图', 'high')
-      : this.renderSmartMapLayer('ARCHIPELAGO_5ISLANDS_BG_B64', 'images/archipelago_5islands_bg.jpg', '启蒙星萌岛五岛大洋地图', 'high');
+    this._lastIsWide = isWide;
+    const mapB64Name = isWide ? 'ARCHIPELAGO_5ISLANDS_WIDE_B64' : 'ARCHIPELAGO_5ISLANDS_BG_B64';
+    const mapJpgPath = isWide ? 'images/archipelago_5islands_wide.jpg' : 'images/archipelago_5islands_bg.jpg';
+    const bleedHtml = this.renderBleedBackdrop(mapB64Name, mapJpgPath);
+    const mapLayerHtml = this.renderSmartMapLayer(mapB64Name, mapJpgPath, '启蒙星萌岛五岛大洋地图', 'high');
 
     const compData = (window.syncManager && window.syncManager.data && window.syncManager.data.completedLevels) || {};
     const unlockedIds = (window.syncManager && window.syncManager.data && window.syncManager.data.unlockedIslands) || ['island_1'];
@@ -18785,13 +18894,16 @@ class StarIslandApp {
 
     this.worldViewport.innerHTML = `
       <div class="hg-archipelago-wrap">
+        ${bleedHtml}
         <div class="hg-archipelago-canvas ${isWide ? '' : 'is-portrait'}">
           ${mapLayerHtml}
           ${pinsHtml}
         </div>
       </div>
     `;
-    this.bindSmartMapImg(this.worldViewport.querySelector('.hg-archipelago-canvas'), () => {
+    const worldCanvas = this.worldViewport.querySelector('.hg-archipelago-canvas');
+    this.fitMapCanvas(worldCanvas, isWide);
+    this.bindSmartMapImg(worldCanvas, () => {
       this.preloadNextIslandMaps(isWide);
     });
 
@@ -18827,7 +18939,9 @@ class StarIslandApp {
     document.getElementById('hgHudTop').style.display = 'none';
 
     const isWide = window.innerWidth >= 720;
+    this._lastIsWide = isWide;
     const bgPair = this.getIslandBgSpec(islandId, isWide);
+    const bleedHtml = this.renderBleedBackdrop(bgPair[0], bgPair[1]);
     const bgLayerHtml = this.renderSmartMapLayer(bgPair[0], bgPair[1], island.name, 'high');
     const coords = (C.ISLAND_PATHS[islandId] && (isWide ? C.ISLAND_PATHS[islandId].wide : C.ISLAND_PATHS[islandId].portrait)) || [];
     const lessons = C.getLessonsForIsland(islandId);
@@ -18866,6 +18980,7 @@ class StarIslandApp {
 
     this.worldViewport.innerHTML = `
       <div class="hg-island-stage">
+        ${bleedHtml}
         <div class="hg-island-topbar">
           <button class="hg-hud-btn" id="hgBackToWorld">⬅ 航海图</button>
           <div class="hg-island-title-pill">${island.petAvatar} ${island.name}</div>
@@ -18881,7 +18996,9 @@ class StarIslandApp {
         </div>
       </div>
     `;
-    this.bindSmartMapImg(this.worldViewport.querySelector('.hg-island-canvas'));
+    const islCanvas = this.worldViewport.querySelector('.hg-island-canvas');
+    this.fitMapCanvas(islCanvas, isWide);
+    this.bindSmartMapImg(islCanvas);
 
     this.worldViewport.querySelector('#hgBackToWorld').addEventListener('click', () => {
       window.soundEngine && window.soundEngine.playClick();
