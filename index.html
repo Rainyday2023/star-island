@@ -6,7 +6,7 @@
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
   <meta http-equiv="Pragma" content="no-cache">
   <meta http-equiv="Expires" content="0">
-  <meta name="build-version" content="2026-12-31 17:20:34">
+  <meta name="build-version" content="2026-12-31 17:33:45">
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -9399,9 +9399,10 @@ html, body {
 
 .hg-bk-spread {
   position: relative;
-  height: 100%;
+  width: min(100%, 1040px, calc((100vh - 245px) * 16 / 9));
+  width: min(100%, 1040px, calc((100dvh - 245px) * 16 / 9));
+  height: auto;
   max-height: 100%;
-  max-width: min(1040px, 100%);
   aspect-ratio: 16 / 9;
   border-radius: 26px;
   overflow: hidden;
@@ -12481,21 +12482,68 @@ window.soundEngine = new SoundEngine();
           <rect x="-26" y="-146" width="52" height="10" rx="5" fill="#334155"/><rect x="-18" y="-174" width="36" height="30" rx="6" fill="#475569"/><rect x="-18" y="-154" width="36" height="7" fill="#ef4444"/>` : ''}
         <circle cx="0" cy="-48" r="5" fill="#334155"/><circle cx="0" cy="-26" r="5" fill="#334155"/>
       </g>`;
-    const drawHoneyJar = (cx, cy, s = 1, msg = '甜滋滋的七彩蜂蜜罐闪闪发光！') =>
-      `<g class="book-egg" data-egg-msg="${msg}" transform="translate(${cx},${cy}) scale(${s})">
-        <ellipse cx="0" cy="4" rx="40" ry="10" fill="rgba(120,53,15,0.2)"/>
-        <path d="M-30 -64 Q-44 -34 -34 -6 Q0 8 34 -6 Q44 -34 30 -64 Z" fill="#f59e0b" stroke="#b45309" stroke-width="4"/>
-        <path d="M-28 -58 Q-10 -38 0 -54 Q14 -36 28 -58" fill="#fde047" opacity="0.88"/>
-        <rect x="-24" y="-76" width="48" height="14" rx="6" fill="#fb7185" stroke="#be123c" stroke-width="3"/>
-        <rect x="-20" y="-36" width="40" height="22" rx="6" fill="#fffbeb" stroke="#d97706" stroke-width="2"/>
-        <circle cx="0" cy="-25" r="5" fill="#facc15"/>
+    const drawHoneyJar = (cx, cy, s = 1, msg = '甜滋滋的七彩蜂蜜罐闪闪发光！') => {
+      const hjId = `${uid}_hj_${Math.round(cx)}_${Math.round(cy)}`;
+      return `<g class="book-egg" data-egg-msg="${msg}" transform="translate(${cx},${cy}) scale(${s})">
+        <defs>
+          <radialGradient id="${hjId}_amber" cx="38%" cy="34%" r="68%">
+            <stop offset="0%" stop-color="#fff9db"/><stop offset="28%" stop-color="#fde047"/><stop offset="68%" stop-color="#f59e0b"/><stop offset="100%" stop-color="#d97706"/>
+          </radialGradient>
+          <linearGradient id="${hjId}_drip" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#fef08a"/><stop offset="100%" stop-color="#f59e0b"/>
+          </linearGradient>
+        </defs>
+        <ellipse cx="0" cy="4" rx="40" ry="9" fill="rgba(120,53,15,0.18)"/>
+        <!-- 木质蜂蜜搅拌棒（斜插在罐口右上方） -->
+        <g transform="translate(18,-78) rotate(32)">
+          <rect x="-4" y="-38" width="8" height="44" rx="4" fill="#b45309" stroke="#78350f" stroke-width="2"/>
+          <ellipse cx="0" cy="-38" rx="10" ry="12" fill="#d97706" stroke="#78350f" stroke-width="2.2"/>
+          <line x1="-9" y1="-42" x2="9" y2="-42" stroke="#92400e" stroke-width="2.2" stroke-linecap="round"/>
+          <line x1="-10" y1="-37" x2="10" y2="-37" stroke="#92400e" stroke-width="2.2" stroke-linecap="round"/>
+          <line x1="-9" y1="-32" x2="9" y2="-32" stroke="#92400e" stroke-width="2.2" stroke-linecap="round"/>
+          <!-- 滴落的晶莹金蜜珠 -->
+          <path d="M9 -34 Q16 -24 11 -16 Q6 -24 9 -34 Z" fill="#fde047" stroke="#d97706" stroke-width="1.2"/>
+        </g>
+        <!-- 圆滚滚胖肚子玻璃蜂蜜罐 -->
+        <path d="M-24 -64 C-46 -50 -48 -14 -30 0 Q0 11 30 0 C48 -14 46 -50 24 -64 Z" fill="url(#${hjId}_amber)" stroke="#92400e" stroke-width="3.2" stroke-linejoin="round"/>
+        <!-- 玻璃罐底部琥珀暗光弧 -->
+        <path d="M-26 -14 Q0 0 26 -14" fill="none" stroke="#b45309" stroke-width="5" opacity="0.26" stroke-linecap="round"/>
+        <!-- 玻璃罐口宽厚圆边与金色内蜜 -->
+        <ellipse cx="0" cy="-68" rx="28" ry="8.5" fill="#fef08a" stroke="#92400e" stroke-width="3"/>
+        <ellipse cx="0" cy="-69" rx="22" ry="5.5" fill="#f59e0b"/>
+        <ellipse cx="-6" cy="-70" rx="8" ry="2" fill="#fffbeb" opacity="0.85"/>
+        <!-- 浓稠满溢的有机蜂蜜流挂（3滴圆润垂落） -->
+        <path d="M-27 -66 C-26 -46 -18 -46 -16 -56 C-13 -32 -4 -30 -2 -54 C2 -39 11 -39 12 -57 C16 -46 25 -47 26 -66 Q0 -58 -27 -66 Z" fill="url(#${hjId}_drip)" stroke="#b45309" stroke-width="2" stroke-linejoin="round"/>
+        <!-- 颈部草莓红布蝴蝶结丝带 -->
+        <path d="M-25 -61 Q0 -54 25 -61" fill="none" stroke="#fb7185" stroke-width="5.2" stroke-linecap="round"/>
+        <g transform="translate(-14,-58) rotate(-14)">
+          <path d="M0 0 L-12 -6 Q-16 0 -11 6 Z" fill="#fb7185" stroke="#be123c" stroke-width="1.8" stroke-linejoin="round"/>
+          <path d="M0 0 L12 -6 Q16 0 11 6 Z" fill="#f43f5e" stroke="#be123c" stroke-width="1.8" stroke-linejoin="round"/>
+          <circle r="3.6" fill="#fde047" stroke="#b45309" stroke-width="1.4"/>
+        </g>
+        <!-- 左侧玻璃高光反光弧 -->
+        <path d="M-30 -44 C-34 -32 -32 -18 -24 -11" fill="none" stroke="#ffffff" stroke-width="5" stroke-linecap="round" opacity="0.72"/>
+        <circle cx="-27" cy="-50" r="2.8" fill="#ffffff" opacity="0.82"/>
+        <!-- 六边形蜂巢奶油贴标 + 【蜜】字徽章 -->
+        <g transform="translate(0,-24)">
+          <polygon points="-20,-11 0,-21 20,-11 20,10 0,20 -20,10" fill="#fffdf5" stroke="#d97706" stroke-width="2.4" stroke-linejoin="round"/>
+          <polygon points="-15,-8 0,-15.5 15,-8 15,7.5 0,15 -15,7.5" fill="#fef3c7" stroke="#f59e0b" stroke-width="1.2" opacity="0.85"/>
+          <text y="6.5" text-anchor="middle" font-size="19" font-weight="900" fill="#b45309" font-family="Microsoft YaHei, sans-serif">蜜</text>
+        </g>
       </g>`;
+    };
     const drawButterfly = (cx, cy, s = 1, col = '#f472b6', msg = '美丽的花蝴蝶翩翩起舞啦！') =>
       `<g class="book-egg" data-egg-msg="${msg}" transform="translate(${cx},${cy}) scale(${s})">
-        <ellipse cx="-18" cy="-10" rx="18" ry="13" fill="${col}" transform="rotate(-24 -18 -10)"/>
-        <ellipse cx="18" cy="-10" rx="18" ry="13" fill="${col}" transform="rotate(24 18 -10)"/>
-        <ellipse cx="-14" cy="10" rx="12" ry="10" fill="#fde047"/><ellipse cx="14" cy="10" rx="12" ry="10" fill="#fde047"/>
-        <ellipse cx="0" cy="0" rx="4.5" ry="18" fill="#475569"/>
+        <path d="M-2 -14 Q-10 -28 -16 -24 M2 -14 Q10 -28 16 -24" fill="none" stroke="#475569" stroke-width="2" stroke-linecap="round"/>
+        <circle cx="-16" cy="-24" r="2.2" fill="#f472b6"/><circle cx="16" cy="-24" r="2.2" fill="#f472b6"/>
+        <ellipse cx="-19" cy="-10" rx="19" ry="13.5" fill="${col}" stroke="#fff" stroke-width="2" transform="rotate(-24 -19 -10)"/>
+        <ellipse cx="19" cy="-10" rx="19" ry="13.5" fill="${col}" stroke="#fff" stroke-width="2" transform="rotate(24 19 -10)"/>
+        <ellipse cx="-14" cy="10" rx="13" ry="10.5" fill="#fde047" stroke="#fff" stroke-width="1.8"/>
+        <ellipse cx="14" cy="10" rx="13" ry="10.5" fill="#fde047" stroke="#fff" stroke-width="1.8"/>
+        <circle cx="-21" cy="-12" r="4.5" fill="#fff" opacity="0.72"/><circle cx="21" cy="-12" r="4.5" fill="#fff" opacity="0.72"/>
+        <circle cx="-14" cy="11" r="3" fill="${col}" opacity="0.55"/><circle cx="14" cy="11" r="3" fill="${col}" opacity="0.55"/>
+        <ellipse cx="0" cy="0" rx="4.5" ry="17.5" fill="#334155"/>
+        <circle cx="0" cy="-14" r="4" fill="#475569"/>
       </g>`;
     const drawBee = (cx, cy, s = 1, msg = '嗡嗡嗡！勤劳的小蜜蜂送来甜甜蜂蜜！', withDipper = false, flip = 1) => {
       const bid = `${uid}_bee_${Math.round(cx)}_${Math.round(cy)}`;
