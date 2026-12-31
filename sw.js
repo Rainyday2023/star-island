@@ -1,6 +1,6 @@
 /* 启蒙星萌岛 Service Worker — 突破 GitHub Pages 10 分钟缓存限制 */
-const SHELL_CACHE = 'star-island-shell-v32';
-const MEDIA_CACHE = 'star-island-media-v32';
+const SHELL_CACHE = 'star-island-shell-v33';
+const MEDIA_CACHE = 'star-island-media-v33';
 
 self.addEventListener('install', (event) => {
   self.skipWaiting();
